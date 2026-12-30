@@ -235,9 +235,10 @@ message QueryValuePostsResponse {
     (gogoproto.nullable) = false
   ];
 
-  // next_post_time is when the next snapshot is due; unset when nothing is
-  // scheduled (e.g. the validator has no vault).
-  google.protobuf.Timestamp next_post_time = 3 [(gogoproto.stdtime) = true];
+  // next_window_start and next_window_end bound the next post; unset when
+  // nothing is scheduled. The exact time is not known in advance.
+  google.protobuf.Timestamp next_window_start = 3 [(gogoproto.stdtime) = true];
+  google.protobuf.Timestamp next_window_end = 4 [(gogoproto.stdtime) = true];
 }
 
 // QuerySetRankingRequest is request type for the Query/SetRanking RPC

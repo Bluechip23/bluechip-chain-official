@@ -144,13 +144,8 @@ func (AppModule) ConsensusVersion() uint64 { return 1 }
 // EndBlock releases vault withdrawals whose grace period has ended,
 // executes matured pool deallocations, and takes due vault value posts.
 func (am AppModule) EndBlock(ctx context.Context) error {
-	if err := am.keeper.ProcessMaturedWithdrawals(ctx); err != nil {
-		return err
-	}
-	if err := am.keeper.ProcessMaturedDeallocations(ctx); err != nil {
-		return err
-	}
-	return am.keeper.ProcessDueValuePosts(ctx)
+	am.keeper.EndBlocker(ctx)
+	return nil
 }
 
 // IsOnePerModuleType implements the depinject.OnePerModuleType interface.
@@ -205,6 +200,7 @@ func ProvideModule(in ModuleInputs) ModuleOutputs {
 		in.StoreService,
 		in.Logger,
 		authority.String(),
+		in.AccountKeeper,
 		in.BankKeeper,
 		in.StakingKeeper,
 	)

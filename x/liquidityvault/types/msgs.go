@@ -68,6 +68,9 @@ func (m *MsgAllocateToPool) ValidateBasic() error {
 	if m.Amount.IsZero() {
 		return errorsmod.Wrap(ErrInvalidAllocation, "allocation amount cannot be zero")
 	}
+	if !m.MinShares.IsNil() && m.MinShares.IsNegative() {
+		return errorsmod.Wrap(ErrInvalidAllocation, "minimum shares cannot be negative")
+	}
 	return nil
 }
 
@@ -81,6 +84,9 @@ func (m *MsgDeallocateFromPool) ValidateBasic() error {
 	}
 	if m.Shares.IsNil() || !m.Shares.IsPositive() {
 		return errorsmod.Wrap(ErrInvalidDeallocation, "deallocation shares must be positive")
+	}
+	if !m.MinAmount.IsNil() && m.MinAmount.IsNegative() {
+		return errorsmod.Wrap(ErrInvalidDeallocation, "minimum amount cannot be negative")
 	}
 	return nil
 }

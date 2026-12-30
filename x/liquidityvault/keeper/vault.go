@@ -30,6 +30,9 @@ func (k Keeper) GetVault(ctx context.Context, valAddr sdk.ValAddress) (types.Vau
 	if vault.OutstandingRewards.IsNil() {
 		vault.OutstandingRewards = math.LegacyZeroDec()
 	}
+	if vault.OperatorRewards.IsNil() {
+		vault.OperatorRewards = math.ZeroInt()
+	}
 	return vault, true
 }
 

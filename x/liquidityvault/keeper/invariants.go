@@ -5,7 +5,6 @@ import (
 
 	"cosmossdk.io/math"
 	sdk "github.com/cosmos/cosmos-sdk/types"
-	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
 
 	"bluechipChain/x/liquidityvault/types"
 )
@@ -17,8 +16,9 @@ func RegisterInvariants(ir sdk.InvariantRegistry, k Keeper) {
 }
 
 // ModuleAccountInvariant checks that the liquidityvault module account holds
-// at least the sum of all active vault balances, pending withdrawals, and
-// outstanding delegator rewards in the bond denom. (Stray sends could push
+// at least everything it owes in the bond denom: active vault balances,
+// pending withdrawals, rewards credited to delegators and operators, and
+// collected fees not yet credited to a vault. (Stray sends could push
 // the balance above the tracked sum; they are inert, so only a deficit
 // breaks the invariant.)
 func ModuleAccountInvariant(k Keeper) sdk.Invariant {
@@ -26,9 +26,11 @@ func ModuleAccountInvariant(k Keeper) sdk.Invariant {
 		tracked := math.ZeroInt()
 		k.IterateVaults(ctx, func(vault types.Vault) bool {
 			tracked = tracked.Add(vault.Balance)
-			if !vault.OutstandingRewards.IsNil() {
-				tracked = tracked.Add(vault.OutstandingRewards.Ceil().TruncateInt())
-			}
+			tracked = tracked.Add(vault.OutstandingRewards.Ceil().TruncateInt()).Add(vault.OperatorRewards)
+			return false
+		})
+		k.IteratePools(ctx, func(pool types.RegisteredPool) bool {
+			tracked = tracked.Add(pool.OutstandingRewards)
 			return false
 		})
 		k.IteratePendingWithdrawals(ctx, func(withdrawal types.PendingWithdrawal) bool {
@@ -42,13 +44,12 @@ func ModuleAccountInvariant(k Keeper) sdk.Invariant {
 				fmt.Sprintf("failed to read bond denom: %s", err)), true
 		}
 
-		moduleAddr := authtypes.NewModuleAddress(types.ModuleName)
-		held := k.bankKeeper.GetAllBalances(ctx, moduleAddr).AmountOf(bondDenom)
+		held := k.bankKeeper.GetBalance(ctx, moduleAccountAddress, bondDenom).Amount
 		broken := held.LT(tracked)
 
 		return sdk.FormatInvariant(
 			types.ModuleName, "module-account",
-			fmt.Sprintf("liquidityvault module account holds %s %s, needs at least %s to back vaults and pending withdrawals", held, bondDenom, tracked),
+			fmt.Sprintf("liquidityvault module account holds %s %s, needs at least %s to back what it owes", held, bondDenom, tracked),
 		), broken
 	}
 }

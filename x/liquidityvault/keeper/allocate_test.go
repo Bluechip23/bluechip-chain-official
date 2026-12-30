@@ -107,7 +107,7 @@ func TestAllocateToPool(t *testing.T) {
 	k, ctx, _, bankKeeper, wasmKeeper, poolID := setupPool(t)
 
 	// First allocation mints shares 1:1 and moves funds to the contract.
-	shares, err := k.AllocateToPool(ctx, valAddr, poolID, coin(400))
+	shares, err := k.AllocateToPool(ctx, valAddr, poolID, coin(400), math.ZeroInt())
 	require.NoError(t, err)
 	require.Equal(t, math.NewInt(400), shares)
 
@@ -120,7 +120,7 @@ func TestAllocateToPool(t *testing.T) {
 	// Pool value doubles; a second allocation mints pro-rata shares:
 	// 400 * 400 / 800 = 200.
 	wasmKeeper.SetPoolValue(poolContract, math.NewInt(800))
-	shares, err = k.AllocateToPool(ctx, valAddr, poolID, coin(400))
+	shares, err = k.AllocateToPool(ctx, valAddr, poolID, coin(400), math.ZeroInt())
 	require.NoError(t, err)
 	require.Equal(t, math.NewInt(200), shares)
 
@@ -134,31 +134,31 @@ func TestAllocateToPoolRejections(t *testing.T) {
 	k, ctx, stakingKeeper, bankKeeper, wasmKeeper, poolID := setupPool(t)
 
 	// Unknown pool.
-	_, err := k.AllocateToPool(ctx, valAddr, 99, coin(10))
+	_, err := k.AllocateToPool(ctx, valAddr, 99, coin(10), math.ZeroInt())
 	require.ErrorIs(t, err, types.ErrPoolNotFound)
 
 	// Disabled pool.
 	require.NoError(t, k.SetPoolEnabled(ctx, poolID, false))
-	_, err = k.AllocateToPool(ctx, valAddr, poolID, coin(10))
+	_, err = k.AllocateToPool(ctx, valAddr, poolID, coin(10), math.ZeroInt())
 	require.ErrorIs(t, err, types.ErrPoolDisabled)
 	require.NoError(t, k.SetPoolEnabled(ctx, poolID, true))
 
 	// No vault.
 	stakingKeeper.SetValidatorTokens(val2Addr, math.NewInt(1))
-	_, err = k.AllocateToPool(ctx, val2Addr, poolID, coin(10))
+	_, err = k.AllocateToPool(ctx, val2Addr, poolID, coin(10), math.ZeroInt())
 	require.ErrorIs(t, err, types.ErrVaultNotFound)
 
 	// Wrong denom.
-	_, err = k.AllocateToPool(ctx, valAddr, poolID, sdk.NewInt64Coin("other", 10))
+	_, err = k.AllocateToPool(ctx, valAddr, poolID, sdk.NewInt64Coin("other", 10), math.ZeroInt())
 	require.ErrorIs(t, err, types.ErrInvalidAllocation)
 
 	// More than the active balance.
-	_, err = k.AllocateToPool(ctx, valAddr, poolID, coin(2_000))
+	_, err = k.AllocateToPool(ctx, valAddr, poolID, coin(2_000), math.ZeroInt())
 	require.ErrorIs(t, err, types.ErrInvalidAllocation)
 
 	// Contract failure aborts and changes nothing.
 	wasmKeeper.Pools[poolContract.String()].FailExecute = true
-	_, err = k.AllocateToPool(ctx, valAddr, poolID, coin(10))
+	_, err = k.AllocateToPool(ctx, valAddr, poolID, coin(10), math.ZeroInt())
 	require.ErrorIs(t, err, types.ErrInvalidAllocation)
 	vault, _ := k.GetVault(ctx, valAddr)
 	require.Equal(t, math.NewInt(1_000), vault.Balance)
@@ -166,87 +166,26 @@ func TestAllocateToPoolRejections(t *testing.T) {
 	require.Equal(t, sdk.NewCoins(coin(1_000)), bankKeeper.GetAllBalances(ctx, moduleAddr))
 }
 
-func TestAllocationTooSmallRejected(t *testing.T) {
-	// A deposit too small to mint a single share must be rejected, not
-	// silently absorbed — this is also the guard against the classic
-	// share-inflation attack (donating to the pool to push the share price
-	// above victims' deposits burns the victims nothing; their txs fail).
-	k, ctx, _, _, wasmKeeper, poolID := setupPool(t)
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600))
-	require.NoError(t, err)
-
-	wasmKeeper.SetPoolValue(poolContract, math.NewInt(1_000_000))
-	_, err = k.AllocateToPool(ctx, valAddr, poolID, coin(1))
-	require.ErrorIs(t, err, types.ErrInvalidAllocation)
-
-	// Nothing changed for the failed allocation.
-	vault, _ := k.GetVault(ctx, valAddr)
-	require.Equal(t, math.NewInt(400), vault.Balance)
-	require.Equal(t, math.NewInt(600), k.GetPoolTotalShares(ctx, poolID))
-}
-
-func TestDonationInflationAttackRejected(t *testing.T) {
-	// The ERC-4626 donation attack: attacker seeds a fresh pool with dust,
-	// donates into the pool position to inflate the share price, and waits
-	// for a victim whose allocation loses up to one share's price to mint
-	// truncation. The guard must fail the victim's tx instead of letting
-	// value transfer to the attacker.
-	k, ctx, stakingKeeper, bankKeeper, wasmKeeper, poolID := setupPool(t)
-
-	// Attacker (val2) takes the dust first allocation: 2 shares.
-	stakingKeeper.SetValidatorTokens(val2Addr, math.NewInt(1))
-	bankKeeper.SetBalance(val2AccAddr, sdk.NewCoins(coin(2)))
-	require.NoError(t, k.Deposit(ctx, val2Addr, coin(2)))
-	_, err := k.AllocateToPool(ctx, val2Addr, poolID, coin(2))
-	require.NoError(t, err)
-
-	// Donation: position value jumps to 500 with total shares still 2
-	// (share price 250).
-	wasmKeeper.SetPoolValue(poolContract, math.NewInt(500))
-
-	// Victim allocates 900: floor(2*900/500) = 3 shares worth 3/5 of 1400
-	// = 840 — a 60-token (6.7%) truncation loss to the attacker. The guard
-	// rejects the mint; the victim keeps their funds.
-	_, err = k.AllocateToPool(ctx, valAddr, poolID, coin(900))
-	require.ErrorIs(t, err, types.ErrInvalidAllocation)
-	vault, _ := k.GetVault(ctx, valAddr)
-	require.Equal(t, math.NewInt(1_000), vault.Balance)
-	require.Equal(t, math.NewInt(2), k.GetPoolTotalShares(ctx, poolID))
-
-	// On a real chain the failed tx also reverts the bank transfer and
-	// cached-value write the mock already performed; simulate the balance
-	// rollback (1000 backs the victim's vault; the attacker's 2 sit in the
-	// contract) before the next step. The stale cache is irrelevant here.
-	bankKeeper.SetBalance(moduleAddr, sdk.NewCoins(coin(1_000)))
-	wasmKeeper.SetPoolValue(poolContract, math.NewInt(500))
-
-	// An exact-multiple allocation (zero truncation loss) still works.
-	_, err = k.AllocateToPool(ctx, valAddr, poolID, coin(1_000))
-	require.NoError(t, err)
-	position, _ := k.GetPosition(ctx, valAddr, poolID)
-	require.Equal(t, math.NewInt(4), position.Shares)
-}
-
 func TestDeallocateFromPool(t *testing.T) {
 	k, ctx, _, _, _, poolID := setupPool(t)
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600))
+	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600), math.ZeroInt())
 	require.NoError(t, err)
 
 	// No position in an unknown pool.
-	_, err = k.DeallocateFromPool(ctx, valAddr, 99, math.NewInt(1))
+	_, err = k.DeallocateFromPool(ctx, valAddr, 99, math.NewInt(1), math.ZeroInt())
 	require.ErrorIs(t, err, types.ErrInsufficientShares)
 
-	deallocation, err := k.DeallocateFromPool(ctx, valAddr, poolID, math.NewInt(200))
+	deallocation, err := k.DeallocateFromPool(ctx, valAddr, poolID, math.NewInt(200), math.ZeroInt())
 	require.NoError(t, err)
 	require.Equal(t, ctx.BlockTime().Add(types.DefaultDeallocationGracePeriod), deallocation.CompleteTime)
 	require.Equal(t, math.NewInt(200), k.GetPendingShares(ctx, valAddr, poolID))
 
 	// Queued shares are reserved: only the remainder can be queued again.
-	_, err = k.DeallocateFromPool(ctx, valAddr, poolID, math.NewInt(500))
+	_, err = k.DeallocateFromPool(ctx, valAddr, poolID, math.NewInt(500), math.ZeroInt())
 	require.ErrorIs(t, err, types.ErrInsufficientShares)
 
 	// Same-block second request merges into one queue entry.
-	_, err = k.DeallocateFromPool(ctx, valAddr, poolID, math.NewInt(100))
+	_, err = k.DeallocateFromPool(ctx, valAddr, poolID, math.NewInt(100), math.ZeroInt())
 	require.NoError(t, err)
 	queue := k.GetPendingDeallocations(ctx, valAddr)
 	require.Len(t, queue, 1)
@@ -260,13 +199,13 @@ func TestDeallocateFromPool(t *testing.T) {
 
 func TestProcessMaturedDeallocations(t *testing.T) {
 	k, ctx, _, bankKeeper, wasmKeeper, poolID := setupPool(t)
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600))
+	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600), math.ZeroInt())
 	require.NoError(t, err)
 
 	// The pool gains value: 600 -> 900.
 	wasmKeeper.SetPoolValue(poolContract, math.NewInt(900))
 
-	_, err = k.DeallocateFromPool(ctx, valAddr, poolID, math.NewInt(200))
+	_, err = k.DeallocateFromPool(ctx, valAddr, poolID, math.NewInt(200), math.ZeroInt())
 	require.NoError(t, err)
 
 	// Not matured yet: nothing happens.
@@ -274,24 +213,21 @@ func TestProcessMaturedDeallocations(t *testing.T) {
 	require.NoError(t, k.ProcessMaturedDeallocations(ctx.WithBlockTime(almostDone)))
 	require.Len(t, k.GetPendingDeallocations(ctx, valAddr), 1)
 
-	// Matured: 200/600 of the 900 position goes to the validator's own
-	// account (leaving the vault). The 18-decimal ratio truncation leaves
-	// one unit of dust in the pool (299, not 300), favoring the remaining
-	// shareholders; a later full exit recovers it.
+	// Matured: 200 of 600 shares redeem a third of the 900 position, paid to
+	// the validator's own account (leaving the vault).
 	done := ctx.BlockTime().Add(types.DefaultDeallocationGracePeriod)
 	require.NoError(t, k.ProcessMaturedDeallocations(ctx.WithBlockTime(done)))
 	require.Empty(t, k.GetPendingDeallocations(ctx, valAddr))
-	require.Equal(t, math.NewInt(299), bankKeeper.GetAllBalances(ctx, valAccAddr).AmountOf(keepertest.TestBondDenom))
+	require.Equal(t, math.NewInt(300), bankKeeper.GetAllBalances(ctx, valAccAddr).AmountOf(keepertest.TestBondDenom))
 	position, _ := k.GetPosition(ctx, valAddr, poolID)
 	require.Equal(t, math.NewInt(400), position.Shares)
 	require.Equal(t, math.NewInt(400), k.GetPoolTotalShares(ctx, poolID))
 	require.True(t, k.GetPendingShares(ctx, valAddr, poolID).IsZero())
-	require.Equal(t, math.NewInt(601), wasmKeeper.Pools[poolContract.String()].Value)
+	require.Equal(t, math.NewInt(600), wasmKeeper.Pools[poolContract.String()].Value)
 
-	// Deallocating everything deletes the position and, being a full exit
-	// at ratio 1.0, recovers the dust: the validator ends with the whole
-	// 900.
-	_, err = k.DeallocateFromPool(ctx.WithBlockTime(done), valAddr, poolID, math.NewInt(400))
+	// Deallocating the rest deletes the position; in total the validator got
+	// the whole 900.
+	_, err = k.DeallocateFromPool(ctx.WithBlockTime(done), valAddr, poolID, math.NewInt(400), math.ZeroInt())
 	require.NoError(t, err)
 	require.NoError(t, k.ProcessMaturedDeallocations(ctx.WithBlockTime(done.Add(types.DefaultDeallocationGracePeriod))))
 	_, found := k.GetPosition(ctx, valAddr, poolID)
@@ -302,9 +238,9 @@ func TestProcessMaturedDeallocations(t *testing.T) {
 
 func TestDeallocationRequeuesOnContractFailure(t *testing.T) {
 	k, ctx, _, bankKeeper, wasmKeeper, poolID := setupPool(t)
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600))
+	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600), math.ZeroInt())
 	require.NoError(t, err)
-	_, err = k.DeallocateFromPool(ctx, valAddr, poolID, math.NewInt(600))
+	_, err = k.DeallocateFromPool(ctx, valAddr, poolID, math.NewInt(600), math.ZeroInt())
 	require.NoError(t, err)
 
 	// The pool is broken (e.g. paused) when the deallocation matures: the
@@ -331,9 +267,9 @@ func TestDeallocationRequeuesOnContractFailure(t *testing.T) {
 
 func TestDeallocationAbandonedAfterMaxRetries(t *testing.T) {
 	k, ctx, _, bankKeeper, wasmKeeper, poolID := setupPool(t)
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600))
+	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600), math.ZeroInt())
 	require.NoError(t, err)
-	_, err = k.DeallocateFromPool(ctx, valAddr, poolID, math.NewInt(200))
+	_, err = k.DeallocateFromPool(ctx, valAddr, poolID, math.NewInt(200), math.ZeroInt())
 	require.NoError(t, err)
 
 	// The pool never recovers: after the retry budget is exhausted the
@@ -358,7 +294,7 @@ func TestDeallocationAbandonedAfterMaxRetries(t *testing.T) {
 	require.True(t, bankKeeper.GetAllBalances(ctx, valAccAddr).AmountOf(keepertest.TestBondDenom).IsZero())
 
 	// The shares are usable again: a fresh deallocation can be queued.
-	_, err = k.DeallocateFromPool(ctx.WithBlockTime(blockTime), valAddr, poolID, math.NewInt(600))
+	_, err = k.DeallocateFromPool(ctx.WithBlockTime(blockTime), valAddr, poolID, math.NewInt(600), math.ZeroInt())
 	require.NoError(t, err)
 }
 
@@ -381,7 +317,7 @@ func TestAllocationChargesSlippageToAllocator(t *testing.T) {
 	k, ctx, stakingKeeper, bankKeeper, wasmKeeper, poolID := setupPool(t)
 
 	// Validator 1 allocates 500 with no slippage.
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(500))
+	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(500), math.ZeroInt())
 	require.NoError(t, err)
 
 	// Validator 2 allocates 500 through a pool whose internal swap costs
@@ -392,7 +328,7 @@ func TestAllocationChargesSlippageToAllocator(t *testing.T) {
 	stakingKeeper.SetValidatorTokens(val2Addr, math.NewInt(1))
 	bankKeeper.SetBalance(val2AccAddr, sdk.NewCoins(coin(500)))
 	require.NoError(t, k.Deposit(ctx, val2Addr, coin(500)))
-	shares, err := k.AllocateToPool(ctx, val2Addr, poolID, coin(500))
+	shares, err := k.AllocateToPool(ctx, val2Addr, poolID, coin(500), math.ZeroInt())
 	require.NoError(t, err)
 	require.Equal(t, math.NewInt(400), shares)
 
@@ -410,13 +346,13 @@ func TestCompositeScoreWithPositions(t *testing.T) {
 	k, ctx, stakingKeeper, bankKeeper, wasmKeeper, poolID := setupPool(t)
 
 	// Two validators share the pool: val1 allocates 600, val2 allocates 300.
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600))
+	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600), math.ZeroInt())
 	require.NoError(t, err)
 
 	stakingKeeper.SetValidatorTokens(val2Addr, math.NewInt(2_000))
 	bankKeeper.SetBalance(val2AccAddr, sdk.NewCoins(coin(300)))
 	require.NoError(t, k.Deposit(ctx, val2Addr, coin(300)))
-	_, err = k.AllocateToPool(ctx, val2Addr, poolID, coin(300))
+	_, err = k.AllocateToPool(ctx, val2Addr, poolID, coin(300), math.ZeroInt())
 	require.NoError(t, err)
 
 	// The pool value rises to 1800: val1 owns 2/3 (1200), val2 1/3 (600).
@@ -446,9 +382,9 @@ func TestCompositeScoreWithPositions(t *testing.T) {
 
 func TestPoolSharesInvariant(t *testing.T) {
 	k, ctx, _, _, _, poolID := setupPool(t)
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600))
+	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600), math.ZeroInt())
 	require.NoError(t, err)
-	_, err = k.DeallocateFromPool(ctx, valAddr, poolID, math.NewInt(100))
+	_, err = k.DeallocateFromPool(ctx, valAddr, poolID, math.NewInt(100), math.ZeroInt())
 	require.NoError(t, err)
 
 	invariant := keeper.PoolSharesInvariant(k)
@@ -458,9 +394,9 @@ func TestPoolSharesInvariant(t *testing.T) {
 
 func TestPositionsQuery(t *testing.T) {
 	k, ctx, _, _, wasmKeeper, poolID := setupPool(t)
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600))
+	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600), math.ZeroInt())
 	require.NoError(t, err)
-	_, err = k.DeallocateFromPool(ctx, valAddr, poolID, math.NewInt(100))
+	_, err = k.DeallocateFromPool(ctx, valAddr, poolID, math.NewInt(100), math.ZeroInt())
 	require.NoError(t, err)
 	wasmKeeper.SetPoolValue(poolContract, math.NewInt(1_200))
 

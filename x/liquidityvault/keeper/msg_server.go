@@ -4,6 +4,7 @@ import (
 	"context"
 
 	errorsmod "cosmossdk.io/errors"
+	"cosmossdk.io/math"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"bluechipChain/x/liquidityvault/types"
@@ -27,6 +28,9 @@ func (k msgServer) Deposit(goCtx context.Context, msg *types.MsgDeposit) (*types
 	if err := msg.ValidateBasic(); err != nil {
 		return nil, err
 	}
+	if err := k.requireNoContractCall(goCtx); err != nil {
+		return nil, err
+	}
 	valAddr, err := sdk.ValAddressFromBech32(msg.ValidatorAddress)
 	if err != nil {
 		return nil, err
@@ -43,6 +47,9 @@ func (k msgServer) Deposit(goCtx context.Context, msg *types.MsgDeposit) (*types
 // vault.
 func (k msgServer) InitiateWithdrawal(goCtx context.Context, msg *types.MsgInitiateWithdrawal) (*types.MsgInitiateWithdrawalResponse, error) {
 	if err := msg.ValidateBasic(); err != nil {
+		return nil, err
+	}
+	if err := k.requireNoContractCall(goCtx); err != nil {
 		return nil, err
 	}
 	valAddr, err := sdk.ValAddressFromBech32(msg.ValidatorAddress)
@@ -63,6 +70,9 @@ func (k msgServer) SetRewardShare(goCtx context.Context, msg *types.MsgSetReward
 	if err := msg.ValidateBasic(); err != nil {
 		return nil, err
 	}
+	if err := k.requireNoContractCall(goCtx); err != nil {
+		return nil, err
+	}
 	valAddr, err := sdk.ValAddressFromBech32(msg.ValidatorAddress)
 	if err != nil {
 		return nil, err
@@ -80,12 +90,15 @@ func (k msgServer) AllocateToPool(goCtx context.Context, msg *types.MsgAllocateT
 	if err := msg.ValidateBasic(); err != nil {
 		return nil, err
 	}
+	if err := k.requireNoContractCall(goCtx); err != nil {
+		return nil, err
+	}
 	valAddr, err := sdk.ValAddressFromBech32(msg.ValidatorAddress)
 	if err != nil {
 		return nil, err
 	}
 
-	shares, err := k.Keeper.AllocateToPool(goCtx, valAddr, msg.PoolId, msg.Amount)
+	shares, err := k.Keeper.AllocateToPool(goCtx, valAddr, msg.PoolId, msg.Amount, orZero(msg.MinShares))
 	if err != nil {
 		return nil, err
 	}
@@ -98,12 +111,15 @@ func (k msgServer) DeallocateFromPool(goCtx context.Context, msg *types.MsgDeall
 	if err := msg.ValidateBasic(); err != nil {
 		return nil, err
 	}
+	if err := k.requireNoContractCall(goCtx); err != nil {
+		return nil, err
+	}
 	valAddr, err := sdk.ValAddressFromBech32(msg.ValidatorAddress)
 	if err != nil {
 		return nil, err
 	}
 
-	deallocation, err := k.Keeper.DeallocateFromPool(goCtx, valAddr, msg.PoolId, msg.Shares)
+	deallocation, err := k.Keeper.DeallocateFromPool(goCtx, valAddr, msg.PoolId, msg.Shares, orZero(msg.MinAmount))
 	if err != nil {
 		return nil, err
 	}
@@ -111,9 +127,20 @@ func (k msgServer) DeallocateFromPool(goCtx context.Context, msg *types.MsgDeall
 	return &types.MsgDeallocateFromPoolResponse{CompleteTime: deallocation.CompleteTime}, nil
 }
 
+// orZero maps an optional amount left out of a message to zero.
+func orZero(amount math.Int) math.Int {
+	if amount.IsNil() {
+		return math.ZeroInt()
+	}
+	return amount
+}
+
 // CollectPoolRewards pulls and distributes a pool's accrued fees.
 func (k msgServer) CollectPoolRewards(goCtx context.Context, msg *types.MsgCollectPoolRewards) (*types.MsgCollectPoolRewardsResponse, error) {
 	if err := msg.ValidateBasic(); err != nil {
+		return nil, err
+	}
+	if err := k.requireNoContractCall(goCtx); err != nil {
 		return nil, err
 	}
 	valAddr, err := sdk.ValAddressFromBech32(msg.ValidatorAddress)
@@ -132,6 +159,9 @@ func (k msgServer) CollectPoolRewards(goCtx context.Context, msg *types.MsgColle
 // ClaimVaultRewards pays out a delegator's accrued vault rewards.
 func (k msgServer) ClaimVaultRewards(goCtx context.Context, msg *types.MsgClaimVaultRewards) (*types.MsgClaimVaultRewardsResponse, error) {
 	if err := msg.ValidateBasic(); err != nil {
+		return nil, err
+	}
+	if err := k.requireNoContractCall(goCtx); err != nil {
 		return nil, err
 	}
 	delAddr, err := sdk.AccAddressFromBech32(msg.DelegatorAddress)

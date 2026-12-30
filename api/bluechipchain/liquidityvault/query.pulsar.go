@@ -6937,10 +6937,11 @@ func (x *_QueryValuePostsResponse_1_list) IsValid() bool {
 }
 
 var (
-	md_QueryValuePostsResponse                protoreflect.MessageDescriptor
-	fd_QueryValuePostsResponse_posts          protoreflect.FieldDescriptor
-	fd_QueryValuePostsResponse_median         protoreflect.FieldDescriptor
-	fd_QueryValuePostsResponse_next_post_time protoreflect.FieldDescriptor
+	md_QueryValuePostsResponse                   protoreflect.MessageDescriptor
+	fd_QueryValuePostsResponse_posts             protoreflect.FieldDescriptor
+	fd_QueryValuePostsResponse_median            protoreflect.FieldDescriptor
+	fd_QueryValuePostsResponse_next_window_start protoreflect.FieldDescriptor
+	fd_QueryValuePostsResponse_next_window_end   protoreflect.FieldDescriptor
 )
 
 func init() {
@@ -6948,7 +6949,8 @@ func init() {
 	md_QueryValuePostsResponse = File_bluechipchain_liquidityvault_query_proto.Messages().ByName("QueryValuePostsResponse")
 	fd_QueryValuePostsResponse_posts = md_QueryValuePostsResponse.Fields().ByName("posts")
 	fd_QueryValuePostsResponse_median = md_QueryValuePostsResponse.Fields().ByName("median")
-	fd_QueryValuePostsResponse_next_post_time = md_QueryValuePostsResponse.Fields().ByName("next_post_time")
+	fd_QueryValuePostsResponse_next_window_start = md_QueryValuePostsResponse.Fields().ByName("next_window_start")
+	fd_QueryValuePostsResponse_next_window_end = md_QueryValuePostsResponse.Fields().ByName("next_window_end")
 }
 
 var _ protoreflect.Message = (*fastReflection_QueryValuePostsResponse)(nil)
@@ -7028,9 +7030,15 @@ func (x *fastReflection_QueryValuePostsResponse) Range(f func(protoreflect.Field
 			return
 		}
 	}
-	if x.NextPostTime != nil {
-		value := protoreflect.ValueOfMessage(x.NextPostTime.ProtoReflect())
-		if !f(fd_QueryValuePostsResponse_next_post_time, value) {
+	if x.NextWindowStart != nil {
+		value := protoreflect.ValueOfMessage(x.NextWindowStart.ProtoReflect())
+		if !f(fd_QueryValuePostsResponse_next_window_start, value) {
+			return
+		}
+	}
+	if x.NextWindowEnd != nil {
+		value := protoreflect.ValueOfMessage(x.NextWindowEnd.ProtoReflect())
+		if !f(fd_QueryValuePostsResponse_next_window_end, value) {
 			return
 		}
 	}
@@ -7053,8 +7061,10 @@ func (x *fastReflection_QueryValuePostsResponse) Has(fd protoreflect.FieldDescri
 		return len(x.Posts) != 0
 	case "bluechipchain.liquidityvault.QueryValuePostsResponse.median":
 		return x.Median != ""
-	case "bluechipchain.liquidityvault.QueryValuePostsResponse.next_post_time":
-		return x.NextPostTime != nil
+	case "bluechipchain.liquidityvault.QueryValuePostsResponse.next_window_start":
+		return x.NextWindowStart != nil
+	case "bluechipchain.liquidityvault.QueryValuePostsResponse.next_window_end":
+		return x.NextWindowEnd != nil
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.QueryValuePostsResponse"))
@@ -7075,8 +7085,10 @@ func (x *fastReflection_QueryValuePostsResponse) Clear(fd protoreflect.FieldDesc
 		x.Posts = nil
 	case "bluechipchain.liquidityvault.QueryValuePostsResponse.median":
 		x.Median = ""
-	case "bluechipchain.liquidityvault.QueryValuePostsResponse.next_post_time":
-		x.NextPostTime = nil
+	case "bluechipchain.liquidityvault.QueryValuePostsResponse.next_window_start":
+		x.NextWindowStart = nil
+	case "bluechipchain.liquidityvault.QueryValuePostsResponse.next_window_end":
+		x.NextWindowEnd = nil
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.QueryValuePostsResponse"))
@@ -7102,8 +7114,11 @@ func (x *fastReflection_QueryValuePostsResponse) Get(descriptor protoreflect.Fie
 	case "bluechipchain.liquidityvault.QueryValuePostsResponse.median":
 		value := x.Median
 		return protoreflect.ValueOfString(value)
-	case "bluechipchain.liquidityvault.QueryValuePostsResponse.next_post_time":
-		value := x.NextPostTime
+	case "bluechipchain.liquidityvault.QueryValuePostsResponse.next_window_start":
+		value := x.NextWindowStart
+		return protoreflect.ValueOfMessage(value.ProtoReflect())
+	case "bluechipchain.liquidityvault.QueryValuePostsResponse.next_window_end":
+		value := x.NextWindowEnd
 		return protoreflect.ValueOfMessage(value.ProtoReflect())
 	default:
 		if descriptor.IsExtension() {
@@ -7131,8 +7146,10 @@ func (x *fastReflection_QueryValuePostsResponse) Set(fd protoreflect.FieldDescri
 		x.Posts = *clv.list
 	case "bluechipchain.liquidityvault.QueryValuePostsResponse.median":
 		x.Median = value.Interface().(string)
-	case "bluechipchain.liquidityvault.QueryValuePostsResponse.next_post_time":
-		x.NextPostTime = value.Message().Interface().(*timestamppb.Timestamp)
+	case "bluechipchain.liquidityvault.QueryValuePostsResponse.next_window_start":
+		x.NextWindowStart = value.Message().Interface().(*timestamppb.Timestamp)
+	case "bluechipchain.liquidityvault.QueryValuePostsResponse.next_window_end":
+		x.NextWindowEnd = value.Message().Interface().(*timestamppb.Timestamp)
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.QueryValuePostsResponse"))
@@ -7159,11 +7176,16 @@ func (x *fastReflection_QueryValuePostsResponse) Mutable(fd protoreflect.FieldDe
 		}
 		value := &_QueryValuePostsResponse_1_list{list: &x.Posts}
 		return protoreflect.ValueOfList(value)
-	case "bluechipchain.liquidityvault.QueryValuePostsResponse.next_post_time":
-		if x.NextPostTime == nil {
-			x.NextPostTime = new(timestamppb.Timestamp)
+	case "bluechipchain.liquidityvault.QueryValuePostsResponse.next_window_start":
+		if x.NextWindowStart == nil {
+			x.NextWindowStart = new(timestamppb.Timestamp)
 		}
-		return protoreflect.ValueOfMessage(x.NextPostTime.ProtoReflect())
+		return protoreflect.ValueOfMessage(x.NextWindowStart.ProtoReflect())
+	case "bluechipchain.liquidityvault.QueryValuePostsResponse.next_window_end":
+		if x.NextWindowEnd == nil {
+			x.NextWindowEnd = new(timestamppb.Timestamp)
+		}
+		return protoreflect.ValueOfMessage(x.NextWindowEnd.ProtoReflect())
 	case "bluechipchain.liquidityvault.QueryValuePostsResponse.median":
 		panic(fmt.Errorf("field median of message bluechipchain.liquidityvault.QueryValuePostsResponse is not mutable"))
 	default:
@@ -7184,7 +7206,10 @@ func (x *fastReflection_QueryValuePostsResponse) NewField(fd protoreflect.FieldD
 		return protoreflect.ValueOfList(&_QueryValuePostsResponse_1_list{list: &list})
 	case "bluechipchain.liquidityvault.QueryValuePostsResponse.median":
 		return protoreflect.ValueOfString("")
-	case "bluechipchain.liquidityvault.QueryValuePostsResponse.next_post_time":
+	case "bluechipchain.liquidityvault.QueryValuePostsResponse.next_window_start":
+		m := new(timestamppb.Timestamp)
+		return protoreflect.ValueOfMessage(m.ProtoReflect())
+	case "bluechipchain.liquidityvault.QueryValuePostsResponse.next_window_end":
 		m := new(timestamppb.Timestamp)
 		return protoreflect.ValueOfMessage(m.ProtoReflect())
 	default:
@@ -7266,8 +7291,12 @@ func (x *fastReflection_QueryValuePostsResponse) ProtoMethods() *protoiface.Meth
 		if l > 0 {
 			n += 1 + l + runtime.Sov(uint64(l))
 		}
-		if x.NextPostTime != nil {
-			l = options.Size(x.NextPostTime)
+		if x.NextWindowStart != nil {
+			l = options.Size(x.NextWindowStart)
+			n += 1 + l + runtime.Sov(uint64(l))
+		}
+		if x.NextWindowEnd != nil {
+			l = options.Size(x.NextWindowEnd)
 			n += 1 + l + runtime.Sov(uint64(l))
 		}
 		if x.unknownFields != nil {
@@ -7299,8 +7328,22 @@ func (x *fastReflection_QueryValuePostsResponse) ProtoMethods() *protoiface.Meth
 			i -= len(x.unknownFields)
 			copy(dAtA[i:], x.unknownFields)
 		}
-		if x.NextPostTime != nil {
-			encoded, err := options.Marshal(x.NextPostTime)
+		if x.NextWindowEnd != nil {
+			encoded, err := options.Marshal(x.NextWindowEnd)
+			if err != nil {
+				return protoiface.MarshalOutput{
+					NoUnkeyedLiterals: input.NoUnkeyedLiterals,
+					Buf:               input.Buf,
+				}, err
+			}
+			i -= len(encoded)
+			copy(dAtA[i:], encoded)
+			i = runtime.EncodeVarint(dAtA, i, uint64(len(encoded)))
+			i--
+			dAtA[i] = 0x22
+		}
+		if x.NextWindowStart != nil {
+			encoded, err := options.Marshal(x.NextWindowStart)
 			if err != nil {
 				return protoiface.MarshalOutput{
 					NoUnkeyedLiterals: input.NoUnkeyedLiterals,
@@ -7453,7 +7496,7 @@ func (x *fastReflection_QueryValuePostsResponse) ProtoMethods() *protoiface.Meth
 				iNdEx = postIndex
 			case 3:
 				if wireType != 2 {
-					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field NextPostTime", wireType)
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field NextWindowStart", wireType)
 				}
 				var msglen int
 				for shift := uint(0); ; shift += 7 {
@@ -7480,10 +7523,46 @@ func (x *fastReflection_QueryValuePostsResponse) ProtoMethods() *protoiface.Meth
 				if postIndex > l {
 					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
 				}
-				if x.NextPostTime == nil {
-					x.NextPostTime = &timestamppb.Timestamp{}
+				if x.NextWindowStart == nil {
+					x.NextWindowStart = &timestamppb.Timestamp{}
 				}
-				if err := options.Unmarshal(dAtA[iNdEx:postIndex], x.NextPostTime); err != nil {
+				if err := options.Unmarshal(dAtA[iNdEx:postIndex], x.NextWindowStart); err != nil {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, err
+				}
+				iNdEx = postIndex
+			case 4:
+				if wireType != 2 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field NextWindowEnd", wireType)
+				}
+				var msglen int
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					msglen |= int(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+				if msglen < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				postIndex := iNdEx + msglen
+				if postIndex < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				if postIndex > l {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+				}
+				if x.NextWindowEnd == nil {
+					x.NextWindowEnd = &timestamppb.Timestamp{}
+				}
+				if err := options.Unmarshal(dAtA[iNdEx:postIndex], x.NextWindowEnd); err != nil {
 					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, err
 				}
 				iNdEx = postIndex
@@ -10516,9 +10595,10 @@ type QueryValuePostsResponse struct {
 	Posts []*ValuePost `protobuf:"bytes,1,rep,name=posts,proto3" json:"posts,omitempty"`
 	// median is the median of the retained posts (zero when there are none).
 	Median string `protobuf:"bytes,2,opt,name=median,proto3" json:"median,omitempty"`
-	// next_post_time is when the next snapshot is due; unset when nothing is
-	// scheduled (e.g. the validator has no vault).
-	NextPostTime *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=next_post_time,json=nextPostTime,proto3" json:"next_post_time,omitempty"`
+	// next_window_start and next_window_end bound the next post; unset when
+	// nothing is scheduled. The exact time is not known in advance.
+	NextWindowStart *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=next_window_start,json=nextWindowStart,proto3" json:"next_window_start,omitempty"`
+	NextWindowEnd   *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=next_window_end,json=nextWindowEnd,proto3" json:"next_window_end,omitempty"`
 }
 
 func (x *QueryValuePostsResponse) Reset() {
@@ -10555,9 +10635,16 @@ func (x *QueryValuePostsResponse) GetMedian() string {
 	return ""
 }
 
-func (x *QueryValuePostsResponse) GetNextPostTime() *timestamppb.Timestamp {
+func (x *QueryValuePostsResponse) GetNextWindowStart() *timestamppb.Timestamp {
 	if x != nil {
-		return x.NextPostTime
+		return x.NextWindowStart
+	}
+	return nil
+}
+
+func (x *QueryValuePostsResponse) GetNextWindowEnd() *timestamppb.Timestamp {
+	if x != nil {
+		return x.NextWindowEnd
 	}
 	return nil
 }
@@ -10938,7 +11025,7 @@ var file_bluechipchain_liquidityvault_query_proto_rawDesc = []byte{
 	0x73, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x42, 0x21, 0xd2, 0xb4, 0x2d, 0x1d, 0x63, 0x6f, 0x73,
 	0x6d, 0x6f, 0x73, 0x2e, 0x56, 0x61, 0x6c, 0x69, 0x64, 0x61, 0x74, 0x6f, 0x72, 0x41, 0x64, 0x64,
 	0x72, 0x65, 0x73, 0x73, 0x53, 0x74, 0x72, 0x69, 0x6e, 0x67, 0x52, 0x10, 0x76, 0x61, 0x6c, 0x69,
-	0x64, 0x61, 0x74, 0x6f, 0x72, 0x41, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x22, 0xeb, 0x01, 0x0a,
+	0x64, 0x61, 0x74, 0x6f, 0x72, 0x41, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x22, 0xbb, 0x02, 0x0a,
 	0x17, 0x51, 0x75, 0x65, 0x72, 0x79, 0x56, 0x61, 0x6c, 0x75, 0x65, 0x50, 0x6f, 0x73, 0x74, 0x73,
 	0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x12, 0x43, 0x0a, 0x05, 0x70, 0x6f, 0x73, 0x74,
 	0x73, 0x18, 0x01, 0x20, 0x03, 0x28, 0x0b, 0x32, 0x27, 0x2e, 0x62, 0x6c, 0x75, 0x65, 0x63, 0x68,
@@ -10949,11 +11036,16 @@ var file_bluechipchain_liquidityvault_query_proto_rawDesc = []byte{
 	0xde, 0x1f, 0x00, 0xda, 0xde, 0x1f, 0x15, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x73, 0x64, 0x6b,
 	0x2e, 0x69, 0x6f, 0x2f, 0x6d, 0x61, 0x74, 0x68, 0x2e, 0x49, 0x6e, 0x74, 0xd2, 0xb4, 0x2d, 0x0a,
 	0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e, 0x49, 0x6e, 0x74, 0x52, 0x06, 0x6d, 0x65, 0x64, 0x69,
-	0x61, 0x6e, 0x12, 0x46, 0x0a, 0x0e, 0x6e, 0x65, 0x78, 0x74, 0x5f, 0x70, 0x6f, 0x73, 0x74, 0x5f,
-	0x74, 0x69, 0x6d, 0x65, 0x18, 0x03, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x1a, 0x2e, 0x67, 0x6f, 0x6f,
-	0x67, 0x6c, 0x65, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x62, 0x75, 0x66, 0x2e, 0x54, 0x69, 0x6d,
-	0x65, 0x73, 0x74, 0x61, 0x6d, 0x70, 0x42, 0x04, 0x90, 0xdf, 0x1f, 0x01, 0x52, 0x0c, 0x6e, 0x65,
-	0x78, 0x74, 0x50, 0x6f, 0x73, 0x74, 0x54, 0x69, 0x6d, 0x65, 0x22, 0x18, 0x0a, 0x16, 0x51, 0x75,
+	0x61, 0x6e, 0x12, 0x4c, 0x0a, 0x11, 0x6e, 0x65, 0x78, 0x74, 0x5f, 0x77, 0x69, 0x6e, 0x64, 0x6f,
+	0x77, 0x5f, 0x73, 0x74, 0x61, 0x72, 0x74, 0x18, 0x03, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x1a, 0x2e,
+	0x67, 0x6f, 0x6f, 0x67, 0x6c, 0x65, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x62, 0x75, 0x66, 0x2e,
+	0x54, 0x69, 0x6d, 0x65, 0x73, 0x74, 0x61, 0x6d, 0x70, 0x42, 0x04, 0x90, 0xdf, 0x1f, 0x01, 0x52,
+	0x0f, 0x6e, 0x65, 0x78, 0x74, 0x57, 0x69, 0x6e, 0x64, 0x6f, 0x77, 0x53, 0x74, 0x61, 0x72, 0x74,
+	0x12, 0x48, 0x0a, 0x0f, 0x6e, 0x65, 0x78, 0x74, 0x5f, 0x77, 0x69, 0x6e, 0x64, 0x6f, 0x77, 0x5f,
+	0x65, 0x6e, 0x64, 0x18, 0x04, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x1a, 0x2e, 0x67, 0x6f, 0x6f, 0x67,
+	0x6c, 0x65, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x62, 0x75, 0x66, 0x2e, 0x54, 0x69, 0x6d, 0x65,
+	0x73, 0x74, 0x61, 0x6d, 0x70, 0x42, 0x04, 0x90, 0xdf, 0x1f, 0x01, 0x52, 0x0d, 0x6e, 0x65, 0x78,
+	0x74, 0x57, 0x69, 0x6e, 0x64, 0x6f, 0x77, 0x45, 0x6e, 0x64, 0x22, 0x18, 0x0a, 0x16, 0x51, 0x75,
 	0x65, 0x72, 0x79, 0x53, 0x65, 0x74, 0x52, 0x61, 0x6e, 0x6b, 0x69, 0x6e, 0x67, 0x52, 0x65, 0x71,
 	0x75, 0x65, 0x73, 0x74, 0x22, 0xe4, 0x02, 0x0a, 0x0f, 0x52, 0x61, 0x6e, 0x6b, 0x65, 0x64, 0x56,
 	0x61, 0x6c, 0x69, 0x64, 0x61, 0x74, 0x6f, 0x72, 0x12, 0x4e, 0x0a, 0x11, 0x76, 0x61, 0x6c, 0x69,
@@ -11171,31 +11263,32 @@ var file_bluechipchain_liquidityvault_query_proto_depIdxs = []int32{
 	11, // 10: bluechipchain.liquidityvault.QueryPositionsResponse.positions:type_name -> bluechipchain.liquidityvault.PositionView
 	27, // 11: bluechipchain.liquidityvault.QueryPositionsResponse.pending_deallocations:type_name -> bluechipchain.liquidityvault.PendingDeallocation
 	28, // 12: bluechipchain.liquidityvault.QueryValuePostsResponse.posts:type_name -> bluechipchain.liquidityvault.ValuePost
-	29, // 13: bluechipchain.liquidityvault.QueryValuePostsResponse.next_post_time:type_name -> google.protobuf.Timestamp
-	16, // 14: bluechipchain.liquidityvault.QuerySetRankingResponse.validators:type_name -> bluechipchain.liquidityvault.RankedValidator
-	0,  // 15: bluechipchain.liquidityvault.Query.Params:input_type -> bluechipchain.liquidityvault.QueryParamsRequest
-	2,  // 16: bluechipchain.liquidityvault.Query.Vault:input_type -> bluechipchain.liquidityvault.QueryVaultRequest
-	4,  // 17: bluechipchain.liquidityvault.Query.Vaults:input_type -> bluechipchain.liquidityvault.QueryVaultsRequest
-	6,  // 18: bluechipchain.liquidityvault.Query.CompositeScore:input_type -> bluechipchain.liquidityvault.QueryCompositeScoreRequest
-	8,  // 19: bluechipchain.liquidityvault.Query.Pools:input_type -> bluechipchain.liquidityvault.QueryPoolsRequest
-	10, // 20: bluechipchain.liquidityvault.Query.Positions:input_type -> bluechipchain.liquidityvault.QueryPositionsRequest
-	13, // 21: bluechipchain.liquidityvault.Query.ValuePosts:input_type -> bluechipchain.liquidityvault.QueryValuePostsRequest
-	15, // 22: bluechipchain.liquidityvault.Query.SetRanking:input_type -> bluechipchain.liquidityvault.QuerySetRankingRequest
-	18, // 23: bluechipchain.liquidityvault.Query.DelegatorReward:input_type -> bluechipchain.liquidityvault.QueryDelegatorRewardRequest
-	1,  // 24: bluechipchain.liquidityvault.Query.Params:output_type -> bluechipchain.liquidityvault.QueryParamsResponse
-	3,  // 25: bluechipchain.liquidityvault.Query.Vault:output_type -> bluechipchain.liquidityvault.QueryVaultResponse
-	5,  // 26: bluechipchain.liquidityvault.Query.Vaults:output_type -> bluechipchain.liquidityvault.QueryVaultsResponse
-	7,  // 27: bluechipchain.liquidityvault.Query.CompositeScore:output_type -> bluechipchain.liquidityvault.QueryCompositeScoreResponse
-	9,  // 28: bluechipchain.liquidityvault.Query.Pools:output_type -> bluechipchain.liquidityvault.QueryPoolsResponse
-	12, // 29: bluechipchain.liquidityvault.Query.Positions:output_type -> bluechipchain.liquidityvault.QueryPositionsResponse
-	14, // 30: bluechipchain.liquidityvault.Query.ValuePosts:output_type -> bluechipchain.liquidityvault.QueryValuePostsResponse
-	17, // 31: bluechipchain.liquidityvault.Query.SetRanking:output_type -> bluechipchain.liquidityvault.QuerySetRankingResponse
-	19, // 32: bluechipchain.liquidityvault.Query.DelegatorReward:output_type -> bluechipchain.liquidityvault.QueryDelegatorRewardResponse
-	24, // [24:33] is the sub-list for method output_type
-	15, // [15:24] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	29, // 13: bluechipchain.liquidityvault.QueryValuePostsResponse.next_window_start:type_name -> google.protobuf.Timestamp
+	29, // 14: bluechipchain.liquidityvault.QueryValuePostsResponse.next_window_end:type_name -> google.protobuf.Timestamp
+	16, // 15: bluechipchain.liquidityvault.QuerySetRankingResponse.validators:type_name -> bluechipchain.liquidityvault.RankedValidator
+	0,  // 16: bluechipchain.liquidityvault.Query.Params:input_type -> bluechipchain.liquidityvault.QueryParamsRequest
+	2,  // 17: bluechipchain.liquidityvault.Query.Vault:input_type -> bluechipchain.liquidityvault.QueryVaultRequest
+	4,  // 18: bluechipchain.liquidityvault.Query.Vaults:input_type -> bluechipchain.liquidityvault.QueryVaultsRequest
+	6,  // 19: bluechipchain.liquidityvault.Query.CompositeScore:input_type -> bluechipchain.liquidityvault.QueryCompositeScoreRequest
+	8,  // 20: bluechipchain.liquidityvault.Query.Pools:input_type -> bluechipchain.liquidityvault.QueryPoolsRequest
+	10, // 21: bluechipchain.liquidityvault.Query.Positions:input_type -> bluechipchain.liquidityvault.QueryPositionsRequest
+	13, // 22: bluechipchain.liquidityvault.Query.ValuePosts:input_type -> bluechipchain.liquidityvault.QueryValuePostsRequest
+	15, // 23: bluechipchain.liquidityvault.Query.SetRanking:input_type -> bluechipchain.liquidityvault.QuerySetRankingRequest
+	18, // 24: bluechipchain.liquidityvault.Query.DelegatorReward:input_type -> bluechipchain.liquidityvault.QueryDelegatorRewardRequest
+	1,  // 25: bluechipchain.liquidityvault.Query.Params:output_type -> bluechipchain.liquidityvault.QueryParamsResponse
+	3,  // 26: bluechipchain.liquidityvault.Query.Vault:output_type -> bluechipchain.liquidityvault.QueryVaultResponse
+	5,  // 27: bluechipchain.liquidityvault.Query.Vaults:output_type -> bluechipchain.liquidityvault.QueryVaultsResponse
+	7,  // 28: bluechipchain.liquidityvault.Query.CompositeScore:output_type -> bluechipchain.liquidityvault.QueryCompositeScoreResponse
+	9,  // 29: bluechipchain.liquidityvault.Query.Pools:output_type -> bluechipchain.liquidityvault.QueryPoolsResponse
+	12, // 30: bluechipchain.liquidityvault.Query.Positions:output_type -> bluechipchain.liquidityvault.QueryPositionsResponse
+	14, // 31: bluechipchain.liquidityvault.Query.ValuePosts:output_type -> bluechipchain.liquidityvault.QueryValuePostsResponse
+	17, // 32: bluechipchain.liquidityvault.Query.SetRanking:output_type -> bluechipchain.liquidityvault.QuerySetRankingResponse
+	19, // 33: bluechipchain.liquidityvault.Query.DelegatorReward:output_type -> bluechipchain.liquidityvault.QueryDelegatorRewardResponse
+	25, // [25:34] is the sub-list for method output_type
+	16, // [16:25] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_bluechipchain_liquidityvault_query_proto_init() }

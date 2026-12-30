@@ -16,11 +16,13 @@ import (
 )
 
 var (
-	md_RegisteredPool                  protoreflect.MessageDescriptor
-	fd_RegisteredPool_pool_id          protoreflect.FieldDescriptor
-	fd_RegisteredPool_contract_address protoreflect.FieldDescriptor
-	fd_RegisteredPool_description      protoreflect.FieldDescriptor
-	fd_RegisteredPool_enabled          protoreflect.FieldDescriptor
+	md_RegisteredPool                     protoreflect.MessageDescriptor
+	fd_RegisteredPool_pool_id             protoreflect.FieldDescriptor
+	fd_RegisteredPool_contract_address    protoreflect.FieldDescriptor
+	fd_RegisteredPool_description         protoreflect.FieldDescriptor
+	fd_RegisteredPool_enabled             protoreflect.FieldDescriptor
+	fd_RegisteredPool_reward_index        protoreflect.FieldDescriptor
+	fd_RegisteredPool_outstanding_rewards protoreflect.FieldDescriptor
 )
 
 func init() {
@@ -30,6 +32,8 @@ func init() {
 	fd_RegisteredPool_contract_address = md_RegisteredPool.Fields().ByName("contract_address")
 	fd_RegisteredPool_description = md_RegisteredPool.Fields().ByName("description")
 	fd_RegisteredPool_enabled = md_RegisteredPool.Fields().ByName("enabled")
+	fd_RegisteredPool_reward_index = md_RegisteredPool.Fields().ByName("reward_index")
+	fd_RegisteredPool_outstanding_rewards = md_RegisteredPool.Fields().ByName("outstanding_rewards")
 }
 
 var _ protoreflect.Message = (*fastReflection_RegisteredPool)(nil)
@@ -121,6 +125,18 @@ func (x *fastReflection_RegisteredPool) Range(f func(protoreflect.FieldDescripto
 			return
 		}
 	}
+	if x.RewardIndex != "" {
+		value := protoreflect.ValueOfString(x.RewardIndex)
+		if !f(fd_RegisteredPool_reward_index, value) {
+			return
+		}
+	}
+	if x.OutstandingRewards != "" {
+		value := protoreflect.ValueOfString(x.OutstandingRewards)
+		if !f(fd_RegisteredPool_outstanding_rewards, value) {
+			return
+		}
+	}
 }
 
 // Has reports whether a field is populated.
@@ -144,6 +160,10 @@ func (x *fastReflection_RegisteredPool) Has(fd protoreflect.FieldDescriptor) boo
 		return x.Description != ""
 	case "bluechipchain.liquidityvault.RegisteredPool.enabled":
 		return x.Enabled != false
+	case "bluechipchain.liquidityvault.RegisteredPool.reward_index":
+		return x.RewardIndex != ""
+	case "bluechipchain.liquidityvault.RegisteredPool.outstanding_rewards":
+		return x.OutstandingRewards != ""
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.RegisteredPool"))
@@ -168,6 +188,10 @@ func (x *fastReflection_RegisteredPool) Clear(fd protoreflect.FieldDescriptor) {
 		x.Description = ""
 	case "bluechipchain.liquidityvault.RegisteredPool.enabled":
 		x.Enabled = false
+	case "bluechipchain.liquidityvault.RegisteredPool.reward_index":
+		x.RewardIndex = ""
+	case "bluechipchain.liquidityvault.RegisteredPool.outstanding_rewards":
+		x.OutstandingRewards = ""
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.RegisteredPool"))
@@ -196,6 +220,12 @@ func (x *fastReflection_RegisteredPool) Get(descriptor protoreflect.FieldDescrip
 	case "bluechipchain.liquidityvault.RegisteredPool.enabled":
 		value := x.Enabled
 		return protoreflect.ValueOfBool(value)
+	case "bluechipchain.liquidityvault.RegisteredPool.reward_index":
+		value := x.RewardIndex
+		return protoreflect.ValueOfString(value)
+	case "bluechipchain.liquidityvault.RegisteredPool.outstanding_rewards":
+		value := x.OutstandingRewards
+		return protoreflect.ValueOfString(value)
 	default:
 		if descriptor.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.RegisteredPool"))
@@ -224,6 +254,10 @@ func (x *fastReflection_RegisteredPool) Set(fd protoreflect.FieldDescriptor, val
 		x.Description = value.Interface().(string)
 	case "bluechipchain.liquidityvault.RegisteredPool.enabled":
 		x.Enabled = value.Bool()
+	case "bluechipchain.liquidityvault.RegisteredPool.reward_index":
+		x.RewardIndex = value.Interface().(string)
+	case "bluechipchain.liquidityvault.RegisteredPool.outstanding_rewards":
+		x.OutstandingRewards = value.Interface().(string)
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.RegisteredPool"))
@@ -252,6 +286,10 @@ func (x *fastReflection_RegisteredPool) Mutable(fd protoreflect.FieldDescriptor)
 		panic(fmt.Errorf("field description of message bluechipchain.liquidityvault.RegisteredPool is not mutable"))
 	case "bluechipchain.liquidityvault.RegisteredPool.enabled":
 		panic(fmt.Errorf("field enabled of message bluechipchain.liquidityvault.RegisteredPool is not mutable"))
+	case "bluechipchain.liquidityvault.RegisteredPool.reward_index":
+		panic(fmt.Errorf("field reward_index of message bluechipchain.liquidityvault.RegisteredPool is not mutable"))
+	case "bluechipchain.liquidityvault.RegisteredPool.outstanding_rewards":
+		panic(fmt.Errorf("field outstanding_rewards of message bluechipchain.liquidityvault.RegisteredPool is not mutable"))
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.RegisteredPool"))
@@ -273,6 +311,10 @@ func (x *fastReflection_RegisteredPool) NewField(fd protoreflect.FieldDescriptor
 		return protoreflect.ValueOfString("")
 	case "bluechipchain.liquidityvault.RegisteredPool.enabled":
 		return protoreflect.ValueOfBool(false)
+	case "bluechipchain.liquidityvault.RegisteredPool.reward_index":
+		return protoreflect.ValueOfString("")
+	case "bluechipchain.liquidityvault.RegisteredPool.outstanding_rewards":
+		return protoreflect.ValueOfString("")
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.RegisteredPool"))
@@ -356,6 +398,14 @@ func (x *fastReflection_RegisteredPool) ProtoMethods() *protoiface.Methods {
 		if x.Enabled {
 			n += 2
 		}
+		l = len(x.RewardIndex)
+		if l > 0 {
+			n += 1 + l + runtime.Sov(uint64(l))
+		}
+		l = len(x.OutstandingRewards)
+		if l > 0 {
+			n += 1 + l + runtime.Sov(uint64(l))
+		}
 		if x.unknownFields != nil {
 			n += len(x.unknownFields)
 		}
@@ -384,6 +434,20 @@ func (x *fastReflection_RegisteredPool) ProtoMethods() *protoiface.Methods {
 		if x.unknownFields != nil {
 			i -= len(x.unknownFields)
 			copy(dAtA[i:], x.unknownFields)
+		}
+		if len(x.OutstandingRewards) > 0 {
+			i -= len(x.OutstandingRewards)
+			copy(dAtA[i:], x.OutstandingRewards)
+			i = runtime.EncodeVarint(dAtA, i, uint64(len(x.OutstandingRewards)))
+			i--
+			dAtA[i] = 0x32
+		}
+		if len(x.RewardIndex) > 0 {
+			i -= len(x.RewardIndex)
+			copy(dAtA[i:], x.RewardIndex)
+			i = runtime.EncodeVarint(dAtA, i, uint64(len(x.RewardIndex)))
+			i--
+			dAtA[i] = 0x2a
 		}
 		if x.Enabled {
 			i--
@@ -566,6 +630,70 @@ func (x *fastReflection_RegisteredPool) ProtoMethods() *protoiface.Methods {
 					}
 				}
 				x.Enabled = bool(v != 0)
+			case 5:
+				if wireType != 2 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field RewardIndex", wireType)
+				}
+				var stringLen uint64
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					stringLen |= uint64(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+				intStringLen := int(stringLen)
+				if intStringLen < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				postIndex := iNdEx + intStringLen
+				if postIndex < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				if postIndex > l {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+				}
+				x.RewardIndex = string(dAtA[iNdEx:postIndex])
+				iNdEx = postIndex
+			case 6:
+				if wireType != 2 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field OutstandingRewards", wireType)
+				}
+				var stringLen uint64
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					stringLen |= uint64(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+				intStringLen := int(stringLen)
+				if intStringLen < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				postIndex := iNdEx + intStringLen
+				if postIndex < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				if postIndex > l {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+				}
+				x.OutstandingRewards = string(dAtA[iNdEx:postIndex])
+				iNdEx = postIndex
 			default:
 				iNdEx = preIndex
 				skippy, err := runtime.Skip(dAtA[iNdEx:])
@@ -606,6 +734,7 @@ var (
 	fd_PoolPosition_validator_address protoreflect.FieldDescriptor
 	fd_PoolPosition_pool_id           protoreflect.FieldDescriptor
 	fd_PoolPosition_shares            protoreflect.FieldDescriptor
+	fd_PoolPosition_reward_index      protoreflect.FieldDescriptor
 )
 
 func init() {
@@ -614,6 +743,7 @@ func init() {
 	fd_PoolPosition_validator_address = md_PoolPosition.Fields().ByName("validator_address")
 	fd_PoolPosition_pool_id = md_PoolPosition.Fields().ByName("pool_id")
 	fd_PoolPosition_shares = md_PoolPosition.Fields().ByName("shares")
+	fd_PoolPosition_reward_index = md_PoolPosition.Fields().ByName("reward_index")
 }
 
 var _ protoreflect.Message = (*fastReflection_PoolPosition)(nil)
@@ -699,6 +829,12 @@ func (x *fastReflection_PoolPosition) Range(f func(protoreflect.FieldDescriptor,
 			return
 		}
 	}
+	if x.RewardIndex != "" {
+		value := protoreflect.ValueOfString(x.RewardIndex)
+		if !f(fd_PoolPosition_reward_index, value) {
+			return
+		}
+	}
 }
 
 // Has reports whether a field is populated.
@@ -720,6 +856,8 @@ func (x *fastReflection_PoolPosition) Has(fd protoreflect.FieldDescriptor) bool 
 		return x.PoolId != uint64(0)
 	case "bluechipchain.liquidityvault.PoolPosition.shares":
 		return x.Shares != ""
+	case "bluechipchain.liquidityvault.PoolPosition.reward_index":
+		return x.RewardIndex != ""
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.PoolPosition"))
@@ -742,6 +880,8 @@ func (x *fastReflection_PoolPosition) Clear(fd protoreflect.FieldDescriptor) {
 		x.PoolId = uint64(0)
 	case "bluechipchain.liquidityvault.PoolPosition.shares":
 		x.Shares = ""
+	case "bluechipchain.liquidityvault.PoolPosition.reward_index":
+		x.RewardIndex = ""
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.PoolPosition"))
@@ -766,6 +906,9 @@ func (x *fastReflection_PoolPosition) Get(descriptor protoreflect.FieldDescripto
 		return protoreflect.ValueOfUint64(value)
 	case "bluechipchain.liquidityvault.PoolPosition.shares":
 		value := x.Shares
+		return protoreflect.ValueOfString(value)
+	case "bluechipchain.liquidityvault.PoolPosition.reward_index":
+		value := x.RewardIndex
 		return protoreflect.ValueOfString(value)
 	default:
 		if descriptor.IsExtension() {
@@ -793,6 +936,8 @@ func (x *fastReflection_PoolPosition) Set(fd protoreflect.FieldDescriptor, value
 		x.PoolId = value.Uint()
 	case "bluechipchain.liquidityvault.PoolPosition.shares":
 		x.Shares = value.Interface().(string)
+	case "bluechipchain.liquidityvault.PoolPosition.reward_index":
+		x.RewardIndex = value.Interface().(string)
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.PoolPosition"))
@@ -819,6 +964,8 @@ func (x *fastReflection_PoolPosition) Mutable(fd protoreflect.FieldDescriptor) p
 		panic(fmt.Errorf("field pool_id of message bluechipchain.liquidityvault.PoolPosition is not mutable"))
 	case "bluechipchain.liquidityvault.PoolPosition.shares":
 		panic(fmt.Errorf("field shares of message bluechipchain.liquidityvault.PoolPosition is not mutable"))
+	case "bluechipchain.liquidityvault.PoolPosition.reward_index":
+		panic(fmt.Errorf("field reward_index of message bluechipchain.liquidityvault.PoolPosition is not mutable"))
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.PoolPosition"))
@@ -837,6 +984,8 @@ func (x *fastReflection_PoolPosition) NewField(fd protoreflect.FieldDescriptor) 
 	case "bluechipchain.liquidityvault.PoolPosition.pool_id":
 		return protoreflect.ValueOfUint64(uint64(0))
 	case "bluechipchain.liquidityvault.PoolPosition.shares":
+		return protoreflect.ValueOfString("")
+	case "bluechipchain.liquidityvault.PoolPosition.reward_index":
 		return protoreflect.ValueOfString("")
 	default:
 		if fd.IsExtension() {
@@ -918,6 +1067,10 @@ func (x *fastReflection_PoolPosition) ProtoMethods() *protoiface.Methods {
 		if l > 0 {
 			n += 1 + l + runtime.Sov(uint64(l))
 		}
+		l = len(x.RewardIndex)
+		if l > 0 {
+			n += 1 + l + runtime.Sov(uint64(l))
+		}
 		if x.unknownFields != nil {
 			n += len(x.unknownFields)
 		}
@@ -946,6 +1099,13 @@ func (x *fastReflection_PoolPosition) ProtoMethods() *protoiface.Methods {
 		if x.unknownFields != nil {
 			i -= len(x.unknownFields)
 			copy(dAtA[i:], x.unknownFields)
+		}
+		if len(x.RewardIndex) > 0 {
+			i -= len(x.RewardIndex)
+			copy(dAtA[i:], x.RewardIndex)
+			i = runtime.EncodeVarint(dAtA, i, uint64(len(x.RewardIndex)))
+			i--
+			dAtA[i] = 0x22
 		}
 		if len(x.Shares) > 0 {
 			i -= len(x.Shares)
@@ -1097,6 +1257,38 @@ func (x *fastReflection_PoolPosition) ProtoMethods() *protoiface.Methods {
 					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
 				}
 				x.Shares = string(dAtA[iNdEx:postIndex])
+				iNdEx = postIndex
+			case 4:
+				if wireType != 2 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field RewardIndex", wireType)
+				}
+				var stringLen uint64
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					stringLen |= uint64(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+				intStringLen := int(stringLen)
+				if intStringLen < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				postIndex := iNdEx + intStringLen
+				if postIndex < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				if postIndex > l {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+				}
+				x.RewardIndex = string(dAtA[iNdEx:postIndex])
 				iNdEx = postIndex
 			default:
 				iNdEx = preIndex
@@ -1608,6 +1800,7 @@ var (
 	fd_PendingDeallocation_shares            protoreflect.FieldDescriptor
 	fd_PendingDeallocation_complete_time     protoreflect.FieldDescriptor
 	fd_PendingDeallocation_retries           protoreflect.FieldDescriptor
+	fd_PendingDeallocation_min_amount        protoreflect.FieldDescriptor
 )
 
 func init() {
@@ -1618,6 +1811,7 @@ func init() {
 	fd_PendingDeallocation_shares = md_PendingDeallocation.Fields().ByName("shares")
 	fd_PendingDeallocation_complete_time = md_PendingDeallocation.Fields().ByName("complete_time")
 	fd_PendingDeallocation_retries = md_PendingDeallocation.Fields().ByName("retries")
+	fd_PendingDeallocation_min_amount = md_PendingDeallocation.Fields().ByName("min_amount")
 }
 
 var _ protoreflect.Message = (*fastReflection_PendingDeallocation)(nil)
@@ -1715,6 +1909,12 @@ func (x *fastReflection_PendingDeallocation) Range(f func(protoreflect.FieldDesc
 			return
 		}
 	}
+	if x.MinAmount != "" {
+		value := protoreflect.ValueOfString(x.MinAmount)
+		if !f(fd_PendingDeallocation_min_amount, value) {
+			return
+		}
+	}
 }
 
 // Has reports whether a field is populated.
@@ -1740,6 +1940,8 @@ func (x *fastReflection_PendingDeallocation) Has(fd protoreflect.FieldDescriptor
 		return x.CompleteTime != nil
 	case "bluechipchain.liquidityvault.PendingDeallocation.retries":
 		return x.Retries != uint32(0)
+	case "bluechipchain.liquidityvault.PendingDeallocation.min_amount":
+		return x.MinAmount != ""
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.PendingDeallocation"))
@@ -1766,6 +1968,8 @@ func (x *fastReflection_PendingDeallocation) Clear(fd protoreflect.FieldDescript
 		x.CompleteTime = nil
 	case "bluechipchain.liquidityvault.PendingDeallocation.retries":
 		x.Retries = uint32(0)
+	case "bluechipchain.liquidityvault.PendingDeallocation.min_amount":
+		x.MinAmount = ""
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.PendingDeallocation"))
@@ -1797,6 +2001,9 @@ func (x *fastReflection_PendingDeallocation) Get(descriptor protoreflect.FieldDe
 	case "bluechipchain.liquidityvault.PendingDeallocation.retries":
 		value := x.Retries
 		return protoreflect.ValueOfUint32(value)
+	case "bluechipchain.liquidityvault.PendingDeallocation.min_amount":
+		value := x.MinAmount
+		return protoreflect.ValueOfString(value)
 	default:
 		if descriptor.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.PendingDeallocation"))
@@ -1827,6 +2034,8 @@ func (x *fastReflection_PendingDeallocation) Set(fd protoreflect.FieldDescriptor
 		x.CompleteTime = value.Message().Interface().(*timestamppb.Timestamp)
 	case "bluechipchain.liquidityvault.PendingDeallocation.retries":
 		x.Retries = uint32(value.Uint())
+	case "bluechipchain.liquidityvault.PendingDeallocation.min_amount":
+		x.MinAmount = value.Interface().(string)
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.PendingDeallocation"))
@@ -1860,6 +2069,8 @@ func (x *fastReflection_PendingDeallocation) Mutable(fd protoreflect.FieldDescri
 		panic(fmt.Errorf("field shares of message bluechipchain.liquidityvault.PendingDeallocation is not mutable"))
 	case "bluechipchain.liquidityvault.PendingDeallocation.retries":
 		panic(fmt.Errorf("field retries of message bluechipchain.liquidityvault.PendingDeallocation is not mutable"))
+	case "bluechipchain.liquidityvault.PendingDeallocation.min_amount":
+		panic(fmt.Errorf("field min_amount of message bluechipchain.liquidityvault.PendingDeallocation is not mutable"))
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.PendingDeallocation"))
@@ -1884,6 +2095,8 @@ func (x *fastReflection_PendingDeallocation) NewField(fd protoreflect.FieldDescr
 		return protoreflect.ValueOfMessage(m.ProtoReflect())
 	case "bluechipchain.liquidityvault.PendingDeallocation.retries":
 		return protoreflect.ValueOfUint32(uint32(0))
+	case "bluechipchain.liquidityvault.PendingDeallocation.min_amount":
+		return protoreflect.ValueOfString("")
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.PendingDeallocation"))
@@ -1971,6 +2184,10 @@ func (x *fastReflection_PendingDeallocation) ProtoMethods() *protoiface.Methods 
 		if x.Retries != 0 {
 			n += 1 + runtime.Sov(uint64(x.Retries))
 		}
+		l = len(x.MinAmount)
+		if l > 0 {
+			n += 1 + l + runtime.Sov(uint64(l))
+		}
 		if x.unknownFields != nil {
 			n += len(x.unknownFields)
 		}
@@ -1999,6 +2216,13 @@ func (x *fastReflection_PendingDeallocation) ProtoMethods() *protoiface.Methods 
 		if x.unknownFields != nil {
 			i -= len(x.unknownFields)
 			copy(dAtA[i:], x.unknownFields)
+		}
+		if len(x.MinAmount) > 0 {
+			i -= len(x.MinAmount)
+			copy(dAtA[i:], x.MinAmount)
+			i = runtime.EncodeVarint(dAtA, i, uint64(len(x.MinAmount)))
+			i--
+			dAtA[i] = 0x32
 		}
 		if x.Retries != 0 {
 			i = runtime.EncodeVarint(dAtA, i, uint64(x.Retries))
@@ -2225,6 +2449,38 @@ func (x *fastReflection_PendingDeallocation) ProtoMethods() *protoiface.Methods 
 						break
 					}
 				}
+			case 6:
+				if wireType != 2 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field MinAmount", wireType)
+				}
+				var stringLen uint64
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					stringLen |= uint64(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+				intStringLen := int(stringLen)
+				if intStringLen < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				postIndex := iNdEx + intStringLen
+				if postIndex < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				if postIndex > l {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+				}
+				x.MinAmount = string(dAtA[iNdEx:postIndex])
+				iNdEx = postIndex
 			default:
 				iNdEx = preIndex
 				skippy, err := runtime.Skip(dAtA[iNdEx:])
@@ -2276,7 +2532,8 @@ const (
 // RegisteredPool is a liquidity pool contract that vaults may supply
 // liquidity to. Pools are registered by governance and must implement the
 // Vault Adapter Interface (see the module README): single-sided bond-denom
-// liquidity provision, ratio-based withdrawal, and a position value query.
+// liquidity provision, withdrawal by liquidity units, fee collection, and a
+// position query reporting both value and liquidity units.
 type RegisteredPool struct {
 	state         protoimpl.MessageState
 	sizeCache     protoimpl.SizeCache
@@ -2293,6 +2550,12 @@ type RegisteredPool struct {
 	// enabled controls whether new allocations to this pool are accepted.
 	// Deallocations are always allowed.
 	Enabled bool `protobuf:"varint,4,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	// reward_index is the cumulative collected fees per internal share. Each
+	// position earns (reward_index - position.reward_index) * shares.
+	RewardIndex string `protobuf:"bytes,5,opt,name=reward_index,json=rewardIndex,proto3" json:"reward_index,omitempty"`
+	// outstanding_rewards are collected fees not yet credited to the vaults
+	// that earned them, held in the module account.
+	OutstandingRewards string `protobuf:"bytes,6,opt,name=outstanding_rewards,json=outstandingRewards,proto3" json:"outstanding_rewards,omitempty"`
 }
 
 func (x *RegisteredPool) Reset() {
@@ -2343,11 +2606,25 @@ func (x *RegisteredPool) GetEnabled() bool {
 	return false
 }
 
+func (x *RegisteredPool) GetRewardIndex() string {
+	if x != nil {
+		return x.RewardIndex
+	}
+	return ""
+}
+
+func (x *RegisteredPool) GetOutstandingRewards() string {
+	if x != nil {
+		return x.OutstandingRewards
+	}
+	return ""
+}
+
 // PoolPosition tracks one validator's share of the module's aggregate
 // position in one pool. The module account holds a single position per pool
-// at the contract; validators own internal shares of it. Shares follow vault
-// accounting: the first allocation mints shares 1:1 with the deposited
-// amount, later allocations mint amount * total_shares / position_value.
+// at the contract; validators own internal shares of it. One share is one
+// liquidity unit of the pool: an allocation mints exactly the units the
+// contract added to the module's position, so shares never depend on price.
 type PoolPosition struct {
 	state         protoimpl.MessageState
 	sizeCache     protoimpl.SizeCache
@@ -2359,6 +2636,9 @@ type PoolPosition struct {
 	PoolId uint64 `protobuf:"varint,2,opt,name=pool_id,json=poolId,proto3" json:"pool_id,omitempty"`
 	// shares is the validator's internal share count.
 	Shares string `protobuf:"bytes,3,opt,name=shares,proto3" json:"shares,omitempty"`
+	// reward_index is the pool's reward index when this position was last
+	// settled.
+	RewardIndex string `protobuf:"bytes,4,opt,name=reward_index,json=rewardIndex,proto3" json:"reward_index,omitempty"`
 }
 
 func (x *PoolPosition) Reset() {
@@ -2398,6 +2678,13 @@ func (x *PoolPosition) GetPoolId() uint64 {
 func (x *PoolPosition) GetShares() string {
 	if x != nil {
 		return x.Shares
+	}
+	return ""
+}
+
+func (x *PoolPosition) GetRewardIndex() string {
+	if x != nil {
+		return x.RewardIndex
 	}
 	return ""
 }
@@ -2474,6 +2761,10 @@ type PendingDeallocation struct {
 	// entry is abandoned and the shares stay in the validator's position, so a
 	// permanently broken pool cannot wedge the queue forever.
 	Retries uint32 `protobuf:"varint,5,opt,name=retries,proto3" json:"retries,omitempty"`
+	// min_amount is the least bond-denom amount the validator accepts for the
+	// shares (zero accepts any amount). A settlement paying less is treated as
+	// a failed attempt and retried.
+	MinAmount string `protobuf:"bytes,6,opt,name=min_amount,json=minAmount,proto3" json:"min_amount,omitempty"`
 }
 
 func (x *PendingDeallocation) Reset() {
@@ -2531,6 +2822,13 @@ func (x *PendingDeallocation) GetRetries() uint32 {
 	return 0
 }
 
+func (x *PendingDeallocation) GetMinAmount() string {
+	if x != nil {
+		return x.MinAmount
+	}
+	return ""
+}
+
 var File_bluechipchain_liquidityvault_pool_proto protoreflect.FileDescriptor
 
 var file_bluechipchain_liquidityvault_pool_proto_rawDesc = []byte{
@@ -2543,7 +2841,7 @@ var file_bluechipchain_liquidityvault_pool_proto_rawDesc = []byte{
 	0x74, 0x6f, 0x1a, 0x14, 0x67, 0x6f, 0x67, 0x6f, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x2f, 0x67, 0x6f,
 	0x67, 0x6f, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x1a, 0x1f, 0x67, 0x6f, 0x6f, 0x67, 0x6c, 0x65,
 	0x2f, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x62, 0x75, 0x66, 0x2f, 0x74, 0x69, 0x6d, 0x65, 0x73, 0x74,
-	0x61, 0x6d, 0x70, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x22, 0xaa, 0x01, 0x0a, 0x0e, 0x52, 0x65,
+	0x61, 0x6d, 0x70, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x22, 0xde, 0x02, 0x0a, 0x0e, 0x52, 0x65,
 	0x67, 0x69, 0x73, 0x74, 0x65, 0x72, 0x65, 0x64, 0x50, 0x6f, 0x6f, 0x6c, 0x12, 0x17, 0x0a, 0x07,
 	0x70, 0x6f, 0x6f, 0x6c, 0x5f, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x04, 0x52, 0x06, 0x70,
 	0x6f, 0x6f, 0x6c, 0x49, 0x64, 0x12, 0x43, 0x0a, 0x10, 0x63, 0x6f, 0x6e, 0x74, 0x72, 0x61, 0x63,
@@ -2554,48 +2852,70 @@ var file_bluechipchain_liquidityvault_pool_proto_rawDesc = []byte{
 	0x73, 0x63, 0x72, 0x69, 0x70, 0x74, 0x69, 0x6f, 0x6e, 0x18, 0x03, 0x20, 0x01, 0x28, 0x09, 0x52,
 	0x0b, 0x64, 0x65, 0x73, 0x63, 0x72, 0x69, 0x70, 0x74, 0x69, 0x6f, 0x6e, 0x12, 0x18, 0x0a, 0x07,
 	0x65, 0x6e, 0x61, 0x62, 0x6c, 0x65, 0x64, 0x18, 0x04, 0x20, 0x01, 0x28, 0x08, 0x52, 0x07, 0x65,
-	0x6e, 0x61, 0x62, 0x6c, 0x65, 0x64, 0x22, 0xbc, 0x01, 0x0a, 0x0c, 0x50, 0x6f, 0x6f, 0x6c, 0x50,
-	0x6f, 0x73, 0x69, 0x74, 0x69, 0x6f, 0x6e, 0x12, 0x4e, 0x0a, 0x11, 0x76, 0x61, 0x6c, 0x69, 0x64,
-	0x61, 0x74, 0x6f, 0x72, 0x5f, 0x61, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x18, 0x01, 0x20, 0x01,
-	0x28, 0x09, 0x42, 0x21, 0xd2, 0xb4, 0x2d, 0x1d, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e, 0x56,
-	0x61, 0x6c, 0x69, 0x64, 0x61, 0x74, 0x6f, 0x72, 0x41, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x53,
-	0x74, 0x72, 0x69, 0x6e, 0x67, 0x52, 0x10, 0x76, 0x61, 0x6c, 0x69, 0x64, 0x61, 0x74, 0x6f, 0x72,
-	0x41, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x12, 0x17, 0x0a, 0x07, 0x70, 0x6f, 0x6f, 0x6c, 0x5f,
-	0x69, 0x64, 0x18, 0x02, 0x20, 0x01, 0x28, 0x04, 0x52, 0x06, 0x70, 0x6f, 0x6f, 0x6c, 0x49, 0x64,
-	0x12, 0x43, 0x0a, 0x06, 0x73, 0x68, 0x61, 0x72, 0x65, 0x73, 0x18, 0x03, 0x20, 0x01, 0x28, 0x09,
-	0x42, 0x2b, 0xc8, 0xde, 0x1f, 0x00, 0xda, 0xde, 0x1f, 0x15, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73,
-	0x73, 0x64, 0x6b, 0x2e, 0x69, 0x6f, 0x2f, 0x6d, 0x61, 0x74, 0x68, 0x2e, 0x49, 0x6e, 0x74, 0xd2,
-	0xb4, 0x2d, 0x0a, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e, 0x49, 0x6e, 0x74, 0x52, 0x06, 0x73,
-	0x68, 0x61, 0x72, 0x65, 0x73, 0x22, 0x7a, 0x0a, 0x0f, 0x50, 0x6f, 0x6f, 0x6c, 0x54, 0x6f, 0x74,
-	0x61, 0x6c, 0x53, 0x68, 0x61, 0x72, 0x65, 0x73, 0x12, 0x17, 0x0a, 0x07, 0x70, 0x6f, 0x6f, 0x6c,
-	0x5f, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x04, 0x52, 0x06, 0x70, 0x6f, 0x6f, 0x6c, 0x49,
-	0x64, 0x12, 0x4e, 0x0a, 0x0c, 0x74, 0x6f, 0x74, 0x61, 0x6c, 0x5f, 0x73, 0x68, 0x61, 0x72, 0x65,
-	0x73, 0x18, 0x02, 0x20, 0x01, 0x28, 0x09, 0x42, 0x2b, 0xc8, 0xde, 0x1f, 0x00, 0xda, 0xde, 0x1f,
-	0x15, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x73, 0x64, 0x6b, 0x2e, 0x69, 0x6f, 0x2f, 0x6d, 0x61,
-	0x74, 0x68, 0x2e, 0x49, 0x6e, 0x74, 0xd2, 0xb4, 0x2d, 0x0a, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73,
-	0x2e, 0x49, 0x6e, 0x74, 0x52, 0x0b, 0x74, 0x6f, 0x74, 0x61, 0x6c, 0x53, 0x68, 0x61, 0x72, 0x65,
-	0x73, 0x22, 0xa8, 0x02, 0x0a, 0x13, 0x50, 0x65, 0x6e, 0x64, 0x69, 0x6e, 0x67, 0x44, 0x65, 0x61,
-	0x6c, 0x6c, 0x6f, 0x63, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x12, 0x4e, 0x0a, 0x11, 0x76, 0x61, 0x6c,
-	0x69, 0x64, 0x61, 0x74, 0x6f, 0x72, 0x5f, 0x61, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x18, 0x01,
-	0x20, 0x01, 0x28, 0x09, 0x42, 0x21, 0xd2, 0xb4, 0x2d, 0x1d, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73,
-	0x2e, 0x56, 0x61, 0x6c, 0x69, 0x64, 0x61, 0x74, 0x6f, 0x72, 0x41, 0x64, 0x64, 0x72, 0x65, 0x73,
-	0x73, 0x53, 0x74, 0x72, 0x69, 0x6e, 0x67, 0x52, 0x10, 0x76, 0x61, 0x6c, 0x69, 0x64, 0x61, 0x74,
-	0x6f, 0x72, 0x41, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x12, 0x17, 0x0a, 0x07, 0x70, 0x6f, 0x6f,
-	0x6c, 0x5f, 0x69, 0x64, 0x18, 0x02, 0x20, 0x01, 0x28, 0x04, 0x52, 0x06, 0x70, 0x6f, 0x6f, 0x6c,
-	0x49, 0x64, 0x12, 0x43, 0x0a, 0x06, 0x73, 0x68, 0x61, 0x72, 0x65, 0x73, 0x18, 0x03, 0x20, 0x01,
-	0x28, 0x09, 0x42, 0x2b, 0xc8, 0xde, 0x1f, 0x00, 0xda, 0xde, 0x1f, 0x15, 0x63, 0x6f, 0x73, 0x6d,
-	0x6f, 0x73, 0x73, 0x64, 0x6b, 0x2e, 0x69, 0x6f, 0x2f, 0x6d, 0x61, 0x74, 0x68, 0x2e, 0x49, 0x6e,
-	0x74, 0xd2, 0xb4, 0x2d, 0x0a, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e, 0x49, 0x6e, 0x74, 0x52,
-	0x06, 0x73, 0x68, 0x61, 0x72, 0x65, 0x73, 0x12, 0x49, 0x0a, 0x0d, 0x63, 0x6f, 0x6d, 0x70, 0x6c,
-	0x65, 0x74, 0x65, 0x5f, 0x74, 0x69, 0x6d, 0x65, 0x18, 0x04, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x1a,
-	0x2e, 0x67, 0x6f, 0x6f, 0x67, 0x6c, 0x65, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x62, 0x75, 0x66,
-	0x2e, 0x54, 0x69, 0x6d, 0x65, 0x73, 0x74, 0x61, 0x6d, 0x70, 0x42, 0x08, 0xc8, 0xde, 0x1f, 0x00,
-	0x90, 0xdf, 0x1f, 0x01, 0x52, 0x0c, 0x63, 0x6f, 0x6d, 0x70, 0x6c, 0x65, 0x74, 0x65, 0x54, 0x69,
-	0x6d, 0x65, 0x12, 0x18, 0x0a, 0x07, 0x72, 0x65, 0x74, 0x72, 0x69, 0x65, 0x73, 0x18, 0x05, 0x20,
-	0x01, 0x28, 0x0d, 0x52, 0x07, 0x72, 0x65, 0x74, 0x72, 0x69, 0x65, 0x73, 0x42, 0x26, 0x5a, 0x24,
-	0x62, 0x6c, 0x75, 0x65, 0x63, 0x68, 0x69, 0x70, 0x43, 0x68, 0x61, 0x69, 0x6e, 0x2f, 0x78, 0x2f,
-	0x6c, 0x69, 0x71, 0x75, 0x69, 0x64, 0x69, 0x74, 0x79, 0x76, 0x61, 0x75, 0x6c, 0x74, 0x2f, 0x74,
-	0x79, 0x70, 0x65, 0x73, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,
+	0x6e, 0x61, 0x62, 0x6c, 0x65, 0x64, 0x12, 0x54, 0x0a, 0x0c, 0x72, 0x65, 0x77, 0x61, 0x72, 0x64,
+	0x5f, 0x69, 0x6e, 0x64, 0x65, 0x78, 0x18, 0x05, 0x20, 0x01, 0x28, 0x09, 0x42, 0x31, 0xc8, 0xde,
+	0x1f, 0x00, 0xda, 0xde, 0x1f, 0x1b, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x73, 0x64, 0x6b, 0x2e,
+	0x69, 0x6f, 0x2f, 0x6d, 0x61, 0x74, 0x68, 0x2e, 0x4c, 0x65, 0x67, 0x61, 0x63, 0x79, 0x44, 0x65,
+	0x63, 0xd2, 0xb4, 0x2d, 0x0a, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e, 0x44, 0x65, 0x63, 0x52,
+	0x0b, 0x72, 0x65, 0x77, 0x61, 0x72, 0x64, 0x49, 0x6e, 0x64, 0x65, 0x78, 0x12, 0x5c, 0x0a, 0x13,
+	0x6f, 0x75, 0x74, 0x73, 0x74, 0x61, 0x6e, 0x64, 0x69, 0x6e, 0x67, 0x5f, 0x72, 0x65, 0x77, 0x61,
+	0x72, 0x64, 0x73, 0x18, 0x06, 0x20, 0x01, 0x28, 0x09, 0x42, 0x2b, 0xc8, 0xde, 0x1f, 0x00, 0xda,
+	0xde, 0x1f, 0x15, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x73, 0x64, 0x6b, 0x2e, 0x69, 0x6f, 0x2f,
+	0x6d, 0x61, 0x74, 0x68, 0x2e, 0x49, 0x6e, 0x74, 0xd2, 0xb4, 0x2d, 0x0a, 0x63, 0x6f, 0x73, 0x6d,
+	0x6f, 0x73, 0x2e, 0x49, 0x6e, 0x74, 0x52, 0x12, 0x6f, 0x75, 0x74, 0x73, 0x74, 0x61, 0x6e, 0x64,
+	0x69, 0x6e, 0x67, 0x52, 0x65, 0x77, 0x61, 0x72, 0x64, 0x73, 0x22, 0x92, 0x02, 0x0a, 0x0c, 0x50,
+	0x6f, 0x6f, 0x6c, 0x50, 0x6f, 0x73, 0x69, 0x74, 0x69, 0x6f, 0x6e, 0x12, 0x4e, 0x0a, 0x11, 0x76,
+	0x61, 0x6c, 0x69, 0x64, 0x61, 0x74, 0x6f, 0x72, 0x5f, 0x61, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73,
+	0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x42, 0x21, 0xd2, 0xb4, 0x2d, 0x1d, 0x63, 0x6f, 0x73, 0x6d,
+	0x6f, 0x73, 0x2e, 0x56, 0x61, 0x6c, 0x69, 0x64, 0x61, 0x74, 0x6f, 0x72, 0x41, 0x64, 0x64, 0x72,
+	0x65, 0x73, 0x73, 0x53, 0x74, 0x72, 0x69, 0x6e, 0x67, 0x52, 0x10, 0x76, 0x61, 0x6c, 0x69, 0x64,
+	0x61, 0x74, 0x6f, 0x72, 0x41, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x12, 0x17, 0x0a, 0x07, 0x70,
+	0x6f, 0x6f, 0x6c, 0x5f, 0x69, 0x64, 0x18, 0x02, 0x20, 0x01, 0x28, 0x04, 0x52, 0x06, 0x70, 0x6f,
+	0x6f, 0x6c, 0x49, 0x64, 0x12, 0x43, 0x0a, 0x06, 0x73, 0x68, 0x61, 0x72, 0x65, 0x73, 0x18, 0x03,
+	0x20, 0x01, 0x28, 0x09, 0x42, 0x2b, 0xc8, 0xde, 0x1f, 0x00, 0xda, 0xde, 0x1f, 0x15, 0x63, 0x6f,
+	0x73, 0x6d, 0x6f, 0x73, 0x73, 0x64, 0x6b, 0x2e, 0x69, 0x6f, 0x2f, 0x6d, 0x61, 0x74, 0x68, 0x2e,
+	0x49, 0x6e, 0x74, 0xd2, 0xb4, 0x2d, 0x0a, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e, 0x49, 0x6e,
+	0x74, 0x52, 0x06, 0x73, 0x68, 0x61, 0x72, 0x65, 0x73, 0x12, 0x54, 0x0a, 0x0c, 0x72, 0x65, 0x77,
+	0x61, 0x72, 0x64, 0x5f, 0x69, 0x6e, 0x64, 0x65, 0x78, 0x18, 0x04, 0x20, 0x01, 0x28, 0x09, 0x42,
+	0x31, 0xc8, 0xde, 0x1f, 0x00, 0xda, 0xde, 0x1f, 0x1b, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x73,
+	0x64, 0x6b, 0x2e, 0x69, 0x6f, 0x2f, 0x6d, 0x61, 0x74, 0x68, 0x2e, 0x4c, 0x65, 0x67, 0x61, 0x63,
+	0x79, 0x44, 0x65, 0x63, 0xd2, 0xb4, 0x2d, 0x0a, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e, 0x44,
+	0x65, 0x63, 0x52, 0x0b, 0x72, 0x65, 0x77, 0x61, 0x72, 0x64, 0x49, 0x6e, 0x64, 0x65, 0x78, 0x22,
+	0x7a, 0x0a, 0x0f, 0x50, 0x6f, 0x6f, 0x6c, 0x54, 0x6f, 0x74, 0x61, 0x6c, 0x53, 0x68, 0x61, 0x72,
+	0x65, 0x73, 0x12, 0x17, 0x0a, 0x07, 0x70, 0x6f, 0x6f, 0x6c, 0x5f, 0x69, 0x64, 0x18, 0x01, 0x20,
+	0x01, 0x28, 0x04, 0x52, 0x06, 0x70, 0x6f, 0x6f, 0x6c, 0x49, 0x64, 0x12, 0x4e, 0x0a, 0x0c, 0x74,
+	0x6f, 0x74, 0x61, 0x6c, 0x5f, 0x73, 0x68, 0x61, 0x72, 0x65, 0x73, 0x18, 0x02, 0x20, 0x01, 0x28,
+	0x09, 0x42, 0x2b, 0xc8, 0xde, 0x1f, 0x00, 0xda, 0xde, 0x1f, 0x15, 0x63, 0x6f, 0x73, 0x6d, 0x6f,
+	0x73, 0x73, 0x64, 0x6b, 0x2e, 0x69, 0x6f, 0x2f, 0x6d, 0x61, 0x74, 0x68, 0x2e, 0x49, 0x6e, 0x74,
+	0xd2, 0xb4, 0x2d, 0x0a, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e, 0x49, 0x6e, 0x74, 0x52, 0x0b,
+	0x74, 0x6f, 0x74, 0x61, 0x6c, 0x53, 0x68, 0x61, 0x72, 0x65, 0x73, 0x22, 0xf4, 0x02, 0x0a, 0x13,
+	0x50, 0x65, 0x6e, 0x64, 0x69, 0x6e, 0x67, 0x44, 0x65, 0x61, 0x6c, 0x6c, 0x6f, 0x63, 0x61, 0x74,
+	0x69, 0x6f, 0x6e, 0x12, 0x4e, 0x0a, 0x11, 0x76, 0x61, 0x6c, 0x69, 0x64, 0x61, 0x74, 0x6f, 0x72,
+	0x5f, 0x61, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x42, 0x21,
+	0xd2, 0xb4, 0x2d, 0x1d, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e, 0x56, 0x61, 0x6c, 0x69, 0x64,
+	0x61, 0x74, 0x6f, 0x72, 0x41, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x53, 0x74, 0x72, 0x69, 0x6e,
+	0x67, 0x52, 0x10, 0x76, 0x61, 0x6c, 0x69, 0x64, 0x61, 0x74, 0x6f, 0x72, 0x41, 0x64, 0x64, 0x72,
+	0x65, 0x73, 0x73, 0x12, 0x17, 0x0a, 0x07, 0x70, 0x6f, 0x6f, 0x6c, 0x5f, 0x69, 0x64, 0x18, 0x02,
+	0x20, 0x01, 0x28, 0x04, 0x52, 0x06, 0x70, 0x6f, 0x6f, 0x6c, 0x49, 0x64, 0x12, 0x43, 0x0a, 0x06,
+	0x73, 0x68, 0x61, 0x72, 0x65, 0x73, 0x18, 0x03, 0x20, 0x01, 0x28, 0x09, 0x42, 0x2b, 0xc8, 0xde,
+	0x1f, 0x00, 0xda, 0xde, 0x1f, 0x15, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x73, 0x64, 0x6b, 0x2e,
+	0x69, 0x6f, 0x2f, 0x6d, 0x61, 0x74, 0x68, 0x2e, 0x49, 0x6e, 0x74, 0xd2, 0xb4, 0x2d, 0x0a, 0x63,
+	0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e, 0x49, 0x6e, 0x74, 0x52, 0x06, 0x73, 0x68, 0x61, 0x72, 0x65,
+	0x73, 0x12, 0x49, 0x0a, 0x0d, 0x63, 0x6f, 0x6d, 0x70, 0x6c, 0x65, 0x74, 0x65, 0x5f, 0x74, 0x69,
+	0x6d, 0x65, 0x18, 0x04, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x1a, 0x2e, 0x67, 0x6f, 0x6f, 0x67, 0x6c,
+	0x65, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x62, 0x75, 0x66, 0x2e, 0x54, 0x69, 0x6d, 0x65, 0x73,
+	0x74, 0x61, 0x6d, 0x70, 0x42, 0x08, 0xc8, 0xde, 0x1f, 0x00, 0x90, 0xdf, 0x1f, 0x01, 0x52, 0x0c,
+	0x63, 0x6f, 0x6d, 0x70, 0x6c, 0x65, 0x74, 0x65, 0x54, 0x69, 0x6d, 0x65, 0x12, 0x18, 0x0a, 0x07,
+	0x72, 0x65, 0x74, 0x72, 0x69, 0x65, 0x73, 0x18, 0x05, 0x20, 0x01, 0x28, 0x0d, 0x52, 0x07, 0x72,
+	0x65, 0x74, 0x72, 0x69, 0x65, 0x73, 0x12, 0x4a, 0x0a, 0x0a, 0x6d, 0x69, 0x6e, 0x5f, 0x61, 0x6d,
+	0x6f, 0x75, 0x6e, 0x74, 0x18, 0x06, 0x20, 0x01, 0x28, 0x09, 0x42, 0x2b, 0xc8, 0xde, 0x1f, 0x00,
+	0xda, 0xde, 0x1f, 0x15, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x73, 0x64, 0x6b, 0x2e, 0x69, 0x6f,
+	0x2f, 0x6d, 0x61, 0x74, 0x68, 0x2e, 0x49, 0x6e, 0x74, 0xd2, 0xb4, 0x2d, 0x0a, 0x63, 0x6f, 0x73,
+	0x6d, 0x6f, 0x73, 0x2e, 0x49, 0x6e, 0x74, 0x52, 0x09, 0x6d, 0x69, 0x6e, 0x41, 0x6d, 0x6f, 0x75,
+	0x6e, 0x74, 0x42, 0x26, 0x5a, 0x24, 0x62, 0x6c, 0x75, 0x65, 0x63, 0x68, 0x69, 0x70, 0x43, 0x68,
+	0x61, 0x69, 0x6e, 0x2f, 0x78, 0x2f, 0x6c, 0x69, 0x71, 0x75, 0x69, 0x64, 0x69, 0x74, 0x79, 0x76,
+	0x61, 0x75, 0x6c, 0x74, 0x2f, 0x74, 0x79, 0x70, 0x65, 0x73, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74,
+	0x6f, 0x33,
 }
 
 var (

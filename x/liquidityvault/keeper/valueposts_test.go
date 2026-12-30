@@ -35,22 +35,24 @@ func TestValuePostLifecycle(t *testing.T) {
 	stakingKeeper.SetValidatorTokens(valAddr, math.NewInt(1_000))
 	bankKeeper.SetBalance(valAccAddr, sdk.NewCoins(coin(500)))
 
-	// The first deposit creates the vault and schedules the first post
-	// within [interval/2, interval*3/2).
+	// The first deposit creates the vault and opens its first post window.
 	require.NoError(t, k.Deposit(ctx, valAddr, coin(500)))
 	next, found := k.NextScheduledValuePost(ctx, valAddr)
 	require.True(t, found)
 	interval := types.DefaultValuePostInterval
-	require.True(t, !next.PostTime.Before(start.Add(interval/2)))
-	require.True(t, next.PostTime.Before(start.Add(interval*3/2)))
+	require.Equal(t, start.Add(interval/2), next.WindowStart)
+	require.Equal(t, start.Add(interval*3/2), next.WindowEnd)
 
-	// Before the due time nothing posts.
-	require.NoError(t, k.ProcessDueValuePosts(ctx.WithBlockTime(next.PostTime.Add(-time.Second))))
+	// Nothing posts before the window opens, whatever the block hash.
+	for i := byte(0); i < 200; i++ {
+		early := ctx.WithBlockTime(next.WindowStart.Add(-time.Second)).WithHeaderHash([]byte{i})
+		require.NoError(t, k.ProcessDueValuePosts(early))
+	}
 	require.Empty(t, k.GetValuePostHistory(ctx, valAddr).Posts)
 
-	// At the due time the vault's total value is posted and the next post
-	// is scheduled.
-	postCtx := ctx.WithBlockTime(next.PostTime)
+	// At the end of the window the post is taken for certain and the next
+	// window opens.
+	postCtx := ctx.WithBlockTime(next.WindowEnd)
 	require.NoError(t, k.ProcessDueValuePosts(postCtx))
 	history := k.GetValuePostHistory(ctx, valAddr)
 	require.Len(t, history.Posts, 1)
@@ -58,7 +60,43 @@ func TestValuePostLifecycle(t *testing.T) {
 
 	next2, found := k.NextScheduledValuePost(ctx, valAddr)
 	require.True(t, found)
-	require.True(t, next2.PostTime.After(next.PostTime))
+	require.True(t, next2.WindowEnd.After(next.WindowEnd))
+}
+
+func TestValuePostTimeDependsOnBlockHash(t *testing.T) {
+	// Replay the same window under many block-hash histories. Posts must land
+	// all over the window: a time derivable from state would always be equal.
+	var early, late int
+	seen := map[time.Time]bool{}
+	const runs = 60
+	for run := byte(0); run < runs; run++ {
+		k, ctx, stakingKeeper, bankKeeper, _ := keepertest.LiquidityvaultKeeper(t)
+		start := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+		ctx = ctx.WithBlockTime(start)
+		params := types.DefaultParams()
+		params.ValuePostInterval = time.Hour
+		require.NoError(t, k.SetParams(ctx, params))
+		stakingKeeper.SetValidatorTokens(valAddr, math.NewInt(1))
+		bankKeeper.SetBalance(valAccAddr, sdk.NewCoins(coin(1)))
+		require.NoError(t, k.Deposit(ctx, valAddr, coin(1)))
+
+		for n := 1; len(k.GetValuePostHistory(ctx, valAddr).Posts) == 0; n++ {
+			block := ctx.WithBlockTime(start.Add(time.Duration(n) * 6 * time.Second)).WithHeaderHash([]byte{run, byte(n), byte(n >> 8)})
+			require.NoError(t, k.ProcessDueValuePosts(block))
+		}
+		at := k.GetValuePostHistory(ctx, valAddr).Posts[0].PostTime
+		require.False(t, at.Before(start.Add(30*time.Minute)))
+		require.False(t, at.After(start.Add(90*time.Minute)))
+		seen[at] = true
+		if at.Before(start.Add(time.Hour)) {
+			early++
+		} else {
+			late++
+		}
+	}
+	require.Greater(t, len(seen), runs/2)
+	require.Greater(t, early, runs/4, "posts should be spread over the window")
+	require.Greater(t, late, runs/4, "posts should be spread over the window")
 }
 
 func TestValuePostWindowTrimsToSix(t *testing.T) {
@@ -72,7 +110,7 @@ func TestValuePostWindowTrimsToSix(t *testing.T) {
 	for i := 0; i < 9; i++ {
 		next, found := k.NextScheduledValuePost(ctx, valAddr)
 		require.True(t, found)
-		blockTime = next.PostTime
+		blockTime = next.WindowEnd
 		require.NoError(t, k.ProcessDueValuePosts(ctx.WithBlockTime(blockTime)))
 	}
 
@@ -82,13 +120,13 @@ func TestValuePostWindowTrimsToSix(t *testing.T) {
 
 func TestCompositeScoreUsesMedianOncePostsExist(t *testing.T) {
 	k, ctx, _, _, wasmKeeper, poolID := setupPool(t)
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600))
+	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600), math.ZeroInt())
 	require.NoError(t, err)
 
 	// Take one post at the current value (400 active + 600 position).
 	next, found := k.NextScheduledValuePost(ctx, valAddr)
 	require.True(t, found)
-	require.NoError(t, k.ProcessDueValuePosts(ctx.WithBlockTime(next.PostTime)))
+	require.NoError(t, k.ProcessDueValuePosts(ctx.WithBlockTime(next.WindowEnd)))
 
 	// The pool then spikes to 60_000. The live position value follows, but
 	// the median (single post at 1_000) keeps the score damped.
@@ -102,12 +140,12 @@ func TestCompositeScoreUsesMedianOncePostsExist(t *testing.T) {
 
 func TestValuePostFallsBackToCachedPoolValue(t *testing.T) {
 	k, ctx, _, _, wasmKeeper, poolID := setupPool(t)
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600))
+	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600), math.ZeroInt())
 	require.NoError(t, err)
 
 	// First post succeeds and caches the pool value (600).
 	next, _ := k.NextScheduledValuePost(ctx, valAddr)
-	require.NoError(t, k.ProcessDueValuePosts(ctx.WithBlockTime(next.PostTime)))
+	require.NoError(t, k.ProcessDueValuePosts(ctx.WithBlockTime(next.WindowEnd)))
 	history := k.GetValuePostHistory(ctx, valAddr)
 	require.Equal(t, math.NewInt(1_000), history.Posts[0].Value) // 400 active + 600 position
 
@@ -115,7 +153,7 @@ func TestValuePostFallsBackToCachedPoolValue(t *testing.T) {
 	// zeroing the position or aborting the end blocker.
 	wasmKeeper.Pools[poolContract.String()].FailQuery = true
 	next, _ = k.NextScheduledValuePost(ctx, valAddr)
-	require.NoError(t, k.ProcessDueValuePosts(ctx.WithBlockTime(next.PostTime)))
+	require.NoError(t, k.ProcessDueValuePosts(ctx.WithBlockTime(next.WindowEnd)))
 	history = k.GetValuePostHistory(ctx, valAddr)
 	require.Len(t, history.Posts, 2)
 	require.Equal(t, math.NewInt(1_000), history.Posts[1].Value)
@@ -126,13 +164,13 @@ func TestFirstPostUsesAllocationCachedValueWhenPoolDark(t *testing.T) {
 	// goes dark before the vault's FIRST post still gets valued from that
 	// observation instead of zero.
 	k, ctx, _, _, wasmKeeper, poolID := setupPool(t)
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600))
+	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600), math.ZeroInt())
 	require.NoError(t, err)
 
 	wasmKeeper.Pools[poolContract.String()].FailQuery = true
 	next, found := k.NextScheduledValuePost(ctx, valAddr)
 	require.True(t, found)
-	require.NoError(t, k.ProcessDueValuePosts(ctx.WithBlockTime(next.PostTime)))
+	require.NoError(t, k.ProcessDueValuePosts(ctx.WithBlockTime(next.WindowEnd)))
 
 	history := k.GetValuePostHistory(ctx, valAddr)
 	require.Len(t, history.Posts, 1)
@@ -173,11 +211,11 @@ func TestValuePostsQuery(t *testing.T) {
 	require.NoError(t, k.Deposit(ctx, valAddr, coin(300)))
 
 	next, _ := k.NextScheduledValuePost(ctx, valAddr)
-	require.NoError(t, k.ProcessDueValuePosts(ctx.WithBlockTime(next.PostTime)))
+	require.NoError(t, k.ProcessDueValuePosts(ctx.WithBlockTime(next.WindowEnd)))
 
 	resp, err := k.ValuePosts(ctx, &types.QueryValuePostsRequest{ValidatorAddress: valAddr.String()})
 	require.NoError(t, err)
 	require.Len(t, resp.Posts, 1)
 	require.Equal(t, math.NewInt(300), resp.Median)
-	require.False(t, resp.NextPostTime.IsZero())
+	require.True(t, resp.NextWindowEnd.After(*resp.NextWindowStart))
 }

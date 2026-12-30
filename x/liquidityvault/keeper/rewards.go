@@ -2,7 +2,6 @@ package keeper
 
 import (
 	"context"
-	"encoding/json"
 
 	errorsmod "cosmossdk.io/errors"
 	"cosmossdk.io/math"
@@ -13,19 +12,21 @@ import (
 	"bluechipChain/x/liquidityvault/types"
 )
 
-// Vault reward accounting (F1-lite).
+// Reward accounting.
 //
-// Each vault carries a cumulative RewardIndex: every reward collection adds
-// delegator_share / validator_tokens to it. A delegator's entitlement for a
-// window is (index_now - index_at_last_settlement) * their_stake, settled
-// lazily: the delegation hooks close the window BEFORE any stake change, so
-// no loop over delegators ever runs on-chain.
+// Fees flow through two cumulative indexes, so no step ever loops over
+// validators or delegators:
 //
-// All roundings favor the module: index increments truncate, settlements
-// truncate, and claims pay the floor of the accrual (the fraction stays
-// recorded). Slashing shrinks stake without a hook, which only ever lowers
-// a settlement below the collected amount — the module can never owe more
-// than it holds (enforced by the module-account invariant).
+//	pool contract -> pool index (per internal share) -> vault
+//	vault         -> vault index (per delegation share) -> delegator
+//
+// Each index is settled for a holder before that holder's shares change:
+// positions in AllocateToPool and settleDeallocation, delegations in the
+// staking hooks. The vault index is per delegation share rather than per
+// token because shares only change through those hooks, whereas slashing and
+// undelegation rounding move the token value of a share between hooks.
+//
+// Every division truncates, so credits never exceed what was collected.
 
 // GetDelegatorReward returns a delegator's reward record for a validator.
 func (k Keeper) GetDelegatorReward(ctx context.Context, delAddr sdk.AccAddress, valAddr sdk.ValAddress) (types.DelegatorReward, bool) {
@@ -83,180 +84,122 @@ func (k Keeper) GetAllDelegatorRewards(ctx context.Context) []types.DelegatorRew
 	return rewards
 }
 
-// delegationTokens values a delegation's shares at the validator's current
-// exchange rate; zero if either side is missing.
-func (k Keeper) delegationTokens(ctx context.Context, delAddr sdk.AccAddress, valAddr sdk.ValAddress) math.LegacyDec {
+// delegationShares returns a delegation's shares, zero if there is none.
+func (k Keeper) delegationShares(ctx context.Context, delAddr sdk.AccAddress, valAddr sdk.ValAddress) math.LegacyDec {
 	delegation, err := k.stakingKeeper.GetDelegation(ctx, delAddr, valAddr)
 	if err != nil {
 		return math.LegacyZeroDec()
 	}
-	validator, err := k.stakingKeeper.GetValidator(ctx, valAddr)
-	if err != nil {
-		return math.LegacyZeroDec()
-	}
-	return validator.TokensFromShares(delegation.Shares)
+	return delegation.Shares
 }
 
-// settleDelegatorReward closes the delegator's accrual window at the
-// vault's current index: accrued += (index - last_index) * stake. Called by
-// the delegation hooks BEFORE stake changes, and by claims/queries. A
-// missing delegation settles nothing but still fast-forwards the index.
-func (k Keeper) settleDelegatorReward(ctx context.Context, delAddr sdk.AccAddress, valAddr sdk.ValAddress) (types.DelegatorReward, error) {
-	reward, found := k.GetDelegatorReward(ctx, delAddr, valAddr)
-
-	vault, found := k.GetVault(ctx, valAddr)
-	if !found {
-		return reward, nil
-	}
-
-	indexUnchanged := reward.Index.Equal(vault.RewardIndex)
-	if vault.RewardIndex.GT(reward.Index) {
-		stake := k.delegationTokens(ctx, delAddr, valAddr)
-		if stake.IsPositive() {
-			reward.Accrued = reward.Accrued.Add(vault.RewardIndex.Sub(reward.Index).Mul(stake))
-		}
-	}
-	reward.Index = vault.RewardIndex
-
-	// Skip no-op writes: an existing record that didn't move, or a missing
-	// record identical to the missing-key default (index and accrual both
-	// zero). Never skip persisting a non-zero index pin — a missing record
-	// defaults to index zero and would re-accrue from the beginning.
-	if indexUnchanged && (found || vault.RewardIndex.IsZero()) {
-		return reward, nil
-	}
-
-	if err := k.SetDelegatorReward(ctx, reward); err != nil {
-		return types.DelegatorReward{}, err
-	}
-	return reward, nil
-}
-
-// CollectPoolRewards pulls the accrued fees for the module's position in a
-// pool and distributes them across the pool's validators pro rata by
-// internal shares; each validator's cut is split by its vault's delegator
-// reward share. The triggering validator must hold a position in the pool.
-// Returns the total collected amount.
-func (k Keeper) CollectPoolRewards(ctx context.Context, valAddr sdk.ValAddress, poolID uint64) (math.Int, error) {
-	if _, found := k.GetPosition(ctx, valAddr, poolID); !found {
-		return math.Int{}, errorsmod.Wrapf(types.ErrInsufficientShares, "validator %s has no position in pool %d", valAddr, poolID)
-	}
+// collectPoolFees pulls the module position's accrued fees out of a pool
+// contract and credits them to the pool's index. It returns the amount
+// collected.
+func (k Keeper) collectPoolFees(ctx sdk.Context, poolID uint64) (math.Int, error) {
 	pool, found := k.GetPool(ctx, poolID)
 	if !found {
 		return math.Int{}, errorsmod.Wrapf(types.ErrPoolNotFound, "pool %d", poolID)
 	}
 	totalShares := k.GetPoolTotalShares(ctx, poolID)
-	if totalShares.IsZero() {
+	if !totalShares.IsPositive() {
 		return math.ZeroInt(), nil
 	}
 
-	bondDenom, err := k.stakingKeeper.BondDenom(ctx)
+	collected, err := k.executePool(ctx, pool, types.CollectRewardsMsg{}, nil)
 	if err != nil {
-		return math.Int{}, err
-	}
-
-	wasmKeeper, err := k.wasmKeeper()
-	if err != nil {
-		return math.Int{}, err
-	}
-	contractAddr, err := sdk.AccAddressFromBech32(pool.ContractAddress)
-	if err != nil {
-		return math.Int{}, err
-	}
-	msgBz, err := json.Marshal(types.CollectRewardsMsg{})
-	if err != nil {
-		return math.Int{}, err
-	}
-
-	sdkCtx := sdk.UnwrapSDKContext(ctx)
-	balanceBefore := k.bankKeeper.GetAllBalances(ctx, moduleAccountAddress).AmountOf(bondDenom)
-	if _, err := wasmKeeper.Execute(sdkCtx, contractAddr, moduleAccountAddress, msgBz, nil); err != nil {
 		return math.Int{}, errorsmod.Wrapf(types.ErrPoolValueUnavailable, "pool %d rejected the reward collection: %v", poolID, err)
 	}
-	balanceAfter := k.bankKeeper.GetAllBalances(ctx, moduleAccountAddress).AmountOf(bondDenom)
-	collected := balanceAfter.Sub(balanceBefore)
 	if collected.IsNegative() {
 		return math.Int{}, errorsmod.Wrapf(types.ErrPoolValueUnavailable, "pool %d reward collection reduced the module balance", poolID)
 	}
 	if collected.IsZero() {
-		return math.ZeroInt(), nil
+		return collected, nil
 	}
 
-	// Distribute pro rata by shares. Truncation dust from the per-validator
-	// split stays in the module account (covered by the >= invariant).
-	for _, position := range k.GetAllPositions(ctx) {
-		if position.PoolId != poolID {
-			continue
-		}
-		validatorCut := collected.Mul(position.Shares).Quo(totalShares)
-		if validatorCut.IsZero() {
-			continue
-		}
-		positionValAddr, err := sdk.ValAddressFromBech32(position.ValidatorAddress)
-		if err != nil {
-			return math.Int{}, err
-		}
-		if err := k.distributeVaultReward(ctx, positionValAddr, validatorCut, bondDenom); err != nil {
-			return math.Int{}, err
-		}
+	pool.RewardIndex = pool.RewardIndex.Add(math.LegacyNewDecFromInt(collected).QuoInt(totalShares))
+	pool.OutstandingRewards = pool.OutstandingRewards.Add(collected)
+	if err := k.SetPool(ctx, pool); err != nil {
+		return math.Int{}, err
 	}
 
-	sdkCtx.EventManager().EmitEvent(
+	ctx.EventManager().EmitEvent(
 		sdk.NewEvent(
 			types.EventTypeRewardsCollected,
 			sdk.NewAttribute(types.AttributeKeyPoolID, fmtPoolID(poolID)),
 			sdk.NewAttribute(types.AttributeKeyAmount, collected.String()),
 		),
 	)
-
 	return collected, nil
 }
 
-// distributeVaultReward splits one validator's reward cut by its vault's
-// delegator reward share: the validator's part is paid to the operator
-// account immediately, the delegators' part raises the vault's reward index
-// (and stays in the module account until claimed). The whole cut goes to
-// the validator when there is nothing to distribute to: no vault record
-// (positions imply one, but a fabricated default must not divert funds),
-// zero staked tokens (a pure liquidity validator has no delegators), or a
-// cut too small to move the 18-decimal index (which would lock the funds
-// as forever-unclaimable outstanding rewards).
-func (k Keeper) distributeVaultReward(ctx context.Context, valAddr sdk.ValAddress, amount math.Int, bondDenom string) error {
-	vault, found := k.GetVault(ctx, valAddr)
+// settlePositionRewards credits a position's share of already collected fees
+// to its vault. A missing position settles nothing.
+func (k Keeper) settlePositionRewards(ctx context.Context, valAddr sdk.ValAddress, poolID uint64) error {
+	position, found := k.GetPosition(ctx, valAddr, poolID)
+	if !found {
+		return nil
+	}
+	pool, found := k.GetPool(ctx, poolID)
+	if !found {
+		return errorsmod.Wrapf(types.ErrPoolNotFound, "pool %d", poolID)
+	}
+	if !pool.RewardIndex.GT(position.RewardIndex) {
+		return nil
+	}
 
-	tokens := math.ZeroInt()
-	if validator, err := k.stakingKeeper.GetValidator(ctx, valAddr); err == nil {
-		tokens = validator.GetTokens()
+	earned := pool.RewardIndex.Sub(position.RewardIndex).MulInt(position.Shares).TruncateInt()
+	position.RewardIndex = pool.RewardIndex
+	if err := k.setPosition(ctx, position); err != nil {
+		return err
+	}
+	if earned.IsZero() {
+		return nil
+	}
+	pool.OutstandingRewards = pool.OutstandingRewards.Sub(earned)
+	if err := k.SetPool(ctx, pool); err != nil {
+		return err
+	}
+	return k.creditVaultReward(ctx, valAddr, earned)
+}
+
+// settleValidatorRewards settles all of a validator's positions.
+func (k Keeper) settleValidatorRewards(ctx context.Context, valAddr sdk.ValAddress) error {
+	for _, position := range k.GetValidatorPositions(ctx, valAddr) {
+		if err := k.settlePositionRewards(ctx, valAddr, position.PoolId); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// creditVaultReward splits a vault's reward by its delegator reward share:
+// the delegators' part raises the vault's index, the rest is owed to the
+// operator. The operator is owed everything when the delegators' part could
+// not be distributed: nobody has delegated, or it is too small to move the
+// index. No coins move here, because the staking hooks call it and a failed
+// payout must never block an undelegation.
+func (k Keeper) creditVaultReward(ctx context.Context, valAddr sdk.ValAddress, amount math.Int) error {
+	vault, found := k.GetVault(ctx, valAddr)
+	if !found {
+		return errorsmod.Wrap(types.ErrVaultNotFound, valAddr.String())
 	}
 
 	delegatorCut := math.ZeroInt()
-	indexIncrement := math.LegacyZeroDec()
-	if found && tokens.IsPositive() {
-		delegatorCut = vault.DelegatorRewardShare.MulInt(amount).TruncateInt()
-		indexIncrement = math.LegacyNewDecFromInt(delegatorCut).QuoInt(tokens)
-		if indexIncrement.IsZero() {
-			delegatorCut = math.ZeroInt()
+	if validator, err := k.stakingKeeper.GetValidator(ctx, valAddr); err == nil && validator.DelegatorShares.IsPositive() {
+		cut := vault.DelegatorRewardShare.MulInt(amount).TruncateInt()
+		if increment := math.LegacyNewDecFromInt(cut).QuoTruncate(validator.DelegatorShares); increment.IsPositive() {
+			delegatorCut = cut
+			vault.RewardIndex = vault.RewardIndex.Add(increment)
+			vault.OutstandingRewards = vault.OutstandingRewards.Add(math.LegacyNewDecFromInt(cut))
 		}
 	}
-	validatorCut := amount.Sub(delegatorCut)
-
-	if validatorCut.IsPositive() {
-		coins := sdk.NewCoins(sdk.NewCoin(bondDenom, validatorCut))
-		if err := k.bankKeeper.SendCoinsFromModuleToAccount(ctx, types.ModuleName, sdk.AccAddress(valAddr), coins); err != nil {
-			return err
-		}
+	vault.OperatorRewards = vault.OperatorRewards.Add(amount.Sub(delegatorCut))
+	if err := k.SetVault(ctx, vault); err != nil {
+		return err
 	}
 
-	if delegatorCut.IsPositive() {
-		vault.RewardIndex = vault.RewardIndex.Add(indexIncrement)
-		vault.OutstandingRewards = vault.OutstandingRewards.Add(math.LegacyNewDecFromInt(delegatorCut))
-		if err := k.SetVault(ctx, vault); err != nil {
-			return err
-		}
-	}
-
-	sdkCtx := sdk.UnwrapSDKContext(ctx)
-	sdkCtx.EventManager().EmitEvent(
+	sdk.UnwrapSDKContext(ctx).EventManager().EmitEvent(
 		sdk.NewEvent(
 			types.EventTypeRewardsDistributed,
 			sdk.NewAttribute(types.AttributeKeyValidator, vault.ValidatorAddress),
@@ -264,8 +207,66 @@ func (k Keeper) distributeVaultReward(ctx context.Context, valAddr sdk.ValAddres
 			sdk.NewAttribute(types.AttributeKeyDelegatorCut, delegatorCut.String()),
 		),
 	)
-
 	return nil
+}
+
+// payOperatorRewards pays the vault's credited operator rewards to the
+// operator account.
+func (k Keeper) payOperatorRewards(ctx context.Context, valAddr sdk.ValAddress) error {
+	vault, found := k.GetVault(ctx, valAddr)
+	if !found || !vault.OperatorRewards.IsPositive() {
+		return nil
+	}
+	bondDenom, err := k.stakingKeeper.BondDenom(ctx)
+	if err != nil {
+		return err
+	}
+	coins := sdk.NewCoins(sdk.NewCoin(bondDenom, vault.OperatorRewards))
+	vault.OperatorRewards = math.ZeroInt()
+	if err := k.SetVault(ctx, vault); err != nil {
+		return err
+	}
+	return k.bankKeeper.SendCoinsFromModuleToAccount(ctx, types.ModuleName, sdk.AccAddress(valAddr), coins)
+}
+
+// CollectPoolRewards collects a pool's fees for all its validators, settles
+// the caller's own positions and pays the caller's operator rewards. The
+// other validators are credited when they next settle. Returns the total
+// collected.
+func (k Keeper) CollectPoolRewards(ctx context.Context, valAddr sdk.ValAddress, poolID uint64) (math.Int, error) {
+	if _, found := k.GetPosition(ctx, valAddr, poolID); !found {
+		return math.Int{}, errorsmod.Wrapf(types.ErrInsufficientShares, "validator %s has no position in pool %d", valAddr, poolID)
+	}
+	collected, err := k.collectPoolFees(sdk.UnwrapSDKContext(ctx), poolID)
+	if err != nil {
+		return math.Int{}, err
+	}
+	if err := k.settleValidatorRewards(ctx, valAddr); err != nil {
+		return math.Int{}, err
+	}
+	return collected, k.payOperatorRewards(ctx, valAddr)
+}
+
+// settleDelegatorReward brings a delegator's accrual up to date at their
+// current shares. The staking hooks call it before every change to a
+// delegation, claims before paying.
+func (k Keeper) settleDelegatorReward(ctx context.Context, delAddr sdk.AccAddress, valAddr sdk.ValAddress) (types.DelegatorReward, error) {
+	// Fees the vault has earned but not yet credited belong to the
+	// delegations as they stand now.
+	if err := k.settleValidatorRewards(ctx, valAddr); err != nil {
+		return types.DelegatorReward{}, err
+	}
+
+	reward, _ := k.GetDelegatorReward(ctx, delAddr, valAddr)
+	vault, found := k.GetVault(ctx, valAddr)
+	if !found || !vault.RewardIndex.GT(reward.Index) {
+		return reward, nil
+	}
+
+	shares := k.delegationShares(ctx, delAddr, valAddr)
+	reward.Accrued = reward.Accrued.Add(vault.RewardIndex.Sub(reward.Index).MulTruncate(shares))
+	reward.Index = vault.RewardIndex
+	return reward, k.SetDelegatorReward(ctx, reward)
 }
 
 // ClaimVaultRewards settles and pays out a delegator's accrued vault
@@ -276,60 +277,52 @@ func (k Keeper) ClaimVaultRewards(ctx context.Context, delAddr sdk.AccAddress, v
 	if err != nil {
 		return sdk.Coin{}, err
 	}
-
 	reward, err := k.settleDelegatorReward(ctx, delAddr, valAddr)
 	if err != nil {
 		return sdk.Coin{}, err
 	}
-
-	payout := reward.Accrued.TruncateInt()
-	if !payout.IsPositive() {
-		return sdk.NewCoin(bondDenom, math.ZeroInt()), nil
+	payout := sdk.NewCoin(bondDenom, reward.Accrued.TruncateInt())
+	if payout.IsZero() {
+		return payout, nil
 	}
 
-	coins := sdk.NewCoins(sdk.NewCoin(bondDenom, payout))
-	if err := k.bankKeeper.SendCoinsFromModuleToAccount(ctx, types.ModuleName, delAddr, coins); err != nil {
+	// All vaults share one account, so paying more than this vault owes
+	// would spend other validators' deposits.
+	paid := math.LegacyNewDecFromInt(payout.Amount)
+	vault, found := k.GetVault(ctx, valAddr)
+	if !found || vault.OutstandingRewards.LT(paid) {
+		return sdk.Coin{}, errorsmod.Wrapf(types.ErrInsufficientVaultBalance, "claim of %s exceeds the vault's outstanding rewards", payout)
+	}
+	vault.OutstandingRewards = vault.OutstandingRewards.Sub(paid)
+	if err := k.SetVault(ctx, vault); err != nil {
 		return sdk.Coin{}, err
 	}
-
-	reward.Accrued = reward.Accrued.Sub(math.LegacyNewDecFromInt(payout))
+	reward.Accrued = reward.Accrued.Sub(paid)
 	if err := k.SetDelegatorReward(ctx, reward); err != nil {
 		return sdk.Coin{}, err
 	}
-
-	if vault, found := k.GetVault(ctx, valAddr); found {
-		vault.OutstandingRewards = math.LegacyMaxDec(vault.OutstandingRewards.Sub(math.LegacyNewDecFromInt(payout)), math.LegacyZeroDec())
-		if err := k.SetVault(ctx, vault); err != nil {
-			return sdk.Coin{}, err
-		}
+	if err := k.bankKeeper.SendCoinsFromModuleToAccount(ctx, types.ModuleName, delAddr, sdk.NewCoins(payout)); err != nil {
+		return sdk.Coin{}, err
 	}
 
-	sdkCtx := sdk.UnwrapSDKContext(ctx)
-	sdkCtx.EventManager().EmitEvent(
+	sdk.UnwrapSDKContext(ctx).EventManager().EmitEvent(
 		sdk.NewEvent(
 			types.EventTypeRewardsClaimed,
 			sdk.NewAttribute(types.AttributeKeyValidator, valAddr.String()),
 			sdk.NewAttribute(types.AttributeKeyDelegator, delAddr.String()),
-			sdk.NewAttribute(types.AttributeKeyAmount, payout.String()),
+			sdk.NewAttribute(types.AttributeKeyAmount, payout.Amount.String()),
 		),
 	)
-
-	return sdk.NewCoin(bondDenom, payout), nil
+	return payout, nil
 }
 
-// ClaimableReward returns what a claim would pay right now: the settled
-// accrual plus the unsettled projection at the current index, truncated.
-// Read-only.
-func (k Keeper) ClaimableReward(ctx context.Context, delAddr sdk.AccAddress, valAddr sdk.ValAddress) math.Int {
-	reward, _ := k.GetDelegatorReward(ctx, delAddr, valAddr)
-	claimable := reward.Accrued
-
-	if vault, found := k.GetVault(ctx, valAddr); found && vault.RewardIndex.GT(reward.Index) {
-		stake := k.delegationTokens(ctx, delAddr, valAddr)
-		if stake.IsPositive() {
-			claimable = claimable.Add(vault.RewardIndex.Sub(reward.Index).Mul(stake))
-		}
+// ClaimableReward returns what a claim would pay right now, by settling on a
+// state branch that is thrown away.
+func (k Keeper) ClaimableReward(ctx context.Context, delAddr sdk.AccAddress, valAddr sdk.ValAddress) (math.Int, error) {
+	cacheCtx, _ := sdk.UnwrapSDKContext(ctx).CacheContext()
+	reward, err := k.settleDelegatorReward(cacheCtx, delAddr, valAddr)
+	if err != nil {
+		return math.Int{}, err
 	}
-
-	return claimable.TruncateInt()
+	return reward.Accrued.TruncateInt(), nil
 }

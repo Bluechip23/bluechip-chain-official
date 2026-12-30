@@ -10,7 +10,8 @@ option go_package = "bluechipChain/x/liquidityvault/types";
 // RegisteredPool is a liquidity pool contract that vaults may supply
 // liquidity to. Pools are registered by governance and must implement the
 // Vault Adapter Interface (see the module README): single-sided bond-denom
-// liquidity provision, ratio-based withdrawal, and a position value query.
+// liquidity provision, withdrawal by liquidity units, fee collection, and a
+// position query reporting both value and liquidity units.
 message RegisteredPool {
   // pool_id is the module-assigned identifier of the pool.
   uint64 pool_id = 1;
@@ -26,13 +27,29 @@ message RegisteredPool {
   // enabled controls whether new allocations to this pool are accepted.
   // Deallocations are always allowed.
   bool enabled = 4;
+
+  // reward_index is the cumulative collected fees per internal share. Each
+  // position earns (reward_index - position.reward_index) * shares.
+  string reward_index = 5 [
+    (cosmos_proto.scalar) = "cosmos.Dec",
+    (gogoproto.customtype) = "cosmossdk.io/math.LegacyDec",
+    (gogoproto.nullable) = false
+  ];
+
+  // outstanding_rewards are collected fees not yet credited to the vaults
+  // that earned them, held in the module account.
+  string outstanding_rewards = 6 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false
+  ];
 }
 
 // PoolPosition tracks one validator's share of the module's aggregate
 // position in one pool. The module account holds a single position per pool
-// at the contract; validators own internal shares of it. Shares follow vault
-// accounting: the first allocation mints shares 1:1 with the deposited
-// amount, later allocations mint amount * total_shares / position_value.
+// at the contract; validators own internal shares of it. One share is one
+// liquidity unit of the pool: an allocation mints exactly the units the
+// contract added to the module's position, so shares never depend on price.
 message PoolPosition {
   // validator_address is the operator address of the owning validator.
   string validator_address = 1 [(cosmos_proto.scalar) = "cosmos.ValidatorAddressString"];
@@ -44,6 +61,14 @@ message PoolPosition {
   string shares = 3 [
     (cosmos_proto.scalar) = "cosmos.Int",
     (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false
+  ];
+
+  // reward_index is the pool's reward index when this position was last
+  // settled.
+  string reward_index = 4 [
+    (cosmos_proto.scalar) = "cosmos.Dec",
+    (gogoproto.customtype) = "cosmossdk.io/math.LegacyDec",
     (gogoproto.nullable) = false
   ];
 }
@@ -94,4 +119,13 @@ message PendingDeallocation {
   // entry is abandoned and the shares stay in the validator's position, so a
   // permanently broken pool cannot wedge the queue forever.
   uint32 retries = 5;
+
+  // min_amount is the least bond-denom amount the validator accepts for the
+  // shares (zero accepts any amount). A settlement paying less is treated as
+  // a failed attempt and retried.
+  string min_amount = 6 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false
+  ];
 }

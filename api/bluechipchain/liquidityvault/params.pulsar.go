@@ -708,10 +708,9 @@ type Params struct {
 	// Set protocol-wide, not per validator.
 	DeallocationGracePeriod *durationpb.Duration `protobuf:"bytes,3,opt,name=deallocation_grace_period,json=deallocationGracePeriod,proto3" json:"deallocation_grace_period,omitempty"`
 	// value_post_interval is the average time between a vault's value posts.
-	// Actual post times are jittered pseudo-randomly within
-	// [interval/2, interval*3/2) to mitigate gaming of the snapshots. The
-	// design document's cadence is six posts per five-day complex-check
-	// window (20h).
+	// Each post is taken at an unpredictable block within
+	// [interval/2, interval*3/2] of the previous one. The design document's
+	// cadence is six posts per five-day complex-check window (20h).
 	ValuePostInterval *durationpb.Duration `protobuf:"bytes,4,opt,name=value_post_interval,json=valuePostInterval,proto3" json:"value_post_interval,omitempty"`
 }
 

@@ -23,16 +23,15 @@ import (
 // a newly lowered cap. If no snapshot exists (paths that skip the Before
 // hooks, such as genesis import), the cap is not enforced.
 //
-// Reward settlement — every stake change closes the delegator's vault-reward
-// accrual window at the pre-change stake (see rewards.go), keeping the
-// F1-lite accounting exact without ever looping over delegators.
+// Reward settlement — every delegation change first settles the delegator's
+// vault rewards at the shares they held until now (see rewards.go).
 type Hooks struct {
 	k Keeper
 }
 
 var _ stakingtypes.StakingHooks = Hooks{}
 
-// StakingHooks returns the staking hooks that enforce the stake cap.
+// StakingHooks returns the module's staking hooks.
 func (k Keeper) StakingHooks() Hooks {
 	return Hooks{k: k}
 }
@@ -83,6 +82,7 @@ func (h Hooks) BeforeDelegationRemoved(ctx context.Context, delAddr sdk.AccAddre
 	_, err := h.k.settleDelegatorReward(ctx, delAddr, valAddr)
 	return err
 }
+
 func (h Hooks) BeforeValidatorSlashed(context.Context, sdk.ValAddress, math.LegacyDec) error {
 	return nil
 }

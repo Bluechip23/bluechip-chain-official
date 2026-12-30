@@ -41,6 +41,7 @@ func (gs GenesisState) Validate() error {
 	}
 
 	poolIDs := make(map[uint64]bool, len(gs.Pools))
+	poolIndexes := make(map[uint64]math.LegacyDec, len(gs.Pools))
 	poolContracts := make(map[string]bool, len(gs.Pools))
 	maxPoolID := uint64(0)
 	for _, pool := range gs.Pools {
@@ -54,6 +55,7 @@ func (gs GenesisState) Validate() error {
 			return fmt.Errorf("duplicate pool contract %s", pool.ContractAddress)
 		}
 		poolIDs[pool.PoolId] = true
+		poolIndexes[pool.PoolId] = pool.RewardIndex
 		poolContracts[pool.ContractAddress] = true
 		if pool.PoolId > maxPoolID {
 			maxPoolID = pool.PoolId
@@ -77,6 +79,9 @@ func (gs GenesisState) Validate() error {
 		}
 		if !seen[position.ValidatorAddress] {
 			return fmt.Errorf("position for validator %s has no vault", position.ValidatorAddress)
+		}
+		if position.RewardIndex.GT(poolIndexes[position.PoolId]) {
+			return fmt.Errorf("position reward index for validator %s exceeds pool %d's", position.ValidatorAddress, position.PoolId)
 		}
 		key := positionKey{position.ValidatorAddress, position.PoolId}
 		if _, exists := positionShares[key]; exists {
@@ -122,8 +127,8 @@ func (gs GenesisState) Validate() error {
 			return fmt.Errorf("duplicate scheduled value post for validator %s", entry.ValidatorAddress)
 		}
 		scheduleSeen[entry.ValidatorAddress] = true
-		if entry.PostTime.IsZero() {
-			return fmt.Errorf("scheduled value post for %s must have a post time", entry.ValidatorAddress)
+		if entry.WindowStart.IsZero() || entry.WindowEnd.Before(entry.WindowStart) {
+			return fmt.Errorf("scheduled value post for %s must have a valid window", entry.ValidatorAddress)
 		}
 	}
 
@@ -136,8 +141,8 @@ func (gs GenesisState) Validate() error {
 			return fmt.Errorf("duplicate cached value for pool %d", cached.PoolId)
 		}
 		cachedSeen[cached.PoolId] = true
-		if cached.Value.IsNil() || cached.Value.IsNegative() {
-			return fmt.Errorf("cached value for pool %d must be non-negative", cached.PoolId)
+		if cached.Value.IsNil() || cached.Value.IsNegative() || cached.Liquidity.IsNil() || cached.Liquidity.IsNegative() {
+			return fmt.Errorf("cached value and liquidity for pool %d must be non-negative", cached.PoolId)
 		}
 	}
 

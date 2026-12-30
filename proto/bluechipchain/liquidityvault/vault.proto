@@ -33,10 +33,10 @@ message Vault {
     (gogoproto.nullable) = false
   ];
 
-  // reward_index is the cumulative delegator rewards per staked token (F1
-  // accumulator): each reward collection adds delegator_share /
-  // validator_tokens. Delegators accrue (current_index - their_last_index)
-  // * their_stake.
+  // reward_index is the cumulative delegator rewards per delegation share
+  // (F1 accumulator). Shares, unlike tokens, only change through hooks this
+  // module sees, so accruals can never sum to more than was credited.
+  // Delegators accrue (current_index - their_last_index) * their_shares.
   string reward_index = 4 [
     (cosmos_proto.scalar) = "cosmos.Dec",
     (gogoproto.customtype) = "cosmossdk.io/math.LegacyDec",
@@ -48,6 +48,14 @@ message Vault {
   string outstanding_rewards = 5 [
     (cosmos_proto.scalar) = "cosmos.Dec",
     (gogoproto.customtype) = "cosmossdk.io/math.LegacyDec",
+    (gogoproto.nullable) = false
+  ];
+
+  // operator_rewards is the validator's own part of the vault's rewards,
+  // credited but not yet paid out.
+  string operator_rewards = 6 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
     (gogoproto.nullable) = false
   ];
 }

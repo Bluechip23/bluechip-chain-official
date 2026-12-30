@@ -42,10 +42,9 @@ service Msg {
   rpc DeallocateFromPool(MsgDeallocateFromPool) returns (MsgDeallocateFromPoolResponse);
 
   // CollectPoolRewards pulls the accrued liquidity fees for the module's
-  // position in a pool and distributes them: each participating validator's
-  // cut (pro rata by internal shares) is split by that vault's delegator
-  // reward share — the validator's part is paid out immediately, the
-  // delegators' part accrues to their claimable rewards.
+  // position in a pool and credits them to its validators pro rata by shares.
+  // The caller's own cut is split by its vault's delegator reward share: the
+  // operator's part is paid out, the delegators' part becomes claimable.
   rpc CollectPoolRewards(MsgCollectPoolRewards) returns (MsgCollectPoolRewardsResponse);
 
   // ClaimVaultRewards pays out a delegator's accrued vault rewards for one
@@ -150,6 +149,14 @@ message MsgAllocateToPool {
     (gogoproto.nullable) = false,
     (amino.dont_omitempty) = true
   ];
+
+  // min_shares is the least number of shares to accept for the allocation;
+  // the transaction fails below it. Zero disables the check.
+  string min_shares = 4 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false
+  ];
 }
 
 // MsgAllocateToPoolResponse defines the response structure for executing a
@@ -176,6 +183,15 @@ message MsgDeallocateFromPool {
 
   // shares is the number of the validator's internal pool shares to redeem.
   string shares = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false
+  ];
+
+  // min_amount is the least bond-denom amount to accept when the
+  // deallocation settles; settlement is retried while the pool pays less.
+  // Zero disables the check.
+  string min_amount = 4 [
     (cosmos_proto.scalar) = "cosmos.Int",
     (gogoproto.customtype) = "cosmossdk.io/math.Int",
     (gogoproto.nullable) = false

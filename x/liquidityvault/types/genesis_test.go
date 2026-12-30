@@ -19,6 +19,7 @@ func TestGenesisState_Validate(t *testing.T) {
 		DelegatorRewardShare: math.LegacyNewDecWithPrec(5, 1),
 		RewardIndex:          math.LegacyZeroDec(),
 		OutstandingRewards:   math.LegacyZeroDec(),
+		OperatorRewards:      math.ZeroInt(),
 	}
 
 	tests := []struct {
@@ -70,6 +71,7 @@ func TestGenesisState_Validate(t *testing.T) {
 						DelegatorRewardShare: math.LegacyNewDecWithPrec(5, 1),
 						RewardIndex:          math.LegacyZeroDec(),
 						OutstandingRewards:   math.LegacyZeroDec(),
+						OperatorRewards:      math.ZeroInt(),
 					},
 				},
 			},
@@ -86,6 +88,7 @@ func TestGenesisState_Validate(t *testing.T) {
 						DelegatorRewardShare: math.LegacyNewDec(2),
 						RewardIndex:          math.LegacyZeroDec(),
 						OutstandingRewards:   math.LegacyZeroDec(),
+						OperatorRewards:      math.ZeroInt(),
 					},
 				},
 			},
@@ -136,7 +139,7 @@ func TestGenesisState_Validate(t *testing.T) {
 			genState: &types.GenesisState{
 				Params: types.DefaultParams(),
 				ScheduledValuePosts: []types.ScheduledValuePost{
-					{ValidatorAddress: valAddr, PostTime: time.Now().UTC()},
+					{ValidatorAddress: valAddr, WindowStart: time.Now().UTC(), WindowEnd: time.Now().UTC().Add(time.Hour)},
 				},
 			},
 			valid: false,
@@ -153,7 +156,7 @@ func TestGenesisState_Validate(t *testing.T) {
 					},
 				},
 				ScheduledValuePosts: []types.ScheduledValuePost{
-					{ValidatorAddress: valAddr, PostTime: time.Now().UTC()},
+					{ValidatorAddress: valAddr, WindowStart: time.Now().UTC(), WindowEnd: time.Now().UTC().Add(time.Hour)},
 				},
 			},
 			valid: true,

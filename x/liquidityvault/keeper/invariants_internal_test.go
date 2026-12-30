@@ -40,6 +40,7 @@ func bareKeeper(t *testing.T) (Keeper, sdk.Context) {
 		authtypes.NewModuleAddress(govtypes.ModuleName).String(),
 		nil,
 		nil,
+		nil,
 	)
 	ctx := sdk.NewContext(stateStore, cmtproto.Header{}, false, log.NewNopLogger())
 	return k, ctx
@@ -62,15 +63,12 @@ func TestPoolSharesInvariantDetectsTotalMismatch(t *testing.T) {
 	valAddr := sdk.ValAddress([]byte("validator-operator-1"))
 	contract := sdk.AccAddress([]byte("pool-contract-1-----"))
 
-	require.NoError(t, k.SetPool(ctx, types.RegisteredPool{
-		PoolId:          1,
-		ContractAddress: contract.String(),
-		Enabled:         true,
-	}))
+	require.NoError(t, k.SetPool(ctx, types.NewRegisteredPool(1, contract.String(), "")))
 	require.NoError(t, k.setPosition(ctx, types.PoolPosition{
 		ValidatorAddress: valAddr.String(),
 		PoolId:           1,
 		Shares:           math.NewInt(100),
+		RewardIndex:      math.LegacyZeroDec(),
 	}))
 
 	// Total-shares record out of sync with the positions.

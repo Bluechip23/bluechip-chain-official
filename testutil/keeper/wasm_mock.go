@@ -12,11 +12,13 @@ import (
 )
 
 // MockPool simulates one pool contract implementing the Vault Adapter
-// Interface. Value is the module account's position value; tests can bump it
-// to simulate gains and losses.
+// Interface: the module account's position as liquidity units and their value.
+// Tests can change Value to simulate gains and losses. Its price never moves
+// with trade size; app/liquidityvault_test.go covers a pool whose price does.
 type MockPool struct {
 	ContractAddr sdk.AccAddress
 	Value        math.Int
+	Liquidity    math.Int
 	FailExecute  bool
 	FailQuery    bool
 
@@ -43,7 +45,7 @@ func NewMockWasmKeeper(bank *MockBankKeeper) *MockWasmKeeper {
 
 // AddPool registers a simulated pool contract at the given address.
 func (m *MockWasmKeeper) AddPool(contractAddr sdk.AccAddress) *MockPool {
-	pool := &MockPool{ContractAddr: contractAddr, Value: math.ZeroInt(), AccruedFees: math.ZeroInt()}
+	pool := &MockPool{ContractAddr: contractAddr, Value: math.ZeroInt(), Liquidity: math.ZeroInt(), AccruedFees: math.ZeroInt()}
 	m.Pools[contractAddr.String()] = pool
 	return pool
 }
@@ -82,7 +84,13 @@ func (m *MockWasmKeeper) Execute(ctx sdk.Context, contractAddress, caller sdk.Ac
 		}
 		deposited := coins.AmountOf(TestBondDenom)
 		fee := deposited.MulRaw(pool.DepositFeeBps).QuoRaw(10_000)
-		pool.Value = pool.Value.Add(deposited.Sub(fee))
+		added := deposited.Sub(fee)
+		units := added
+		if pool.Liquidity.IsPositive() && pool.Value.IsPositive() {
+			units = added.Mul(pool.Liquidity).Quo(pool.Value)
+		}
+		pool.Value = pool.Value.Add(added)
+		pool.Liquidity = pool.Liquidity.Add(units)
 		return nil, nil
 	}
 
@@ -100,11 +108,15 @@ func (m *MockWasmKeeper) Execute(ctx sdk.Context, contractAddress, caller sdk.Ac
 
 	var withdraw types.WithdrawLiquidityMsg
 	if err := json.Unmarshal(msg, &withdraw); err == nil && jsonHasKey(msg, "withdraw_liquidity") {
-		ratio, err := math.LegacyNewDecFromStr(withdraw.WithdrawLiquidity.Ratio)
+		units, err := types.ParseUint128(withdraw.WithdrawLiquidity.Liquidity)
 		if err != nil {
 			return nil, err
 		}
-		out := ratio.MulInt(pool.Value).TruncateInt()
+		if !units.IsPositive() || units.GT(pool.Liquidity) {
+			return nil, fmt.Errorf("cannot withdraw %s of %s units", units, pool.Liquidity)
+		}
+		out := pool.Value.Mul(units).Quo(pool.Liquidity)
+		pool.Liquidity = pool.Liquidity.Sub(units)
 		pool.Value = pool.Value.Sub(out)
 		if out.IsPositive() {
 			coins := sdk.NewCoins(sdk.NewCoin(TestBondDenom, out))
@@ -126,10 +138,10 @@ func (m *MockWasmKeeper) QuerySmart(_ context.Context, contractAddr sdk.AccAddre
 	if pool.FailQuery {
 		return nil, fmt.Errorf("mock query failure")
 	}
-	if !jsonHasKey(req, "position_value") {
+	if !jsonHasKey(req, "position") {
 		return nil, fmt.Errorf("mock contract: unknown query %s", req)
 	}
-	return json.Marshal(types.PositionValueResponse{Value: pool.Value.String()})
+	return json.Marshal(types.PositionResponse{Liquidity: pool.Liquidity.String(), Value: pool.Value.String()})
 }
 
 func (m *MockWasmKeeper) HasContractInfo(_ context.Context, contractAddress sdk.AccAddress) bool {

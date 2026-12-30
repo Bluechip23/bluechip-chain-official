@@ -20,6 +20,7 @@ type Keeper struct {
 	// should be the x/gov module account.
 	authority string
 
+	accountKeeper types.AccountKeeper
 	bankKeeper    types.BankKeeper
 	stakingKeeper types.StakingKeeper
 
@@ -54,6 +55,7 @@ func NewKeeper(
 	storeService store.KVStoreService,
 	logger log.Logger,
 	authority string,
+	accountKeeper types.AccountKeeper,
 	bankKeeper types.BankKeeper,
 	stakingKeeper types.StakingKeeper,
 ) Keeper {
@@ -66,6 +68,7 @@ func NewKeeper(
 		storeService:  storeService,
 		logger:        logger,
 		authority:     authority,
+		accountKeeper: accountKeeper,
 		bankKeeper:    bankKeeper,
 		stakingKeeper: stakingKeeper,
 		wasmRef:       &wasmRef{},

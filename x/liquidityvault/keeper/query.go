@@ -112,8 +112,7 @@ func (k Keeper) ValuePosts(goCtx context.Context, req *types.QueryValuePostsRequ
 		Median: MedianOfPosts(history.Posts),
 	}
 	if next, found := k.NextScheduledValuePost(goCtx, valAddr); found {
-		postTime := next.PostTime
-		resp.NextPostTime = &postTime
+		resp.NextWindowStart, resp.NextWindowEnd = &next.WindowStart, &next.WindowEnd
 	}
 	return resp, nil
 }
@@ -192,9 +191,11 @@ func (k Keeper) DelegatorReward(goCtx context.Context, req *types.QueryDelegator
 		return nil, status.Error(codes.InvalidArgument, "invalid validator address")
 	}
 
-	return &types.QueryDelegatorRewardResponse{
-		Claimable: k.ClaimableReward(goCtx, delAddr, valAddr),
-	}, nil
+	claimable, err := k.ClaimableReward(goCtx, delAddr, valAddr)
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+	return &types.QueryDelegatorRewardResponse{Claimable: claimable}, nil
 }
 
 // Pools queries all registered liquidity pools.
@@ -238,13 +239,13 @@ func (k Keeper) Positions(goCtx context.Context, req *types.QueryPositionsReques
 		if !found {
 			return nil, status.Errorf(codes.Internal, "position references unregistered pool %d", position.PoolId)
 		}
-		poolValue, err := k.PoolPositionValue(goCtx, pool)
+		state, err := k.queryPoolGuarded(sdk.UnwrapSDKContext(goCtx), pool)
 		if err != nil {
 			return nil, status.Error(codes.Unavailable, err.Error())
 		}
 		views = append(views, types.PositionView{
 			Position: position,
-			Value:    positionValueFromShares(position.Shares, k.GetPoolTotalShares(goCtx, position.PoolId), poolValue),
+			Value:    state.valueOfShares(position.Shares, k.GetPoolTotalShares(goCtx, position.PoolId)),
 		})
 	}
 

@@ -22,6 +22,7 @@ func NewVault(valAddr sdk.ValAddress) Vault {
 		DelegatorRewardShare: DefaultDelegatorRewardShare,
 		RewardIndex:          math.LegacyZeroDec(),
 		OutstandingRewards:   math.LegacyZeroDec(),
+		OperatorRewards:      math.ZeroInt(),
 	}
 }
 
@@ -38,6 +39,9 @@ func (v Vault) Validate() error {
 	}
 	if v.OutstandingRewards.IsNil() || v.OutstandingRewards.IsNegative() {
 		return fmt.Errorf("vault outstanding rewards must be non-negative: %s", v.OutstandingRewards)
+	}
+	if v.OperatorRewards.IsNil() || v.OperatorRewards.IsNegative() {
+		return fmt.Errorf("vault operator rewards must be non-negative: %s", v.OperatorRewards)
 	}
 	return ValidateRewardShare(v.DelegatorRewardShare)
 }

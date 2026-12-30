@@ -8,7 +8,7 @@ import "google/protobuf/timestamp.proto";
 option go_package = "bluechipChain/x/liquidityvault/types";
 
 // ValuePost is one snapshot of a vault's total value (active balance plus
-// valued pool positions), taken at a pseudo-random time by the end blocker.
+// valued pool positions), taken at an unpredictable time by the end blocker.
 // The median of the last posts feeds the composite score, damping value
 // swings and post-timing gaming, per the LPV design document.
 message ValuePost {
@@ -50,15 +50,31 @@ message CachedPoolValue {
     (gogoproto.customtype) = "cosmossdk.io/math.Int",
     (gogoproto.nullable) = false
   ];
+
+  // liquidity is the module's position in liquidity units at the time of the
+  // observation; value / liquidity is the cached price per unit.
+  string liquidity = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false
+  ];
 }
 
-// ScheduledValuePost is a pending entry in the value-post schedule.
+// ScheduledValuePost is a vault's next value-post window. The post is taken in
+// a block inside the window chosen by a draw on that block's own hash, so the
+// exact time is unknown until it happens.
 message ScheduledValuePost {
   // validator_address is the operator address of the vault to snapshot.
   string validator_address = 1 [(cosmos_proto.scalar) = "cosmos.ValidatorAddressString"];
 
-  // post_time is when the next snapshot is due.
-  google.protobuf.Timestamp post_time = 2 [
+  // window_start is the earliest time the post can be taken.
+  google.protobuf.Timestamp window_start = 2 [
+    (gogoproto.stdtime) = true,
+    (gogoproto.nullable) = false
+  ];
+
+  // window_end is when the post is taken if no earlier block was drawn.
+  google.protobuf.Timestamp window_end = 3 [
     (gogoproto.stdtime) = true,
     (gogoproto.nullable) = false
   ];

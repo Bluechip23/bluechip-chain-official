@@ -13,12 +13,9 @@ import (
 )
 
 // deallocationRetryDelay is how long a matured deallocation waits before
-// retrying after its pool contract call fails (e.g. the pool is paused).
+// retrying after it could not settle (e.g. the pool is paused, or pays less
+// than the validator's minimum).
 const deallocationRetryDelay = time.Hour
-
-// contractCallGasLimit bounds the gas one pool contract call may burn inside
-// the end blocker, so a misbehaving contract cannot stall block production.
-const contractCallGasLimit = 5_000_000
 
 // maxDeallocationRetries is how many failed settlement attempts a
 // deallocation gets before it is abandoned: the entry is dropped and the
@@ -48,6 +45,8 @@ func (k Keeper) setPendingDeallocation(ctx context.Context, deallocation types.P
 		var existing types.PendingDeallocation
 		k.cdc.MustUnmarshal(bz, &existing)
 		deallocation.Shares = deallocation.Shares.Add(existing.Shares)
+		deallocation.MinAmount = deallocation.MinAmount.Add(existing.MinAmount)
+		deallocation.Retries = max(deallocation.Retries, existing.Retries)
 	}
 
 	bz, err := k.cdc.Marshal(&deallocation)
@@ -99,59 +98,49 @@ func (k Keeper) GetPendingDeallocations(ctx context.Context, valAddr sdk.ValAddr
 	return deallocations
 }
 
-// ProcessMaturedDeallocations executes every pending deallocation whose
-// grace period has ended: it withdraws the share fraction from the pool
-// contract and forwards the proceeds to the validator's own account (the
-// funds leave the vault, per the LPV design document). A failing contract
-// call never aborts the block; the entry is requeued with a delay instead.
-// Called from the module's EndBlocker.
-func (k Keeper) ProcessMaturedDeallocations(ctx context.Context) error {
-	sdkCtx := sdk.UnwrapSDKContext(ctx)
+// ProcessMaturedDeallocations settles pending deallocations whose grace
+// period has ended. One that cannot settle is rolled back and requeued.
+func (k Keeper) ProcessMaturedDeallocations(ctx sdk.Context) error {
 	store := runtime.KVStoreAdapter(k.storeService.OpenKVStore(ctx))
-
-	bondDenom, err := k.stakingKeeper.BondDenom(ctx)
-	if err != nil {
-		return err
-	}
 
 	// Collect matured entries first: the store must not be mutated while an
 	// iterator over it is open. Settlement is capped per block; entries
 	// beyond the cap stay matured in the queue and are picked up next
 	// block.
-	end := storetypes.PrefixEndBytes(types.PendingDeallocationTimeKey(sdkCtx.BlockTime()))
+	end := storetypes.PrefixEndBytes(types.PendingDeallocationTimeKey(ctx.BlockTime()))
 	iterator := store.Iterator(types.PendingDeallocationKeyPrefix, end)
+	defer iterator.Close()
 
-	type matured struct {
-		key          []byte
-		deallocation types.PendingDeallocation
-	}
-	var maturedDeallocations []matured
-	for ; iterator.Valid() && len(maturedDeallocations) < maxSettlementsPerBlock; iterator.Next() {
+	var matured []types.PendingDeallocation
+	for ; iterator.Valid() && len(matured) < maxSettlementsPerBlock; iterator.Next() {
 		var deallocation types.PendingDeallocation
 		k.cdc.MustUnmarshal(iterator.Value(), &deallocation)
-		key := make([]byte, len(iterator.Key()))
-		copy(key, iterator.Key())
-		maturedDeallocations = append(maturedDeallocations, matured{key: key, deallocation: deallocation})
+		matured = append(matured, deallocation)
 	}
 	if err := iterator.Close(); err != nil {
 		return err
 	}
 
-	for _, m := range maturedDeallocations {
-		store.Delete(m.key)
-		if err := k.settleDeallocation(sdkCtx, m.deallocation, bondDenom); err != nil {
-			if err := k.handleFailedDeallocation(sdkCtx, m.deallocation, err); err != nil {
+	for _, deallocation := range matured {
+		valAddr, err := sdk.ValAddressFromBech32(deallocation.ValidatorAddress)
+		if err != nil {
+			return err
+		}
+		store.Delete(types.PendingDeallocationKey(deallocation.CompleteTime, valAddr, deallocation.PoolId))
+		if err := isolated(ctx, func(ctx sdk.Context) error {
+			return k.settleDeallocation(ctx, valAddr, deallocation)
+		}); err != nil {
+			if err := k.handleFailedDeallocation(ctx, deallocation, err); err != nil {
 				return err
 			}
 		}
 	}
-
 	return nil
 }
 
-// handleFailedDeallocation requeues a deallocation whose pool contract call
-// failed, or abandons it after too many attempts (releasing the reservation
-// so the shares stay usable in the position — nothing is lost).
+// handleFailedDeallocation requeues a deallocation that could not settle, or
+// abandons it after too many attempts (releasing the reservation so the
+// shares stay usable in the position — nothing is lost).
 func (k Keeper) handleFailedDeallocation(ctx sdk.Context, deallocation types.PendingDeallocation, cause error) error {
 	if deallocation.Retries+1 >= maxDeallocationRetries {
 		k.Logger().Error("deallocation abandoned after repeated failures; shares remain in the position",
@@ -202,104 +191,112 @@ func (k Keeper) handleFailedDeallocation(ctx sdk.Context, deallocation types.Pen
 	return nil
 }
 
-// settleDeallocation executes one matured deallocation atomically: the pool
-// withdrawal, the transfer to the validator, and the share bookkeeping all
-// commit together or not at all. Only the contract call itself is guarded
-// against panics (inside executeWithdrawal); a panic in the module's own
-// bookkeeping indicates state corruption and is allowed to surface.
-func (k Keeper) settleDeallocation(ctx sdk.Context, deallocation types.PendingDeallocation, bondDenom string) error {
-	valAddr, err := sdk.ValAddressFromBech32(deallocation.ValidatorAddress)
-	if err != nil {
+// settleDeallocation removes the shares' liquidity from the pool and pays the
+// proceeds, together with any operator rewards, to the validator's own
+// account (the funds leave the vault, per the LPV design document).
+func (k Keeper) settleDeallocation(ctx sdk.Context, valAddr sdk.ValAddress, deallocation types.PendingDeallocation) error {
+	poolID, shares := deallocation.PoolId, deallocation.Shares
+	pool, found := k.GetPool(ctx, poolID)
+	if !found {
+		return types.ErrPoolNotFound.Wrapf("pool %d", poolID)
+	}
+
+	// Credit fees to the shares that earned them before the count changes. A
+	// contract that cannot pay fees must not trap the principal, so a failed
+	// collection is skipped and the fees stay with the remaining holders.
+	if err := isolated(ctx, func(ctx sdk.Context) error {
+		_, err := k.collectPoolFees(withContractGasLimit(ctx), poolID)
+		return err
+	}); err != nil {
+		k.Logger().Error("could not collect fees before a deallocation", "pool", poolID, "error", err)
+	}
+	if err := k.settlePositionRewards(ctx, valAddr, poolID); err != nil {
 		return err
 	}
 
-	cacheCtx, write := ctx.CacheContext()
-
-	position, found := k.GetPosition(cacheCtx, valAddr, deallocation.PoolId)
-	if !found {
-		// The position vanished (should not happen); drop the entry and
-		// release the pending-share reservation.
-		return k.releasePendingShares(ctx, valAddr, deallocation.PoolId, deallocation.Shares)
+	position, found := k.GetPosition(ctx, valAddr, poolID)
+	if !found || position.Shares.LT(shares) {
+		return types.ErrInsufficientShares.Wrapf("position in pool %d no longer covers %s shares", poolID, shares)
 	}
+	totalShares := k.GetPoolTotalShares(ctx, poolID)
 
-	pool, found := k.GetPool(cacheCtx, deallocation.PoolId)
-	if !found {
-		return types.ErrPoolNotFound.Wrapf("pool %d", deallocation.PoolId)
-	}
-
-	// Clamp defensively; the pending-share reservation normally guarantees
-	// shares <= position.Shares.
-	shares := math.MinInt(deallocation.Shares, position.Shares)
-	totalShares := k.GetPoolTotalShares(cacheCtx, deallocation.PoolId)
-	if totalShares.IsZero() || shares.IsZero() {
-		return k.releasePendingShares(ctx, valAddr, deallocation.PoolId, deallocation.Shares)
-	}
-
-	ratio := math.LegacyNewDecFromInt(shares).QuoInt(totalShares)
-	if ratio.GT(math.LegacyOneDec()) {
-		ratio = math.LegacyOneDec()
-	}
-	if ratio.IsZero() {
-		// shares/totalShares truncated below 18 decimals: the interface
-		// requires a ratio in (0, 1], and burning shares for zero proceeds
-		// would lose value. Drop the entry and keep the shares in the
-		// position; the validator can deallocate a larger portion.
-		k.Logger().Info("deallocation too small to express as a withdrawal ratio; shares remain in the position",
-			"validator", deallocation.ValidatorAddress,
-			"pool", deallocation.PoolId,
-			"shares", deallocation.Shares,
-		)
-		return k.releasePendingShares(ctx, valAddr, deallocation.PoolId, deallocation.Shares)
-	}
-
-	received, err := k.executeWithdrawal(cacheCtx, pool, ratio, bondDenom)
+	// One share redeems one liquidity unit, unless the contract holds fewer
+	// units than there are shares: then everyone takes the same haircut
+	// rather than the last to leave taking all of it.
+	state, err := k.queryPool(withContractGasLimit(ctx), pool)
 	if err != nil {
 		return err
 	}
+	liquidity := shares
+	if state.Liquidity.LT(totalShares) {
+		liquidity = state.Liquidity.Mul(shares).Quo(totalShares)
+	}
+	if !liquidity.IsPositive() {
+		return types.ErrPoolUndercollateralized.Wrapf("pool %d holds no liquidity for %s shares", poolID, shares)
+	}
 
-	if received.IsPositive() {
-		coins := sdk.NewCoins(sdk.NewCoin(bondDenom, received))
-		if err := k.bankKeeper.SendCoinsFromModuleToAccount(cacheCtx, types.ModuleName, sdk.AccAddress(valAddr), coins); err != nil {
-			return err
-		}
+	received, err := k.executePool(withContractGasLimit(ctx), pool, types.WithdrawLiquidityMsg{
+		WithdrawLiquidity: types.WithdrawLiquidityPayload{Liquidity: liquidity.String()},
+	}, nil)
+	if err != nil {
+		return types.ErrInvalidDeallocation.Wrapf("pool %d rejected the withdrawal: %v", poolID, err)
+	}
+	if received.IsNegative() || received.LT(deallocation.MinAmount) {
+		return types.ErrSlippage.Wrapf("pool %d paid %s, minimum is %s", poolID, received, deallocation.MinAmount)
 	}
 
 	position.Shares = position.Shares.Sub(shares)
-	if err := k.setPosition(cacheCtx, position); err != nil {
+	if err := k.setPosition(ctx, position); err != nil {
 		return err
 	}
-	if err := k.setPoolTotalShares(cacheCtx, deallocation.PoolId, totalShares.Sub(shares)); err != nil {
+	remaining := totalShares.Sub(shares)
+	if err := k.setPoolTotalShares(ctx, poolID, remaining); err != nil {
 		return err
 	}
-	// Refresh the fallback cache with the post-withdrawal value so a pool
-	// that goes dark right after doesn't get overvalued by a stale entry.
-	if newValue, err := k.guardedPoolValue(cacheCtx, pool); err == nil {
-		if err := k.setCachedPoolValue(cacheCtx, deallocation.PoolId, newValue); err != nil {
+	if remaining.IsZero() {
+		// Only rounding dust is left, and nobody holds a claim on it.
+		pool, _ = k.GetPool(ctx, poolID)
+		pool.OutstandingRewards = math.ZeroInt()
+		if err := k.SetPool(ctx, pool); err != nil {
 			return err
 		}
 	}
-	pending := k.GetPendingShares(cacheCtx, valAddr, deallocation.PoolId)
-	if err := k.setPendingShares(cacheCtx, valAddr, deallocation.PoolId, math.MaxInt(pending.Sub(deallocation.Shares), math.ZeroInt())); err != nil {
+	if err := k.releasePendingShares(ctx, valAddr, poolID, shares); err != nil {
 		return err
 	}
+	if state, err := k.queryPoolGuarded(ctx, pool); err == nil {
+		if err := k.setCachedPoolState(ctx, poolID, state); err != nil {
+			return err
+		}
+	}
 
-	write()
+	bondDenom, err := k.stakingKeeper.BondDenom(ctx)
+	if err != nil {
+		return err
+	}
+	if received.IsPositive() {
+		coins := sdk.NewCoins(sdk.NewCoin(bondDenom, received))
+		if err := k.bankKeeper.SendCoinsFromModuleToAccount(ctx, types.ModuleName, sdk.AccAddress(valAddr), coins); err != nil {
+			return err
+		}
+	}
+	if err := k.payOperatorRewards(ctx, valAddr); err != nil {
+		return err
+	}
 
 	ctx.EventManager().EmitEvent(
 		sdk.NewEvent(
 			types.EventTypeDeallocationCompleted,
 			sdk.NewAttribute(types.AttributeKeyValidator, deallocation.ValidatorAddress),
-			sdk.NewAttribute(types.AttributeKeyPoolID, fmtPoolID(deallocation.PoolId)),
+			sdk.NewAttribute(types.AttributeKeyPoolID, fmtPoolID(poolID)),
 			sdk.NewAttribute(types.AttributeKeyShares, shares.String()),
 			sdk.NewAttribute(types.AttributeKeyAmount, received.String()),
 		),
 	)
-
 	return nil
 }
 
-// releasePendingShares drops a queue entry's share reservation without
-// touching the position (used when the entry can no longer be executed).
+// releasePendingShares drops a queue entry's share reservation.
 func (k Keeper) releasePendingShares(ctx sdk.Context, valAddr sdk.ValAddress, poolID uint64, shares math.Int) error {
 	pending := k.GetPendingShares(ctx, valAddr, poolID)
 	return k.setPendingShares(ctx, valAddr, poolID, math.MaxInt(pending.Sub(shares), math.ZeroInt()))

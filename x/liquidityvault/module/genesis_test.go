@@ -25,6 +25,7 @@ func TestGenesisRoundTrip(t *testing.T) {
 				DelegatorRewardShare: math.LegacyNewDecWithPrec(6, 1),
 				RewardIndex:          math.LegacyNewDecWithPrec(5, 1),
 				OutstandingRewards:   math.LegacyNewDec(40),
+				OperatorRewards:      math.NewInt(7),
 			},
 		},
 		PendingWithdrawals: []types.PendingWithdrawal{
@@ -46,15 +47,18 @@ func TestGenesisRoundTrip(t *testing.T) {
 		ScheduledValuePosts: []types.ScheduledValuePost{
 			{
 				ValidatorAddress: valAddr,
-				PostTime:         time.Date(2026, 9, 3, 1, 30, 0, 0, time.UTC),
+				WindowStart:      time.Date(2026, 9, 3, 1, 30, 0, 0, time.UTC),
+				WindowEnd:        time.Date(2026, 9, 3, 21, 30, 0, 0, time.UTC),
 			},
 		},
 		Pools: []types.RegisteredPool{
 			{
-				PoolId:          1,
-				ContractAddress: sdk.AccAddress([]byte("pool-contract-1-----")).String(),
-				Description:     "creator pool one",
-				Enabled:         true,
+				PoolId:             1,
+				ContractAddress:    sdk.AccAddress([]byte("pool-contract-1-----")).String(),
+				Description:        "creator pool one",
+				Enabled:            true,
+				RewardIndex:        math.LegacyNewDecWithPrec(3, 1),
+				OutstandingRewards: math.NewInt(9),
 			},
 		},
 		NextPoolId: 2,
@@ -63,10 +67,11 @@ func TestGenesisRoundTrip(t *testing.T) {
 				ValidatorAddress: valAddr,
 				PoolId:           1,
 				Shares:           math.NewInt(120),
+				RewardIndex:      math.LegacyNewDecWithPrec(1, 1),
 			},
 		},
 		CachedPoolValues: []types.CachedPoolValue{
-			{PoolId: 1, Value: math.NewInt(180)},
+			{PoolId: 1, Value: math.NewInt(180), Liquidity: math.NewInt(120)},
 		},
 		DelegatorRewards: []types.DelegatorReward{
 			{

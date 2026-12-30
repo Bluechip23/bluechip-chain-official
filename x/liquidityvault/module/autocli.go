@@ -84,10 +84,8 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "amount"}},
 				},
 				{
-					RpcMethod:      "SetRewardShare",
-					Use:            "set-reward-share [delegator-reward-share]",
-					Short:          "Set the fraction of vault rewards passed through to delegators",
-					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "delegator_reward_share"}},
+					RpcMethod: "SetRewardShare",
+					Skip:      true, // see GetTxCmd: autocli cannot parse decimal fractions
 				},
 				{
 					RpcMethod: "AllocateToPool",

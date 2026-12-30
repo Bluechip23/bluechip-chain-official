@@ -25,12 +25,12 @@ stage 1 is the fraction of vault rewards passed through to its delegators**
 
 | Message | Signer | Effect |
 |---|---|---|
-| `MsgDeposit` | validator operator | Moves bond-denom tokens from the validator's own account into its vault. Delegated funds cannot be deposited. |
+| `MsgDeposit` | validator operator | Moves bond-denom tokens from the validator's own account into its vault. Delegated funds cannot be deposited; see the scope notes below. |
 | `MsgInitiateWithdrawal` | validator operator | Removes the amount from the active balance immediately (it stops counting toward the composite score) and releases it after the universal grace period. |
-| `MsgSetRewardShare` | validator operator | Sets the delegator reward share, a fraction in [0, 1]. Defaults to 0.5. |
-| `MsgAllocateToPool` | validator operator | Moves active vault balance into a registered pool; the position counts toward the composite score at current value. |
-| `MsgDeallocateFromPool` | validator operator | Queues removal of pool liquidity; after the universal deallocation grace period the proceeds go to the validator's own account, leaving the vault (per the design document, withdrawn pool tokens must be re-staked or re-deposited manually). |
-| `MsgCollectPoolRewards` | validator operator (with a position in the pool) | Pulls the pool's accrued fees and distributes them to every validator in the pool pro rata by shares. |
+| `MsgSetRewardShare` | validator operator | Sets the delegator reward share, a fraction in [0, 1]. Defaults to 0.5. Applies to fees earned from then on. |
+| `MsgAllocateToPool` | validator operator | Moves active vault balance into a registered pool; the position counts toward the composite score at current value. `min_shares` fails the transaction if the pool adds less liquidity than expected. |
+| `MsgDeallocateFromPool` | validator operator | Queues removal of pool liquidity; after the universal deallocation grace period the proceeds go to the validator's own account, leaving the vault (per the design document, withdrawn pool tokens must be re-staked or re-deposited manually). `min_amount` holds settlement back while the pool would pay less. |
+| `MsgCollectPoolRewards` | validator operator (with a position in the pool) | Collects the pool's accrued fees for all its validators and pays the caller's own operator rewards. |
 | `MsgClaimVaultRewards` | delegator | Pays out the delegator's accrued vault rewards from one validator. |
 | `MsgRegisterPool` | governance | Registers a pool contract implementing the Vault Adapter Interface. |
 | `MsgSetPoolEnabled` | governance | Enables/disables new allocations to a pool (deallocations always work). |
@@ -54,35 +54,29 @@ interface — see `types/wasm.go` for the schema:
 
 - `provide_liquidity` (execute, bond-denom funds attached): add the funds to
   the caller's position, handling any swap/zap internally.
-- `withdraw_liquidity {ratio}` (execute): remove that fraction of the
-  caller's position and return the proceeds to the caller as bond-denom
-  native funds in the same execution.
+- `withdraw_liquidity {liquidity}` (execute): remove exactly that many
+  liquidity units from the caller's position and return the proceeds to the
+  caller as bond-denom native funds in the same execution.
 - `collect_rewards` (execute): send the accrued liquidity fees for the
   caller's position to the caller as bond-denom native funds in the same
   execution.
-- `position_value {address}` (query): the address's position value in the
-  bond denom.
+- `position {address}` (query): the address's position as `liquidity` units
+  and their `value` in the bond denom.
 
-The module account is the caller for every pool, holding one aggregate
-position per pool at the contract. Validators own internal shares of it
-(ERC-4626-style: first allocation mints 1:1, later allocations mint
-`delta * total_shares / position_value` from the MEASURED value delta), so
-the contracts need no per-validator accounting. Ratio truncation dust from
-partial withdrawals stays in the position, favoring remaining shareholders.
+The module account is the caller for every pool and holds one aggregate
+position per pool. Validators own internal shares of it, where **one share is
+one liquidity unit** the contract added for them. Shares are never derived
+from the position's value: a deposit moves the pool's price, which revalues
+what others already hold, and a value-based mint would hand that gain to the
+depositor. If a contract ever holds fewer units than there are shares, exits
+take the same haircut each and new allocations are refused.
 
-Two share-math attacks are explicitly defended (see `AllocateToPool`):
-zero-share mints are rejected, and any mint whose truncation loss would
-exceed 0.1% of the allocation's measured value is rejected — so the classic
-ERC-4626 donation/inflation attack (dust first allocation + donating into
-the pool position to inflate the share price) fails the victim's transaction
-harmlessly instead of skimming their deposit. The attacker's donation is
-recoverable, so the residual is only a griefing vector (an inflated share
-price rejects small allocations to that pool); governance ends it by
-disabling the pool with `MsgSetPoolEnabled`.
+The adapter contract itself does not exist yet. It belongs in the
+`bluechip-contracts` repository, and no pool can be registered without it.
 
-A thin adapter contract wrapping the existing creator pools (implementing
-the three calls above) lives on the contract side — it is the
-`bluechip-contracts` repository's half of this integration.
+All vaults share one account, so the module measures what a contract call paid
+by the change in that account's balance, and refuses vault messages sent from
+inside the call.
 
 ## Value posts and the median composite score
 
@@ -90,12 +84,12 @@ Per the design document, a vault's contribution to the composite score is
 the **median of six value posts** taken at pseudo-random times, damping both
 market swings and post-timing gaming:
 
-- The end blocker snapshots each vault's total value (active balance +
-  valued positions) on its own cadence: every `value_post_interval` (default
-  20h — six posts per five-day complex-check window) with a deterministic
-  jitter in [interval/2, interval*3/2) derived from the block header hash
-  and the validator address, so all nodes agree but validators cannot game
-  post times far ahead.
+- After each post a window of [interval/2, interval*3/2] opens for the next
+  (`value_post_interval`, default 20h: six posts per five-day complex-check
+  window). Every block in the window draws on its own hash whether to take the
+  post, and the last one takes it for certain. State only ever shows the
+  window, so nobody knows the moment in advance. (A block's own proposer can
+  still see the draw while building that block.)
 - The last six posts are retained; `CompositeScore.composite_score` is
   `staked_tokens + median(posts)`. Before a vault's first post, the live
   vault value is used.
@@ -104,27 +98,28 @@ market swings and post-timing gaming:
   broken pool degrades a score gracefully instead of halting the chain or
   zeroing the vault.
 
-## Reward flow (F1-lite)
+## Reward flow
 
-Any validator with a position in a pool can trigger `MsgCollectPoolRewards`;
-the collected fees are split across the pool's validators pro rata by
-internal shares, then each cut is split by that vault's
-`delegator_reward_share`:
+Fees pass through two cumulative indexes, so nothing loops over validators or
+delegators:
 
-- The validator's part goes to the operator account immediately.
-- The delegators' part raises the vault's cumulative **reward index**
-  (`delegator_cut / validator_staked_tokens`). A delegator's entitlement is
-  `(index_now − index_at_last_settlement) × their_stake`, settled lazily by
-  the delegation hooks BEFORE any stake change — so distribution never loops
-  over delegators, and a delegation created after a collection earns nothing
-  from it. `MsgClaimVaultRewards` pays the floor of the accrual; fractional
-  dust stays recorded.
-- A validator with zero staked tokens (a pure liquidity validator) has no
-  delegators to distribute to and receives its whole cut.
-- All roundings favor the module, and slashing (which shrinks stake without
-  a hook) can only lower settlements — the module can never owe more than it
-  holds, which the module-account invariant now also enforces including
-  outstanding rewards.
+1. Collecting adds `fees / total shares` to the pool's index. It happens on
+   `MsgCollectPoolRewards` and before anything that changes who is entitled:
+   an allocation, an exit, or a lower reward share.
+2. A position settles its part into its vault, where `delegator_reward_share`
+   splits it. The operator's part is paid on `MsgCollectPoolRewards` and on
+   exits. The delegators' part adds `cut / delegation shares` to the vault's
+   index.
+3. A delegator settles before every change to their delegation, and is paid by
+   `MsgClaimVaultRewards`. Fractions stay recorded.
+
+The vault index is per delegation *share*, not per token. Shares change only
+through staking hooks, while slashing and undelegation rounding move a share's
+token value in between, which once let claims exceed what was collected. All
+divisions truncate, and a claim above what its vault owes is refused.
+
+A delegator who joins before a collection still shares in the fees that were
+waiting in the contract, so operators should collect regularly.
 
 ## Shadow validator-set ranking
 
@@ -135,13 +130,6 @@ validator set. Wiring it into consensus-power selection is deliberately left
 for a later, explicitly-approved stage; with the stake cap active, staking's
 own top-N-by-bonded-tokens selection already enforces the simple check's
 semantics continuously.
-
-### End-blocker safety
-
-Matured deallocations execute pool contracts inside the end blocker. Each
-entry runs in a cached context under a bounded gas meter with a panic guard:
-a failing or misbehaving pool contract can only fail its own entry, which is
-requeued with a delay (1h) — it can never halt the chain.
 
 ## Stake cap enforcement
 
@@ -159,15 +147,29 @@ beyond the cap:
 
 ## End blocker
 
-Matured pending withdrawals (grace period elapsed) are paid out from the
-module account to the validator's operator account.
+Pays matured withdrawals, settles matured deallocations and takes value posts.
+`FinalizeBlock` neither recovers panics nor tolerates errors, so nothing is
+allowed to escape: each item runs on its own branch of the state, with contract
+calls under a gas limit. A withdrawal that cannot be paid retries hourly until
+it can. A deallocation retries hourly and after 24 attempts is dropped, leaving
+the shares in the position.
+
+## Module account
+
+`InitGenesis` claims the module's address. The address can be computed from the
+module's name, so anyone can send coins to it before the upgrade; that creates
+an ordinary account there, on which every deposit would panic.
 
 ## Invariant
 
-`module-account`: the module account must hold at least the sum of all active
-vault balances plus pending withdrawals in the bond denom. The module account
-is also in the bank blocked-address list so users cannot `MsgSend` funds into
-it by accident.
+`module-account`: the module account holds at least what it owes: vault
+balances, pending withdrawals, and rewards credited or awaiting credit.
+
+`pool-shares`: pool totals match positions, and queued exits match their
+reservations.
+
+The module account is not on the bank's blocked list, because contracts return
+funds to it with a bank send. Coins sent to it by mistake are lost.
 
 ## Deliberate stage-1 scope limits
 
@@ -177,3 +179,6 @@ Deliberately out of scope for stage 1, per the design document's timeline:
   consensus in stage 1; a shadow ranking query ships instead.
 - The Reserve Liquidity Fund (RLF), the bubble, and pbluechips are later
   stages and are not touched by any of this code.
+- Vaults hold only the validator's own funds. The document also describes
+  validators redistributing excess *delegated* stake, and tying staking rewards
+  to the composite score; neither is implemented.

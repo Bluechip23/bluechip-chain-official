@@ -11,6 +11,7 @@ import (
 // Pool total shares and pending-share reservations are derived state,
 // recomputed here from the position and deallocation lists.
 func InitGenesis(ctx sdk.Context, k keeper.Keeper, genState types.GenesisState) {
+	k.EnsureModuleAccount(ctx)
 	if err := k.SetParams(ctx, genState.Params); err != nil {
 		panic(err)
 	}

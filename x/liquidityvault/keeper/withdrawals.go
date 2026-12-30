@@ -2,6 +2,7 @@ package keeper
 
 import (
 	"context"
+	"time"
 
 	storetypes "cosmossdk.io/store/types"
 	"github.com/cosmos/cosmos-sdk/runtime"
@@ -78,61 +79,65 @@ func (k Keeper) GetPendingWithdrawals(ctx context.Context, valAddr sdk.ValAddres
 	return withdrawals
 }
 
-// ProcessMaturedWithdrawals releases every pending withdrawal whose grace
-// period has ended to its validator's account. Called from the module's
-// EndBlocker.
-func (k Keeper) ProcessMaturedWithdrawals(ctx context.Context) error {
-	sdkCtx := sdk.UnwrapSDKContext(ctx)
-	store := runtime.KVStoreAdapter(k.storeService.OpenKVStore(ctx))
+// withdrawalRetryDelay is how long a matured withdrawal waits before retrying
+// after its payout fails.
+const withdrawalRetryDelay = time.Hour
 
+// maxWithdrawalsPerBlock caps how many withdrawals one end blocker pays.
+const maxWithdrawalsPerBlock = 100
+
+// ProcessMaturedWithdrawals pays out pending withdrawals whose grace period
+// has ended. One that cannot be paid is requeued, however often it fails: the
+// amount has already left the vault, so dropping it would lose the funds.
+func (k Keeper) ProcessMaturedWithdrawals(ctx sdk.Context) error {
+	store := runtime.KVStoreAdapter(k.storeService.OpenKVStore(ctx))
 	bondDenom, err := k.stakingKeeper.BondDenom(ctx)
 	if err != nil {
 		return err
 	}
 
-	// Covers every queue key whose completion time sorts at or before the
-	// current block time, including keys with the validator address suffix.
 	// Collect matured entries first: the store must not be mutated while an
 	// iterator over it is open.
-	end := storetypes.PrefixEndBytes(types.PendingWithdrawalTimeKey(sdkCtx.BlockTime()))
+	end := storetypes.PrefixEndBytes(types.PendingWithdrawalTimeKey(ctx.BlockTime()))
 	iterator := store.Iterator(types.PendingWithdrawalKeyPrefix, end)
+	defer iterator.Close()
 
-	type matured struct {
-		key        []byte
-		withdrawal types.PendingWithdrawal
-	}
-	var maturedWithdrawals []matured
-	for ; iterator.Valid(); iterator.Next() {
+	var matured []types.PendingWithdrawal
+	for ; iterator.Valid() && len(matured) < maxWithdrawalsPerBlock; iterator.Next() {
 		var withdrawal types.PendingWithdrawal
 		k.cdc.MustUnmarshal(iterator.Value(), &withdrawal)
-		key := make([]byte, len(iterator.Key()))
-		copy(key, iterator.Key())
-		maturedWithdrawals = append(maturedWithdrawals, matured{key: key, withdrawal: withdrawal})
+		matured = append(matured, withdrawal)
 	}
 	if err := iterator.Close(); err != nil {
 		return err
 	}
 
-	for _, m := range maturedWithdrawals {
-		valAddr, err := sdk.ValAddressFromBech32(m.withdrawal.ValidatorAddress)
+	for _, withdrawal := range matured {
+		valAddr, err := sdk.ValAddressFromBech32(withdrawal.ValidatorAddress)
 		if err != nil {
 			return err
 		}
+		store.Delete(types.PendingWithdrawalKey(withdrawal.CompleteTime, valAddr))
 
-		coins := sdk.NewCoins(sdk.NewCoin(bondDenom, m.withdrawal.Amount))
-		if err := k.bankKeeper.SendCoinsFromModuleToAccount(ctx, types.ModuleName, sdk.AccAddress(valAddr), coins); err != nil {
-			return err
+		coins := sdk.NewCoins(sdk.NewCoin(bondDenom, withdrawal.Amount))
+		if err := isolated(ctx, func(ctx sdk.Context) error {
+			return k.bankKeeper.SendCoinsFromModuleToAccount(ctx, types.ModuleName, sdk.AccAddress(valAddr), coins)
+		}); err != nil {
+			k.Logger().Error("withdrawal payout failed; requeueing", "validator", withdrawal.ValidatorAddress, "amount", coins, "error", err)
+			withdrawal.CompleteTime = ctx.BlockTime().Add(withdrawalRetryDelay)
+			if err := k.SetPendingWithdrawal(ctx, withdrawal); err != nil {
+				return err
+			}
+			continue
 		}
-		store.Delete(m.key)
 
-		sdkCtx.EventManager().EmitEvent(
+		ctx.EventManager().EmitEvent(
 			sdk.NewEvent(
 				types.EventTypeWithdrawalCompleted,
-				sdk.NewAttribute(types.AttributeKeyValidator, m.withdrawal.ValidatorAddress),
+				sdk.NewAttribute(types.AttributeKeyValidator, withdrawal.ValidatorAddress),
 				sdk.NewAttribute(types.AttributeKeyAmount, coins.String()),
 			),
 		)
 	}
-
 	return nil
 }

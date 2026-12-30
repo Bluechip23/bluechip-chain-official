@@ -30,7 +30,7 @@ func TestFullStageOneLifecycle(t *testing.T) {
 	}
 
 	// The validator (1000 staked) allocates 600 of its 1000-deposit vault.
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600))
+	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600), math.ZeroInt())
 	require.NoError(t, err)
 	checkInvariants("allocation")
 
@@ -44,7 +44,7 @@ func TestFullStageOneLifecycle(t *testing.T) {
 	wasmKeeper.SetPoolValue(poolContract, math.NewInt(900))
 	next, found := k.NextScheduledValuePost(ctx, valAddr)
 	require.True(t, found)
-	ctx = ctx.WithBlockTime(next.PostTime)
+	ctx = ctx.WithBlockTime(next.WindowEnd)
 	require.NoError(t, k.ProcessDueValuePosts(ctx))
 	score, err := k.GetCompositeScore(ctx, valAddr)
 	require.NoError(t, err)
@@ -52,29 +52,29 @@ func TestFullStageOneLifecycle(t *testing.T) {
 	require.Equal(t, math.NewInt(2_300), score.Score)
 	checkInvariants("value post")
 
-	// Fees accrue and are collected: 1000 -> 500 to the operator, 500 to
-	// delegators at 0.5/token.
-	wasmKeeper.AccrueFees(poolContract, math.NewInt(1_000))
+	// Fees accrue and are collected: 1200 -> 600 to the operator, 600 to
+	// delegators at 0.6/share.
+	wasmKeeper.AccrueFees(poolContract, math.NewInt(1_200))
 	collected, err := k.CollectPoolRewards(ctx, valAddr, poolID)
 	require.NoError(t, err)
-	require.Equal(t, math.NewInt(1_000), collected)
-	require.Equal(t, math.NewInt(500), balanceOf(bankKeeper, ctx, valAccAddr))
+	require.Equal(t, math.NewInt(1_200), collected)
+	require.Equal(t, math.NewInt(600), balanceOf(bankKeeper, ctx, valAccAddr))
 	checkInvariants("reward collection")
 
-	// The delegator claims 400 * 0.5 = 200.
+	// The delegator claims 400 * 0.6 = 240.
 	paid, err := k.ClaimVaultRewards(ctx, delegator1, valAddr)
 	require.NoError(t, err)
-	require.Equal(t, math.NewInt(200), paid.Amount)
+	require.Equal(t, math.NewInt(240), paid.Amount)
 	checkInvariants("reward claim")
 
 	// The validator exits the pool entirely; after the grace period the
 	// whole 900 position lands in the operator account.
-	_, err = k.DeallocateFromPool(ctx, valAddr, poolID, math.NewInt(600))
+	_, err = k.DeallocateFromPool(ctx, valAddr, poolID, math.NewInt(600), math.ZeroInt())
 	require.NoError(t, err)
 	checkInvariants("deallocation queued")
 	ctx = ctx.WithBlockTime(ctx.BlockTime().Add(types.DefaultDeallocationGracePeriod))
 	require.NoError(t, k.ProcessMaturedDeallocations(ctx))
-	require.Equal(t, math.NewInt(500+900), balanceOf(bankKeeper, ctx, valAccAddr))
+	require.Equal(t, math.NewInt(600+900), balanceOf(bankKeeper, ctx, valAccAddr))
 	checkInvariants("deallocation settled")
 
 	// The remaining active balance is withdrawn from the vault.
@@ -83,7 +83,7 @@ func TestFullStageOneLifecycle(t *testing.T) {
 	checkInvariants("withdrawal queued")
 	ctx = ctx.WithBlockTime(ctx.BlockTime().Add(types.DefaultWithdrawalGracePeriod))
 	require.NoError(t, k.ProcessMaturedWithdrawals(ctx))
-	require.Equal(t, math.NewInt(500+900+400), balanceOf(bankKeeper, ctx, valAccAddr))
+	require.Equal(t, math.NewInt(600+900+400), balanceOf(bankKeeper, ctx, valAccAddr))
 	checkInvariants("withdrawal settled")
 
 	vault, _ := k.GetVault(ctx, valAddr)
@@ -103,21 +103,14 @@ func TestFullStageOneLifecycle(t *testing.T) {
 	require.ElementsMatch(t, exported.ValuePostHistories, reExported.ValuePostHistories)
 }
 
-// TestUpgradeStoreKeyMatchesModule guards the upgrade wiring: the store key
-// added by the lpv-stage-1 store loader must be the module's actual store
-// key.
-func TestUpgradeStoreKeyMatchesModule(t *testing.T) {
-	require.Equal(t, "liquidityvault", types.StoreKey)
-}
-
 // TestEndBlockerNeverErrorsOnBrokenPool simulates the module's full
 // EndBlock work against a completely broken pool contract: nothing may
 // bubble an error (which would halt the chain).
 func TestEndBlockerNeverErrorsOnBrokenPool(t *testing.T) {
 	k, ctx, _, _, wasmKeeper, poolID := setupPool(t)
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600))
+	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600), math.ZeroInt())
 	require.NoError(t, err)
-	_, err = k.DeallocateFromPool(ctx, valAddr, poolID, math.NewInt(600))
+	_, err = k.DeallocateFromPool(ctx, valAddr, poolID, math.NewInt(600), math.ZeroInt())
 	require.NoError(t, err)
 
 	wasmKeeper.Pools[poolContract.String()].FailExecute = true

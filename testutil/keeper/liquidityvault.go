@@ -121,6 +121,10 @@ func (m *MockBankKeeper) GetAllBalances(_ context.Context, addr sdk.AccAddress) 
 	return m.Balances[addr.String()]
 }
 
+func (m *MockBankKeeper) GetBalance(_ context.Context, addr sdk.AccAddress, denom string) sdk.Coin {
+	return sdk.NewCoin(denom, m.Balances[addr.String()].AmountOf(denom))
+}
+
 func (m *MockBankKeeper) SendCoinsFromAccountToModule(_ context.Context, senderAddr sdk.AccAddress, recipientModule string, amt sdk.Coins) error {
 	return m.send(senderAddr, authtypes.NewModuleAddress(recipientModule), amt)
 }
@@ -138,6 +142,28 @@ func (m *MockBankKeeper) send(from, to sdk.AccAddress, amt sdk.Coins) error {
 	m.Balances[from.String()] = newFromBalance
 	m.Balances[to.String()] = m.Balances[to.String()].Add(amt...)
 	return nil
+}
+
+// MockAccountKeeper is a minimal account keeper for liquidityvault tests.
+type MockAccountKeeper struct {
+	Accounts map[string]sdk.AccountI
+}
+
+func (m *MockAccountKeeper) GetAccount(_ context.Context, addr sdk.AccAddress) sdk.AccountI {
+	return m.Accounts[addr.String()]
+}
+
+func (m *MockAccountKeeper) SetAccount(_ context.Context, acc sdk.AccountI) {
+	m.Accounts[acc.GetAddress().String()] = acc
+}
+
+func (m *MockAccountKeeper) GetModuleAccount(ctx context.Context, moduleName string) sdk.ModuleAccountI {
+	if acc := m.GetAccount(ctx, authtypes.NewModuleAddress(moduleName)); acc != nil {
+		return acc.(sdk.ModuleAccountI)
+	}
+	acc := authtypes.NewEmptyModuleAccount(moduleName)
+	m.SetAccount(ctx, acc)
+	return acc
 }
 
 // LiquidityvaultKeeper builds a liquidityvault keeper over an in-memory store
@@ -162,6 +188,7 @@ func LiquidityvaultKeeper(t testing.TB) (keeper.Keeper, sdk.Context, *MockStakin
 		runtime.NewKVStoreService(storeKey),
 		log.NewNopLogger(),
 		authority.String(),
+		&MockAccountKeeper{Accounts: make(map[string]sdk.AccountI)},
 		bankKeeper,
 		stakingKeeper,
 	)

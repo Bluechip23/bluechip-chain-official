@@ -1073,9 +1073,10 @@ func (x *fastReflection_ValuePostHistory) ProtoMethods() *protoiface.Methods {
 }
 
 var (
-	md_CachedPoolValue         protoreflect.MessageDescriptor
-	fd_CachedPoolValue_pool_id protoreflect.FieldDescriptor
-	fd_CachedPoolValue_value   protoreflect.FieldDescriptor
+	md_CachedPoolValue           protoreflect.MessageDescriptor
+	fd_CachedPoolValue_pool_id   protoreflect.FieldDescriptor
+	fd_CachedPoolValue_value     protoreflect.FieldDescriptor
+	fd_CachedPoolValue_liquidity protoreflect.FieldDescriptor
 )
 
 func init() {
@@ -1083,6 +1084,7 @@ func init() {
 	md_CachedPoolValue = File_bluechipchain_liquidityvault_valuepost_proto.Messages().ByName("CachedPoolValue")
 	fd_CachedPoolValue_pool_id = md_CachedPoolValue.Fields().ByName("pool_id")
 	fd_CachedPoolValue_value = md_CachedPoolValue.Fields().ByName("value")
+	fd_CachedPoolValue_liquidity = md_CachedPoolValue.Fields().ByName("liquidity")
 }
 
 var _ protoreflect.Message = (*fastReflection_CachedPoolValue)(nil)
@@ -1162,6 +1164,12 @@ func (x *fastReflection_CachedPoolValue) Range(f func(protoreflect.FieldDescript
 			return
 		}
 	}
+	if x.Liquidity != "" {
+		value := protoreflect.ValueOfString(x.Liquidity)
+		if !f(fd_CachedPoolValue_liquidity, value) {
+			return
+		}
+	}
 }
 
 // Has reports whether a field is populated.
@@ -1181,6 +1189,8 @@ func (x *fastReflection_CachedPoolValue) Has(fd protoreflect.FieldDescriptor) bo
 		return x.PoolId != uint64(0)
 	case "bluechipchain.liquidityvault.CachedPoolValue.value":
 		return x.Value != ""
+	case "bluechipchain.liquidityvault.CachedPoolValue.liquidity":
+		return x.Liquidity != ""
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.CachedPoolValue"))
@@ -1201,6 +1211,8 @@ func (x *fastReflection_CachedPoolValue) Clear(fd protoreflect.FieldDescriptor) 
 		x.PoolId = uint64(0)
 	case "bluechipchain.liquidityvault.CachedPoolValue.value":
 		x.Value = ""
+	case "bluechipchain.liquidityvault.CachedPoolValue.liquidity":
+		x.Liquidity = ""
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.CachedPoolValue"))
@@ -1222,6 +1234,9 @@ func (x *fastReflection_CachedPoolValue) Get(descriptor protoreflect.FieldDescri
 		return protoreflect.ValueOfUint64(value)
 	case "bluechipchain.liquidityvault.CachedPoolValue.value":
 		value := x.Value
+		return protoreflect.ValueOfString(value)
+	case "bluechipchain.liquidityvault.CachedPoolValue.liquidity":
+		value := x.Liquidity
 		return protoreflect.ValueOfString(value)
 	default:
 		if descriptor.IsExtension() {
@@ -1247,6 +1262,8 @@ func (x *fastReflection_CachedPoolValue) Set(fd protoreflect.FieldDescriptor, va
 		x.PoolId = value.Uint()
 	case "bluechipchain.liquidityvault.CachedPoolValue.value":
 		x.Value = value.Interface().(string)
+	case "bluechipchain.liquidityvault.CachedPoolValue.liquidity":
+		x.Liquidity = value.Interface().(string)
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.CachedPoolValue"))
@@ -1271,6 +1288,8 @@ func (x *fastReflection_CachedPoolValue) Mutable(fd protoreflect.FieldDescriptor
 		panic(fmt.Errorf("field pool_id of message bluechipchain.liquidityvault.CachedPoolValue is not mutable"))
 	case "bluechipchain.liquidityvault.CachedPoolValue.value":
 		panic(fmt.Errorf("field value of message bluechipchain.liquidityvault.CachedPoolValue is not mutable"))
+	case "bluechipchain.liquidityvault.CachedPoolValue.liquidity":
+		panic(fmt.Errorf("field liquidity of message bluechipchain.liquidityvault.CachedPoolValue is not mutable"))
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.CachedPoolValue"))
@@ -1287,6 +1306,8 @@ func (x *fastReflection_CachedPoolValue) NewField(fd protoreflect.FieldDescripto
 	case "bluechipchain.liquidityvault.CachedPoolValue.pool_id":
 		return protoreflect.ValueOfUint64(uint64(0))
 	case "bluechipchain.liquidityvault.CachedPoolValue.value":
+		return protoreflect.ValueOfString("")
+	case "bluechipchain.liquidityvault.CachedPoolValue.liquidity":
 		return protoreflect.ValueOfString("")
 	default:
 		if fd.IsExtension() {
@@ -1364,6 +1385,10 @@ func (x *fastReflection_CachedPoolValue) ProtoMethods() *protoiface.Methods {
 		if l > 0 {
 			n += 1 + l + runtime.Sov(uint64(l))
 		}
+		l = len(x.Liquidity)
+		if l > 0 {
+			n += 1 + l + runtime.Sov(uint64(l))
+		}
 		if x.unknownFields != nil {
 			n += len(x.unknownFields)
 		}
@@ -1392,6 +1417,13 @@ func (x *fastReflection_CachedPoolValue) ProtoMethods() *protoiface.Methods {
 		if x.unknownFields != nil {
 			i -= len(x.unknownFields)
 			copy(dAtA[i:], x.unknownFields)
+		}
+		if len(x.Liquidity) > 0 {
+			i -= len(x.Liquidity)
+			copy(dAtA[i:], x.Liquidity)
+			i = runtime.EncodeVarint(dAtA, i, uint64(len(x.Liquidity)))
+			i--
+			dAtA[i] = 0x1a
 		}
 		if len(x.Value) > 0 {
 			i -= len(x.Value)
@@ -1505,6 +1537,38 @@ func (x *fastReflection_CachedPoolValue) ProtoMethods() *protoiface.Methods {
 				}
 				x.Value = string(dAtA[iNdEx:postIndex])
 				iNdEx = postIndex
+			case 3:
+				if wireType != 2 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field Liquidity", wireType)
+				}
+				var stringLen uint64
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					stringLen |= uint64(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+				intStringLen := int(stringLen)
+				if intStringLen < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				postIndex := iNdEx + intStringLen
+				if postIndex < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				if postIndex > l {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+				}
+				x.Liquidity = string(dAtA[iNdEx:postIndex])
+				iNdEx = postIndex
 			default:
 				iNdEx = preIndex
 				skippy, err := runtime.Skip(dAtA[iNdEx:])
@@ -1543,14 +1607,16 @@ func (x *fastReflection_CachedPoolValue) ProtoMethods() *protoiface.Methods {
 var (
 	md_ScheduledValuePost                   protoreflect.MessageDescriptor
 	fd_ScheduledValuePost_validator_address protoreflect.FieldDescriptor
-	fd_ScheduledValuePost_post_time         protoreflect.FieldDescriptor
+	fd_ScheduledValuePost_window_start      protoreflect.FieldDescriptor
+	fd_ScheduledValuePost_window_end        protoreflect.FieldDescriptor
 )
 
 func init() {
 	file_bluechipchain_liquidityvault_valuepost_proto_init()
 	md_ScheduledValuePost = File_bluechipchain_liquidityvault_valuepost_proto.Messages().ByName("ScheduledValuePost")
 	fd_ScheduledValuePost_validator_address = md_ScheduledValuePost.Fields().ByName("validator_address")
-	fd_ScheduledValuePost_post_time = md_ScheduledValuePost.Fields().ByName("post_time")
+	fd_ScheduledValuePost_window_start = md_ScheduledValuePost.Fields().ByName("window_start")
+	fd_ScheduledValuePost_window_end = md_ScheduledValuePost.Fields().ByName("window_end")
 }
 
 var _ protoreflect.Message = (*fastReflection_ScheduledValuePost)(nil)
@@ -1624,9 +1690,15 @@ func (x *fastReflection_ScheduledValuePost) Range(f func(protoreflect.FieldDescr
 			return
 		}
 	}
-	if x.PostTime != nil {
-		value := protoreflect.ValueOfMessage(x.PostTime.ProtoReflect())
-		if !f(fd_ScheduledValuePost_post_time, value) {
+	if x.WindowStart != nil {
+		value := protoreflect.ValueOfMessage(x.WindowStart.ProtoReflect())
+		if !f(fd_ScheduledValuePost_window_start, value) {
+			return
+		}
+	}
+	if x.WindowEnd != nil {
+		value := protoreflect.ValueOfMessage(x.WindowEnd.ProtoReflect())
+		if !f(fd_ScheduledValuePost_window_end, value) {
 			return
 		}
 	}
@@ -1647,8 +1719,10 @@ func (x *fastReflection_ScheduledValuePost) Has(fd protoreflect.FieldDescriptor)
 	switch fd.FullName() {
 	case "bluechipchain.liquidityvault.ScheduledValuePost.validator_address":
 		return x.ValidatorAddress != ""
-	case "bluechipchain.liquidityvault.ScheduledValuePost.post_time":
-		return x.PostTime != nil
+	case "bluechipchain.liquidityvault.ScheduledValuePost.window_start":
+		return x.WindowStart != nil
+	case "bluechipchain.liquidityvault.ScheduledValuePost.window_end":
+		return x.WindowEnd != nil
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.ScheduledValuePost"))
@@ -1667,8 +1741,10 @@ func (x *fastReflection_ScheduledValuePost) Clear(fd protoreflect.FieldDescripto
 	switch fd.FullName() {
 	case "bluechipchain.liquidityvault.ScheduledValuePost.validator_address":
 		x.ValidatorAddress = ""
-	case "bluechipchain.liquidityvault.ScheduledValuePost.post_time":
-		x.PostTime = nil
+	case "bluechipchain.liquidityvault.ScheduledValuePost.window_start":
+		x.WindowStart = nil
+	case "bluechipchain.liquidityvault.ScheduledValuePost.window_end":
+		x.WindowEnd = nil
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.ScheduledValuePost"))
@@ -1688,8 +1764,11 @@ func (x *fastReflection_ScheduledValuePost) Get(descriptor protoreflect.FieldDes
 	case "bluechipchain.liquidityvault.ScheduledValuePost.validator_address":
 		value := x.ValidatorAddress
 		return protoreflect.ValueOfString(value)
-	case "bluechipchain.liquidityvault.ScheduledValuePost.post_time":
-		value := x.PostTime
+	case "bluechipchain.liquidityvault.ScheduledValuePost.window_start":
+		value := x.WindowStart
+		return protoreflect.ValueOfMessage(value.ProtoReflect())
+	case "bluechipchain.liquidityvault.ScheduledValuePost.window_end":
+		value := x.WindowEnd
 		return protoreflect.ValueOfMessage(value.ProtoReflect())
 	default:
 		if descriptor.IsExtension() {
@@ -1713,8 +1792,10 @@ func (x *fastReflection_ScheduledValuePost) Set(fd protoreflect.FieldDescriptor,
 	switch fd.FullName() {
 	case "bluechipchain.liquidityvault.ScheduledValuePost.validator_address":
 		x.ValidatorAddress = value.Interface().(string)
-	case "bluechipchain.liquidityvault.ScheduledValuePost.post_time":
-		x.PostTime = value.Message().Interface().(*timestamppb.Timestamp)
+	case "bluechipchain.liquidityvault.ScheduledValuePost.window_start":
+		x.WindowStart = value.Message().Interface().(*timestamppb.Timestamp)
+	case "bluechipchain.liquidityvault.ScheduledValuePost.window_end":
+		x.WindowEnd = value.Message().Interface().(*timestamppb.Timestamp)
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.ScheduledValuePost"))
@@ -1735,11 +1816,16 @@ func (x *fastReflection_ScheduledValuePost) Set(fd protoreflect.FieldDescriptor,
 // Mutable is a mutating operation and unsafe for concurrent use.
 func (x *fastReflection_ScheduledValuePost) Mutable(fd protoreflect.FieldDescriptor) protoreflect.Value {
 	switch fd.FullName() {
-	case "bluechipchain.liquidityvault.ScheduledValuePost.post_time":
-		if x.PostTime == nil {
-			x.PostTime = new(timestamppb.Timestamp)
+	case "bluechipchain.liquidityvault.ScheduledValuePost.window_start":
+		if x.WindowStart == nil {
+			x.WindowStart = new(timestamppb.Timestamp)
 		}
-		return protoreflect.ValueOfMessage(x.PostTime.ProtoReflect())
+		return protoreflect.ValueOfMessage(x.WindowStart.ProtoReflect())
+	case "bluechipchain.liquidityvault.ScheduledValuePost.window_end":
+		if x.WindowEnd == nil {
+			x.WindowEnd = new(timestamppb.Timestamp)
+		}
+		return protoreflect.ValueOfMessage(x.WindowEnd.ProtoReflect())
 	case "bluechipchain.liquidityvault.ScheduledValuePost.validator_address":
 		panic(fmt.Errorf("field validator_address of message bluechipchain.liquidityvault.ScheduledValuePost is not mutable"))
 	default:
@@ -1757,7 +1843,10 @@ func (x *fastReflection_ScheduledValuePost) NewField(fd protoreflect.FieldDescri
 	switch fd.FullName() {
 	case "bluechipchain.liquidityvault.ScheduledValuePost.validator_address":
 		return protoreflect.ValueOfString("")
-	case "bluechipchain.liquidityvault.ScheduledValuePost.post_time":
+	case "bluechipchain.liquidityvault.ScheduledValuePost.window_start":
+		m := new(timestamppb.Timestamp)
+		return protoreflect.ValueOfMessage(m.ProtoReflect())
+	case "bluechipchain.liquidityvault.ScheduledValuePost.window_end":
 		m := new(timestamppb.Timestamp)
 		return protoreflect.ValueOfMessage(m.ProtoReflect())
 	default:
@@ -1833,8 +1922,12 @@ func (x *fastReflection_ScheduledValuePost) ProtoMethods() *protoiface.Methods {
 		if l > 0 {
 			n += 1 + l + runtime.Sov(uint64(l))
 		}
-		if x.PostTime != nil {
-			l = options.Size(x.PostTime)
+		if x.WindowStart != nil {
+			l = options.Size(x.WindowStart)
+			n += 1 + l + runtime.Sov(uint64(l))
+		}
+		if x.WindowEnd != nil {
+			l = options.Size(x.WindowEnd)
 			n += 1 + l + runtime.Sov(uint64(l))
 		}
 		if x.unknownFields != nil {
@@ -1866,8 +1959,22 @@ func (x *fastReflection_ScheduledValuePost) ProtoMethods() *protoiface.Methods {
 			i -= len(x.unknownFields)
 			copy(dAtA[i:], x.unknownFields)
 		}
-		if x.PostTime != nil {
-			encoded, err := options.Marshal(x.PostTime)
+		if x.WindowEnd != nil {
+			encoded, err := options.Marshal(x.WindowEnd)
+			if err != nil {
+				return protoiface.MarshalOutput{
+					NoUnkeyedLiterals: input.NoUnkeyedLiterals,
+					Buf:               input.Buf,
+				}, err
+			}
+			i -= len(encoded)
+			copy(dAtA[i:], encoded)
+			i = runtime.EncodeVarint(dAtA, i, uint64(len(encoded)))
+			i--
+			dAtA[i] = 0x1a
+		}
+		if x.WindowStart != nil {
+			encoded, err := options.Marshal(x.WindowStart)
 			if err != nil {
 				return protoiface.MarshalOutput{
 					NoUnkeyedLiterals: input.NoUnkeyedLiterals,
@@ -1970,7 +2077,7 @@ func (x *fastReflection_ScheduledValuePost) ProtoMethods() *protoiface.Methods {
 				iNdEx = postIndex
 			case 2:
 				if wireType != 2 {
-					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field PostTime", wireType)
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field WindowStart", wireType)
 				}
 				var msglen int
 				for shift := uint(0); ; shift += 7 {
@@ -1997,10 +2104,46 @@ func (x *fastReflection_ScheduledValuePost) ProtoMethods() *protoiface.Methods {
 				if postIndex > l {
 					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
 				}
-				if x.PostTime == nil {
-					x.PostTime = &timestamppb.Timestamp{}
+				if x.WindowStart == nil {
+					x.WindowStart = &timestamppb.Timestamp{}
 				}
-				if err := options.Unmarshal(dAtA[iNdEx:postIndex], x.PostTime); err != nil {
+				if err := options.Unmarshal(dAtA[iNdEx:postIndex], x.WindowStart); err != nil {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, err
+				}
+				iNdEx = postIndex
+			case 3:
+				if wireType != 2 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field WindowEnd", wireType)
+				}
+				var msglen int
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					msglen |= int(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+				if msglen < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				postIndex := iNdEx + msglen
+				if postIndex < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				if postIndex > l {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+				}
+				if x.WindowEnd == nil {
+					x.WindowEnd = &timestamppb.Timestamp{}
+				}
+				if err := options.Unmarshal(dAtA[iNdEx:postIndex], x.WindowEnd); err != nil {
 					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, err
 				}
 				iNdEx = postIndex
@@ -2053,7 +2196,7 @@ const (
 )
 
 // ValuePost is one snapshot of a vault's total value (active balance plus
-// valued pool positions), taken at a pseudo-random time by the end blocker.
+// valued pool positions), taken at an unpredictable time by the end blocker.
 // The median of the last posts feeds the composite score, damping value
 // swings and post-timing gaming, per the LPV design document.
 type ValuePost struct {
@@ -2161,6 +2304,9 @@ type CachedPoolValue struct {
 	PoolId uint64 `protobuf:"varint,1,opt,name=pool_id,json=poolId,proto3" json:"pool_id,omitempty"`
 	// value is the last observed position value in the bond denom.
 	Value string `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
+	// liquidity is the module's position in liquidity units at the time of the
+	// observation; value / liquidity is the cached price per unit.
+	Liquidity string `protobuf:"bytes,3,opt,name=liquidity,proto3" json:"liquidity,omitempty"`
 }
 
 func (x *CachedPoolValue) Reset() {
@@ -2197,7 +2343,16 @@ func (x *CachedPoolValue) GetValue() string {
 	return ""
 }
 
-// ScheduledValuePost is a pending entry in the value-post schedule.
+func (x *CachedPoolValue) GetLiquidity() string {
+	if x != nil {
+		return x.Liquidity
+	}
+	return ""
+}
+
+// ScheduledValuePost is a vault's next value-post window. The post is taken in
+// a block inside the window chosen by a draw on that block's own hash, so the
+// exact time is unknown until it happens.
 type ScheduledValuePost struct {
 	state         protoimpl.MessageState
 	sizeCache     protoimpl.SizeCache
@@ -2205,8 +2360,10 @@ type ScheduledValuePost struct {
 
 	// validator_address is the operator address of the vault to snapshot.
 	ValidatorAddress string `protobuf:"bytes,1,opt,name=validator_address,json=validatorAddress,proto3" json:"validator_address,omitempty"`
-	// post_time is when the next snapshot is due.
-	PostTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=post_time,json=postTime,proto3" json:"post_time,omitempty"`
+	// window_start is the earliest time the post can be taken.
+	WindowStart *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=window_start,json=windowStart,proto3" json:"window_start,omitempty"`
+	// window_end is when the post is taken if no earlier block was drawn.
+	WindowEnd *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=window_end,json=windowEnd,proto3" json:"window_end,omitempty"`
 }
 
 func (x *ScheduledValuePost) Reset() {
@@ -2236,9 +2393,16 @@ func (x *ScheduledValuePost) GetValidatorAddress() string {
 	return ""
 }
 
-func (x *ScheduledValuePost) GetPostTime() *timestamppb.Timestamp {
+func (x *ScheduledValuePost) GetWindowStart() *timestamppb.Timestamp {
 	if x != nil {
-		return x.PostTime
+		return x.WindowStart
+	}
+	return nil
+}
+
+func (x *ScheduledValuePost) GetWindowEnd() *timestamppb.Timestamp {
+	if x != nil {
+		return x.WindowEnd
 	}
 	return nil
 }
@@ -2275,28 +2439,37 @@ var file_bluechipchain_liquidityvault_valuepost_proto_rawDesc = []byte{
 	0x18, 0x02, 0x20, 0x03, 0x28, 0x0b, 0x32, 0x27, 0x2e, 0x62, 0x6c, 0x75, 0x65, 0x63, 0x68, 0x69,
 	0x70, 0x63, 0x68, 0x61, 0x69, 0x6e, 0x2e, 0x6c, 0x69, 0x71, 0x75, 0x69, 0x64, 0x69, 0x74, 0x79,
 	0x76, 0x61, 0x75, 0x6c, 0x74, 0x2e, 0x56, 0x61, 0x6c, 0x75, 0x65, 0x50, 0x6f, 0x73, 0x74, 0x42,
-	0x04, 0xc8, 0xde, 0x1f, 0x00, 0x52, 0x05, 0x70, 0x6f, 0x73, 0x74, 0x73, 0x22, 0x6d, 0x0a, 0x0f,
-	0x43, 0x61, 0x63, 0x68, 0x65, 0x64, 0x50, 0x6f, 0x6f, 0x6c, 0x56, 0x61, 0x6c, 0x75, 0x65, 0x12,
-	0x17, 0x0a, 0x07, 0x70, 0x6f, 0x6f, 0x6c, 0x5f, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x04,
-	0x52, 0x06, 0x70, 0x6f, 0x6f, 0x6c, 0x49, 0x64, 0x12, 0x41, 0x0a, 0x05, 0x76, 0x61, 0x6c, 0x75,
-	0x65, 0x18, 0x02, 0x20, 0x01, 0x28, 0x09, 0x42, 0x2b, 0xc8, 0xde, 0x1f, 0x00, 0xda, 0xde, 0x1f,
-	0x15, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x73, 0x64, 0x6b, 0x2e, 0x69, 0x6f, 0x2f, 0x6d, 0x61,
-	0x74, 0x68, 0x2e, 0x49, 0x6e, 0x74, 0xd2, 0xb4, 0x2d, 0x0a, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73,
-	0x2e, 0x49, 0x6e, 0x74, 0x52, 0x05, 0x76, 0x61, 0x6c, 0x75, 0x65, 0x22, 0xa7, 0x01, 0x0a, 0x12,
-	0x53, 0x63, 0x68, 0x65, 0x64, 0x75, 0x6c, 0x65, 0x64, 0x56, 0x61, 0x6c, 0x75, 0x65, 0x50, 0x6f,
-	0x73, 0x74, 0x12, 0x4e, 0x0a, 0x11, 0x76, 0x61, 0x6c, 0x69, 0x64, 0x61, 0x74, 0x6f, 0x72, 0x5f,
-	0x61, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x42, 0x21, 0xd2,
-	0xb4, 0x2d, 0x1d, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e, 0x56, 0x61, 0x6c, 0x69, 0x64, 0x61,
-	0x74, 0x6f, 0x72, 0x41, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x53, 0x74, 0x72, 0x69, 0x6e, 0x67,
-	0x52, 0x10, 0x76, 0x61, 0x6c, 0x69, 0x64, 0x61, 0x74, 0x6f, 0x72, 0x41, 0x64, 0x64, 0x72, 0x65,
-	0x73, 0x73, 0x12, 0x41, 0x0a, 0x09, 0x70, 0x6f, 0x73, 0x74, 0x5f, 0x74, 0x69, 0x6d, 0x65, 0x18,
-	0x02, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x1a, 0x2e, 0x67, 0x6f, 0x6f, 0x67, 0x6c, 0x65, 0x2e, 0x70,
-	0x72, 0x6f, 0x74, 0x6f, 0x62, 0x75, 0x66, 0x2e, 0x54, 0x69, 0x6d, 0x65, 0x73, 0x74, 0x61, 0x6d,
-	0x70, 0x42, 0x08, 0xc8, 0xde, 0x1f, 0x00, 0x90, 0xdf, 0x1f, 0x01, 0x52, 0x08, 0x70, 0x6f, 0x73,
-	0x74, 0x54, 0x69, 0x6d, 0x65, 0x42, 0x26, 0x5a, 0x24, 0x62, 0x6c, 0x75, 0x65, 0x63, 0x68, 0x69,
-	0x70, 0x43, 0x68, 0x61, 0x69, 0x6e, 0x2f, 0x78, 0x2f, 0x6c, 0x69, 0x71, 0x75, 0x69, 0x64, 0x69,
-	0x74, 0x79, 0x76, 0x61, 0x75, 0x6c, 0x74, 0x2f, 0x74, 0x79, 0x70, 0x65, 0x73, 0x62, 0x06, 0x70,
-	0x72, 0x6f, 0x74, 0x6f, 0x33,
+	0x04, 0xc8, 0xde, 0x1f, 0x00, 0x52, 0x05, 0x70, 0x6f, 0x73, 0x74, 0x73, 0x22, 0xb8, 0x01, 0x0a,
+	0x0f, 0x43, 0x61, 0x63, 0x68, 0x65, 0x64, 0x50, 0x6f, 0x6f, 0x6c, 0x56, 0x61, 0x6c, 0x75, 0x65,
+	0x12, 0x17, 0x0a, 0x07, 0x70, 0x6f, 0x6f, 0x6c, 0x5f, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28,
+	0x04, 0x52, 0x06, 0x70, 0x6f, 0x6f, 0x6c, 0x49, 0x64, 0x12, 0x41, 0x0a, 0x05, 0x76, 0x61, 0x6c,
+	0x75, 0x65, 0x18, 0x02, 0x20, 0x01, 0x28, 0x09, 0x42, 0x2b, 0xc8, 0xde, 0x1f, 0x00, 0xda, 0xde,
+	0x1f, 0x15, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x73, 0x64, 0x6b, 0x2e, 0x69, 0x6f, 0x2f, 0x6d,
+	0x61, 0x74, 0x68, 0x2e, 0x49, 0x6e, 0x74, 0xd2, 0xb4, 0x2d, 0x0a, 0x63, 0x6f, 0x73, 0x6d, 0x6f,
+	0x73, 0x2e, 0x49, 0x6e, 0x74, 0x52, 0x05, 0x76, 0x61, 0x6c, 0x75, 0x65, 0x12, 0x49, 0x0a, 0x09,
+	0x6c, 0x69, 0x71, 0x75, 0x69, 0x64, 0x69, 0x74, 0x79, 0x18, 0x03, 0x20, 0x01, 0x28, 0x09, 0x42,
+	0x2b, 0xc8, 0xde, 0x1f, 0x00, 0xda, 0xde, 0x1f, 0x15, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x73,
+	0x64, 0x6b, 0x2e, 0x69, 0x6f, 0x2f, 0x6d, 0x61, 0x74, 0x68, 0x2e, 0x49, 0x6e, 0x74, 0xd2, 0xb4,
+	0x2d, 0x0a, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e, 0x49, 0x6e, 0x74, 0x52, 0x09, 0x6c, 0x69,
+	0x71, 0x75, 0x69, 0x64, 0x69, 0x74, 0x79, 0x22, 0xf2, 0x01, 0x0a, 0x12, 0x53, 0x63, 0x68, 0x65,
+	0x64, 0x75, 0x6c, 0x65, 0x64, 0x56, 0x61, 0x6c, 0x75, 0x65, 0x50, 0x6f, 0x73, 0x74, 0x12, 0x4e,
+	0x0a, 0x11, 0x76, 0x61, 0x6c, 0x69, 0x64, 0x61, 0x74, 0x6f, 0x72, 0x5f, 0x61, 0x64, 0x64, 0x72,
+	0x65, 0x73, 0x73, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x42, 0x21, 0xd2, 0xb4, 0x2d, 0x1d, 0x63,
+	0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e, 0x56, 0x61, 0x6c, 0x69, 0x64, 0x61, 0x74, 0x6f, 0x72, 0x41,
+	0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x53, 0x74, 0x72, 0x69, 0x6e, 0x67, 0x52, 0x10, 0x76, 0x61,
+	0x6c, 0x69, 0x64, 0x61, 0x74, 0x6f, 0x72, 0x41, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x12, 0x47,
+	0x0a, 0x0c, 0x77, 0x69, 0x6e, 0x64, 0x6f, 0x77, 0x5f, 0x73, 0x74, 0x61, 0x72, 0x74, 0x18, 0x02,
+	0x20, 0x01, 0x28, 0x0b, 0x32, 0x1a, 0x2e, 0x67, 0x6f, 0x6f, 0x67, 0x6c, 0x65, 0x2e, 0x70, 0x72,
+	0x6f, 0x74, 0x6f, 0x62, 0x75, 0x66, 0x2e, 0x54, 0x69, 0x6d, 0x65, 0x73, 0x74, 0x61, 0x6d, 0x70,
+	0x42, 0x08, 0xc8, 0xde, 0x1f, 0x00, 0x90, 0xdf, 0x1f, 0x01, 0x52, 0x0b, 0x77, 0x69, 0x6e, 0x64,
+	0x6f, 0x77, 0x53, 0x74, 0x61, 0x72, 0x74, 0x12, 0x43, 0x0a, 0x0a, 0x77, 0x69, 0x6e, 0x64, 0x6f,
+	0x77, 0x5f, 0x65, 0x6e, 0x64, 0x18, 0x03, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x1a, 0x2e, 0x67, 0x6f,
+	0x6f, 0x67, 0x6c, 0x65, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x62, 0x75, 0x66, 0x2e, 0x54, 0x69,
+	0x6d, 0x65, 0x73, 0x74, 0x61, 0x6d, 0x70, 0x42, 0x08, 0xc8, 0xde, 0x1f, 0x00, 0x90, 0xdf, 0x1f,
+	0x01, 0x52, 0x09, 0x77, 0x69, 0x6e, 0x64, 0x6f, 0x77, 0x45, 0x6e, 0x64, 0x42, 0x26, 0x5a, 0x24,
+	0x62, 0x6c, 0x75, 0x65, 0x63, 0x68, 0x69, 0x70, 0x43, 0x68, 0x61, 0x69, 0x6e, 0x2f, 0x78, 0x2f,
+	0x6c, 0x69, 0x71, 0x75, 0x69, 0x64, 0x69, 0x74, 0x79, 0x76, 0x61, 0x75, 0x6c, 0x74, 0x2f, 0x74,
+	0x79, 0x70, 0x65, 0x73, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,
 }
 
 var (
@@ -2322,12 +2495,13 @@ var file_bluechipchain_liquidityvault_valuepost_proto_goTypes = []interface{}{
 var file_bluechipchain_liquidityvault_valuepost_proto_depIdxs = []int32{
 	4, // 0: bluechipchain.liquidityvault.ValuePost.post_time:type_name -> google.protobuf.Timestamp
 	0, // 1: bluechipchain.liquidityvault.ValuePostHistory.posts:type_name -> bluechipchain.liquidityvault.ValuePost
-	4, // 2: bluechipchain.liquidityvault.ScheduledValuePost.post_time:type_name -> google.protobuf.Timestamp
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	4, // 2: bluechipchain.liquidityvault.ScheduledValuePost.window_start:type_name -> google.protobuf.Timestamp
+	4, // 3: bluechipchain.liquidityvault.ScheduledValuePost.window_end:type_name -> google.protobuf.Timestamp
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_bluechipchain_liquidityvault_valuepost_proto_init() }

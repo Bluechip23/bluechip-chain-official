@@ -59,10 +59,9 @@ type MsgClient interface {
 	// go to the validator's own account, leaving the vault.
 	DeallocateFromPool(ctx context.Context, in *MsgDeallocateFromPool, opts ...grpc.CallOption) (*MsgDeallocateFromPoolResponse, error)
 	// CollectPoolRewards pulls the accrued liquidity fees for the module's
-	// position in a pool and distributes them: each participating validator's
-	// cut (pro rata by internal shares) is split by that vault's delegator
-	// reward share — the validator's part is paid out immediately, the
-	// delegators' part accrues to their claimable rewards.
+	// position in a pool and credits them to its validators pro rata by shares.
+	// The caller's own cut is split by its vault's delegator reward share: the
+	// operator's part is paid out, the delegators' part becomes claimable.
 	CollectPoolRewards(ctx context.Context, in *MsgCollectPoolRewards, opts ...grpc.CallOption) (*MsgCollectPoolRewardsResponse, error)
 	// ClaimVaultRewards pays out a delegator's accrued vault rewards for one
 	// validator.
@@ -214,10 +213,9 @@ type MsgServer interface {
 	// go to the validator's own account, leaving the vault.
 	DeallocateFromPool(context.Context, *MsgDeallocateFromPool) (*MsgDeallocateFromPoolResponse, error)
 	// CollectPoolRewards pulls the accrued liquidity fees for the module's
-	// position in a pool and distributes them: each participating validator's
-	// cut (pro rata by internal shares) is split by that vault's delegator
-	// reward share — the validator's part is paid out immediately, the
-	// delegators' part accrues to their claimable rewards.
+	// position in a pool and credits them to its validators pro rata by shares.
+	// The caller's own cut is split by its vault's delegator reward share: the
+	// operator's part is paid out, the delegators' part becomes claimable.
 	CollectPoolRewards(context.Context, *MsgCollectPoolRewards) (*MsgCollectPoolRewardsResponse, error)
 	// ClaimVaultRewards pays out a delegator's accrued vault rewards for one
 	// validator.

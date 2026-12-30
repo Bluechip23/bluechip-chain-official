@@ -24,4 +24,7 @@ var (
 	ErrInsufficientShares       = sdkerrors.Register(ModuleName, 1113, "insufficient pool shares")
 	ErrPoolValueUnavailable     = sdkerrors.Register(ModuleName, 1114, "pool position value unavailable")
 	ErrInvalidDeallocation      = sdkerrors.Register(ModuleName, 1115, "invalid pool deallocation")
+	ErrSlippage                 = sdkerrors.Register(ModuleName, 1116, "pool result is below the requested minimum")
+	ErrReentrantCall            = sdkerrors.Register(ModuleName, 1117, "vault messages are not allowed while a pool contract call is running")
+	ErrPoolUndercollateralized  = sdkerrors.Register(ModuleName, 1118, "pool holds less liquidity than the shares issued against it")
 )

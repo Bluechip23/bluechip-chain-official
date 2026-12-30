@@ -21,9 +21,16 @@ func balanceOf(bank *keepertest.MockBankKeeper, ctx sdk.Context, addr sdk.AccAdd
 	return bank.GetAllBalances(ctx, addr).AmountOf(keepertest.TestBondDenom)
 }
 
+func claimable(t *testing.T, k keeper.Keeper, ctx sdk.Context, del sdk.AccAddress) math.Int {
+	t.Helper()
+	amount, err := k.ClaimableReward(ctx, del, valAddr)
+	require.NoError(t, err)
+	return amount
+}
+
 func TestCollectPoolRewardsSplit(t *testing.T) {
 	k, ctx, stakingKeeper, bankKeeper, wasmKeeper, poolID := setupPool(t)
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600))
+	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(500), math.ZeroInt())
 	require.NoError(t, err)
 
 	// The default delegator reward share is 0.5: of 1000 collected fees,
@@ -53,7 +60,7 @@ func TestCollectPoolRewardsSplit(t *testing.T) {
 
 func TestValidatorWithoutStakeKeepsWholeCut(t *testing.T) {
 	k, ctx, stakingKeeper, bankKeeper, wasmKeeper, poolID := setupPool(t)
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600))
+	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(500), math.ZeroInt())
 	require.NoError(t, err)
 
 	// A liquidity validator (zero staked tokens) has no delegators to pass
@@ -70,7 +77,7 @@ func TestValidatorWithoutStakeKeepsWholeCut(t *testing.T) {
 
 func TestDelegatorClaimLifecycle(t *testing.T) {
 	k, ctx, stakingKeeper, bankKeeper, wasmKeeper, poolID := setupPool(t)
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600))
+	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(500), math.ZeroInt())
 	require.NoError(t, err)
 	hooks := k.StakingHooks()
 
@@ -84,15 +91,15 @@ func TestDelegatorClaimLifecycle(t *testing.T) {
 	require.NoError(t, err)
 
 	// Claimable projections: 600 * 0.5 = 300 and 400 * 0.5 = 200.
-	require.Equal(t, math.NewInt(300), k.ClaimableReward(ctx, delegator1, valAddr))
-	require.Equal(t, math.NewInt(200), k.ClaimableReward(ctx, delegator2, valAddr))
+	require.Equal(t, math.NewInt(300), claimable(t, k, ctx, delegator1))
+	require.Equal(t, math.NewInt(200), claimable(t, k, ctx, delegator2))
 
 	// Delegator 1 claims.
 	paid, err := k.ClaimVaultRewards(ctx, delegator1, valAddr)
 	require.NoError(t, err)
 	require.Equal(t, math.NewInt(300), paid.Amount)
 	require.Equal(t, math.NewInt(300), balanceOf(bankKeeper, ctx, delegator1))
-	require.True(t, k.ClaimableReward(ctx, delegator1, valAddr).IsZero())
+	require.True(t, claimable(t, k, ctx, delegator1).IsZero())
 
 	// A second claim pays nothing.
 	paid, err = k.ClaimVaultRewards(ctx, delegator1, valAddr)
@@ -103,7 +110,7 @@ func TestDelegatorClaimLifecycle(t *testing.T) {
 	// which stays claimable afterwards.
 	require.NoError(t, hooks.BeforeDelegationRemoved(ctx, delegator2, valAddr))
 	stakingKeeper.RemoveDelegation(delegator2, valAddr)
-	require.Equal(t, math.NewInt(200), k.ClaimableReward(ctx, delegator2, valAddr))
+	require.Equal(t, math.NewInt(200), claimable(t, k, ctx, delegator2))
 	paid, err = k.ClaimVaultRewards(ctx, delegator2, valAddr)
 	require.NoError(t, err)
 	require.Equal(t, math.NewInt(200), paid.Amount)
@@ -114,7 +121,7 @@ func TestDelegatorClaimLifecycle(t *testing.T) {
 
 func TestSettlementOnStakeChange(t *testing.T) {
 	k, ctx, stakingKeeper, _, wasmKeeper, poolID := setupPool(t)
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600))
+	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(500), math.ZeroInt())
 	require.NoError(t, err)
 	hooks := k.StakingHooks()
 
@@ -142,12 +149,12 @@ func TestSettlementOnStakeChange(t *testing.T) {
 	// Total claimable: 100 (window 1) + 200 (window 2) = 300 — NOT
 	// 400 * (0.5 + 0.5) = 400, which a naive index-times-current-stake
 	// would pay.
-	require.Equal(t, math.NewInt(300), k.ClaimableReward(ctx, delegator1, valAddr))
+	require.Equal(t, math.NewInt(300), claimable(t, k, ctx, delegator1))
 }
 
 func TestNewDelegationDoesNotEarnPastRewards(t *testing.T) {
 	k, ctx, stakingKeeper, _, wasmKeeper, poolID := setupPool(t)
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600))
+	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(500), math.ZeroInt())
 	require.NoError(t, err)
 	hooks := k.StakingHooks()
 
@@ -163,13 +170,13 @@ func TestNewDelegationDoesNotEarnPastRewards(t *testing.T) {
 	stakingKeeper.SetValidatorTokens(valAddr, math.NewInt(1_500))
 	require.NoError(t, hooks.AfterDelegationModified(ctx, delegator1, valAddr))
 
-	require.True(t, k.ClaimableReward(ctx, delegator1, valAddr).IsZero())
+	require.True(t, claimable(t, k, ctx, delegator1).IsZero())
 }
 
 func TestRewardMsgServer(t *testing.T) {
 	k, ctx, stakingKeeper, _, wasmKeeper, poolID := setupPool(t)
 	ms := keeper.NewMsgServerImpl(k)
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600))
+	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(500), math.ZeroInt())
 	require.NoError(t, err)
 
 	stakingKeeper.SetDelegationTokens(delegator1, valAddr, math.NewInt(1_000))
@@ -199,7 +206,7 @@ func TestRewardMsgServer(t *testing.T) {
 
 func TestModuleAccountInvariantCoversOutstandingRewards(t *testing.T) {
 	k, ctx, stakingKeeper, bankKeeper, wasmKeeper, poolID := setupPool(t)
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600))
+	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(500), math.ZeroInt())
 	require.NoError(t, err)
 	stakingKeeper.SetDelegationTokens(delegator1, valAddr, math.NewInt(1_000))
 	wasmKeeper.AccrueFees(poolContract, math.NewInt(1_000))
@@ -220,7 +227,7 @@ func TestModuleAccountInvariantCoversOutstandingRewards(t *testing.T) {
 
 func TestTinyCutGoesToValidatorInsteadOfLocking(t *testing.T) {
 	k, ctx, stakingKeeper, bankKeeper, wasmKeeper, poolID := setupPool(t)
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600))
+	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(500), math.ZeroInt())
 	require.NoError(t, err)
 
 	// With an enormous validator stake, a 1-token delegator cut cannot move
@@ -240,7 +247,7 @@ func TestTinyCutGoesToValidatorInsteadOfLocking(t *testing.T) {
 
 func TestFractionalDustRetainedAcrossClaims(t *testing.T) {
 	k, ctx, stakingKeeper, _, wasmKeeper, poolID := setupPool(t)
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600))
+	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(500), math.ZeroInt())
 	require.NoError(t, err)
 
 	// Validator tokens 1000; delegator holds 333. Collecting 1000 puts 500
@@ -272,12 +279,12 @@ func TestMultiValidatorPoolRewardSplit(t *testing.T) {
 	k, ctx, stakingKeeper, bankKeeper, wasmKeeper, poolID := setupPool(t)
 
 	// val1: 600 shares; val2: 300 shares (2:1).
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600))
+	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600), math.ZeroInt())
 	require.NoError(t, err)
 	stakingKeeper.SetValidatorTokens(val2Addr, math.NewInt(500))
 	bankKeeper.SetBalance(val2AccAddr, sdk.NewCoins(coin(300)))
 	require.NoError(t, k.Deposit(ctx, val2Addr, coin(300)))
-	_, err = k.AllocateToPool(ctx, val2Addr, poolID, coin(300))
+	_, err = k.AllocateToPool(ctx, val2Addr, poolID, coin(300), math.ZeroInt())
 	require.NoError(t, err)
 
 	// val2 keeps everything for its delegators (share 1.0).
@@ -290,6 +297,11 @@ func TestMultiValidatorPoolRewardSplit(t *testing.T) {
 	require.NoError(t, err)
 
 	require.Equal(t, math.NewInt(300), balanceOf(bankKeeper, ctx, valAccAddr))
+	require.True(t, balanceOf(bankKeeper, ctx, val2AccAddr).IsZero())
+
+	// val2 is credited when it next settles, at the same rate.
+	_, err = k.CollectPoolRewards(ctx, val2Addr, poolID)
+	require.NoError(t, err)
 	require.True(t, balanceOf(bankKeeper, ctx, val2AccAddr).IsZero())
 
 	vault1, _ := k.GetVault(ctx, valAddr)

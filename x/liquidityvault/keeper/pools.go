@@ -122,17 +122,13 @@ func (k Keeper) RegisterPool(ctx context.Context, contractAddress, description s
 		return 0, errorsmod.Wrap(types.ErrPoolAlreadyRegistered, contractAddress)
 	}
 
-	pool := types.RegisteredPool{
-		PoolId:          k.NextPoolID(ctx),
-		ContractAddress: contractAddress,
-		Description:     description,
-		Enabled:         true,
-	}
+	pool := types.NewRegisteredPool(k.NextPoolID(ctx), contractAddress, description)
 
 	// Probe the Vault Adapter Interface before accepting the pool: a
-	// contract that cannot even answer position_value would let allocations
-	// in but strand every later valuation and withdrawal.
-	if _, err := k.PoolPositionValue(ctx, pool); err != nil {
+	// contract that cannot even answer the position query would let allocations
+	// in but strand every later valuation and withdrawal. Governance executes
+	// this in an end blocker, where no gas limit applies, hence the guard.
+	if _, err := k.queryPoolGuarded(sdk.UnwrapSDKContext(ctx), pool); err != nil {
 		return 0, errorsmod.Wrapf(types.ErrPoolValueUnavailable,
 			"contract %s does not implement the Vault Adapter Interface: %v", contractAddress, err)
 	}

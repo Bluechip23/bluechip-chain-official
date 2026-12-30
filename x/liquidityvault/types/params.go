@@ -26,6 +26,9 @@ var (
 	DefaultValuePostInterval = 20 * time.Hour
 )
 
+// MaxValuePostInterval keeps post-window arithmetic far from overflow.
+const MaxValuePostInterval = 365 * 24 * time.Hour
+
 // NewParams creates a new Params instance
 func NewParams(stakeCap math.Int, withdrawalGracePeriod, deallocationGracePeriod, valuePostInterval time.Duration) Params {
 	return Params{
@@ -57,6 +60,9 @@ func (p Params) Validate() error {
 	}
 	if p.ValuePostInterval <= 0 {
 		return fmt.Errorf("value post interval must be positive: %s", p.ValuePostInterval)
+	}
+	if p.ValuePostInterval > MaxValuePostInterval {
+		return fmt.Errorf("value post interval %s exceeds the maximum of %s", p.ValuePostInterval, MaxValuePostInterval)
 	}
 	return nil
 }

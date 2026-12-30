@@ -104,6 +104,11 @@ func (k Keeper) InitiateWithdrawal(ctx context.Context, valAddr sdk.ValAddress, 
 // SetRewardShare sets the fraction of vault liquidity rewards passed through
 // to the validator's delegators. The validator must exist; a vault is created
 // on first use so the share can be set before the first deposit.
+//
+// Fees already earned are split at the share they were earned under. Lowering
+// the share therefore collects from every pool first, or an operator could
+// drop it just before each collection and restore it afterwards. Raising it
+// does not need to, so a broken pool cannot stop an operator being generous.
 func (k Keeper) SetRewardShare(ctx context.Context, valAddr sdk.ValAddress, share math.LegacyDec) error {
 	if err := types.ValidateRewardShare(share); err != nil {
 		return err
@@ -120,6 +125,19 @@ func (k Keeper) SetRewardShare(ctx context.Context, valAddr sdk.ValAddress, shar
 		if err := k.scheduleNextValuePost(sdkCtx, valAddr); err != nil {
 			return err
 		}
+	}
+	if share.LT(vault.DelegatorRewardShare) {
+		for _, position := range k.GetValidatorPositions(ctx, valAddr) {
+			if _, err := k.collectPoolFees(sdkCtx, position.PoolId); err != nil {
+				return err
+			}
+		}
+	}
+	if err := k.settleValidatorRewards(ctx, valAddr); err != nil {
+		return err
+	}
+	if settled, found := k.GetVault(ctx, valAddr); found {
+		vault = settled
 	}
 	vault.DelegatorRewardShare = share
 	if err := k.SetVault(ctx, vault); err != nil {

@@ -70,12 +70,12 @@ var (
 	ValuePostHistoryKeyPrefix = []byte{0x0A}
 
 	// ValuePostScheduleKeyPrefix is the store prefix for the time-ordered
-	// value-post schedule, keyed by post time then validator operator
+	// value-post schedule, keyed by window start then validator operator
 	// address.
 	ValuePostScheduleKeyPrefix = []byte{0x0B}
 
 	// CachedPoolValueKeyPrefix is the store prefix for the last successfully
-	// observed position value per pool, keyed by pool id. Used as the
+	// observed position (value and liquidity) per pool, keyed by pool id. Used as the
 	// fallback when a pool contract cannot be queried during a value post,
 	// so a broken pool degrades a score gracefully instead of halting the
 	// end blocker or zeroing the vault.
@@ -85,6 +85,11 @@ var (
 	// vault-reward accrual records, keyed by length-prefixed delegator
 	// address then validator operator address.
 	DelegatorRewardKeyPrefix = []byte{0x0D}
+
+	// ContractCallActiveKey is set only while a pool contract call is
+	// running, so vault messages dispatched from inside the call are
+	// refused.
+	ContractCallActiveKey = []byte{0x0E}
 )
 
 // VaultKey returns the store key for a validator's vault.
