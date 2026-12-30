@@ -4,33 +4,41 @@ Stage 1 of the **Liquidity Providing Validators (LPV)** upgrade described in
 the design document at the repository root (`Liquidity Providing Validators
 (1).pdf`, "How Do We Get There? → Introduce liquidity vaults").
 
-It introduces the three stage-1 concepts:
+It introduces these concepts:
 
 - **Liquidity Vault** — a per-validator pool of capital, held by the module
   account, that the validator commits to providing liquidity to pools in the
   BlueChip network.
+- **Vault deposits** — delegators who opt in can add their own money to a
+  validator's vault. The validator picks the pools; the depositors share the
+  fees and the losses. Regular delegations are never touched.
 - **Composite score** — the validator's tokens staked directly to the chain
-  plus its active vault balance. Stage 1 exposes the score as a query; the
+  plus the value of its vault, deposits included. Stage 1 exposes the score as a query; the
   simple/complex validator-set checks that consume it arrive in a later
   stage.
 - **Stake cap** — a governance-set hard limit on how much can be bonded
   directly to any one validator. Capital above the cap is expected to flow
   into the Liquidity Vault instead.
 
-Per the design document, the **only parameter a validator can change in
-stage 1 is the fraction of vault rewards passed through to its delegators**
-(`MsgSetRewardShare`). Withdrawal timing is protocol-wide, not per validator.
+A validator controls two settings: the fraction of vault rewards it passes on
+(`MsgSetRewardShare`) and, once it has enough stake, whether it still accepts
+regular delegations (`MsgSetDelegationsClosed`). Withdrawal timing is
+protocol-wide, not per validator.
 
 ## Messages
 
 | Message | Signer | Effect |
 |---|---|---|
-| `MsgDeposit` | validator operator | Moves bond-denom tokens from the validator's own account into its vault. Delegated funds cannot be deposited; see the scope notes below. |
+| `MsgDeposit` | validator operator | Moves bond-denom tokens from the validator's own account into its vault. |
 | `MsgInitiateWithdrawal` | validator operator | Removes the amount from the active balance immediately (it stops counting toward the composite score) and releases it after the universal grace period. |
-| `MsgSetRewardShare` | validator operator | Sets the delegator reward share, a fraction in [0, 1]. Defaults to 0.5. Applies to fees earned from then on. |
-| `MsgAllocateToPool` | validator operator | Moves active vault balance into a registered pool; the position counts toward the composite score at current value. `min_shares` fails the transaction if the pool adds less liquidity than expected. |
-| `MsgDeallocateFromPool` | validator operator | Queues removal of pool liquidity; after the universal deallocation grace period the proceeds go to the validator's own account, leaving the vault (per the design document, withdrawn pool tokens must be re-staked or re-deposited manually). `min_amount` holds settlement back while the pool would pay less. |
-| `MsgCollectPoolRewards` | validator operator (with a position in the pool) | Collects the pool's accrued fees for all its validators and pays the caller's own operator rewards. |
+| `MsgSetRewardShare` | validator operator | Sets the part of pool fees passed on, a fraction in [0, 1]: to delegators for the validator's own money, to depositors for theirs. Defaults to 0.5. Applies to fees earned from then on. |
+| `MsgAllocateToPool` | validator operator | Moves vault cash into a registered pool: the validator's own, or a batch of deposits named by `batch_id`. The position counts toward the composite score at current value. `min_shares` fails the transaction if the pool adds less liquidity than expected. |
+| `MsgDeallocateFromPool` | validator operator | Queues removal of pool liquidity; after the universal deallocation grace period the proceeds go to the validator's own account, leaving the vault (per the design document, withdrawn pool tokens must be re-staked or re-deposited manually). Proceeds of a batch return to the batch. `min_amount` holds settlement back while the pool would pay less. |
+| `MsgDepositToVault` | anyone | Puts the sender's own money into the open batch of a validator that has a vault. |
+| `MsgWithdrawFromVault` | depositor | Takes the depositor's slice out of a batch: accrued fees at once, cash after the withdrawal grace period, pool positions after the deallocation grace period. `min_amounts` sets a limit per pool. |
+| `MsgClaimDepositRewards` | depositor | Pays out the depositor's collected fees from one batch. |
+| `MsgSetDelegationsClosed` | validator operator | Refuses, or accepts again, new regular delegations. Closing needs `delegation_close_ratio` of the stake cap in stake. |
+| `MsgCollectPoolRewards` | validator operator (with money in the pool) | Collects the pool's accrued fees for all its validators and pays the caller's own operator rewards. |
 | `MsgClaimVaultRewards` | delegator | Pays out the delegator's accrued vault rewards from one validator. |
 | `MsgRegisterPool` | governance | Registers a pool contract implementing the Vault Adapter Interface. |
 | `MsgSetPoolEnabled` | governance | Enables/disables new allocations to a pool (deallocations always work). |
@@ -44,6 +52,8 @@ stage 1 is the fraction of vault rewards passed through to its delegators**
 | `withdrawal_grace_period` | `72h` | Universal delay between a vault withdrawal request and the release of funds. |
 | `deallocation_grace_period` | `72h` | Universal delay ("Liquidity Providing Change") between a pool deallocation request and the liquidity leaving the pool. |
 | `value_post_interval` | `20h` | Average time between a vault's value posts (six per five-day window). |
+| `delegation_close_ratio` | `0.5` | Part of the stake cap a validator needs in stake to refuse regular delegations. Unavailable while there is no cap. |
+| `min_vault_deposit` | `1000000` | Smallest vault deposit, and smallest partial withdrawal. |
 
 ## Pool integration: the Vault Adapter Interface
 
@@ -63,6 +73,10 @@ interface — see `types/wasm.go` for the schema:
 - `position {address}` (query): the address's position as `liquidity` units
   and their `value` in the bond denom.
 
+Liquidity units should be of the order of the tokens' own smallest units (as
+`sqrt(x * y)` is), not scaled up by 10^18: fees are tracked per unit with 18
+decimals, and with much larger numbers small collections would round to zero.
+
 The module account is the caller for every pool and holds one aggregate
 position per pool. Validators own internal shares of it, where **one share is
 one liquidity unit** the contract added for them. Shares are never derived
@@ -77,6 +91,45 @@ The adapter contract itself does not exist yet. It belongs in the
 All vaults share one account, so the module measures what a contract call paid
 by the change in that account's balance, and refuses vault messages sent from
 inside the call.
+
+## Vault deposits
+
+A deposit joins the vault's open **batch** at one share per token. The first
+allocation from a batch closes it, and later deposits open a new one. So
+everyone in a batch owns a fixed fraction of its cash and of each of its pool
+positions, and nobody's entry or exit is ever priced. Selling shares of an
+already invested vault would need a price, and whoever can move the pool could
+then buy in cheaply at the others' expense.
+
+- **Investing.** The validator allocates and deallocates per batch. What comes
+  out of a pool returns to the batch, never to the validator.
+- **Leaving.** The depositor's exact slice splits off. Pool positions move to an
+  **exit batch** the validator has no say over, and are paid to the depositor
+  when they settle. The withdrawal itself calls no contract, so a broken pool
+  delays only its own part. If a pool keeps failing for 24 attempts its part
+  leaves the queue; withdrawing from the exit batch queues it again.
+- **Fees.** The validator keeps `1 - delegator_reward_share` of what depositors'
+  money earns. Collected fees can be claimed any time and are paid on leaving.
+- **Limits.** A batch can be in at most 10 pools, so leaving always fits in a
+  block.
+
+**What a depositor trusts the validator with.** The validator cannot withdraw
+deposits, but it does choose which registered pool to enter, when, and with what
+`min_shares`. A dishonest one could move a pool's price, allocate deposits at
+that price, and trade back at a profit. The chain cannot detect this without an
+independent price source. Governance should only register pools that are deep
+enough to make it expensive, and depositors should only pick validators they
+trust with this.
+
+## Closing regular delegations
+
+At the stake cap, delegations stop by themselves. A validator can also stop them
+earlier with `MsgSetDelegationsClosed`, from `delegation_close_ratio` of the cap
+on. Regular delegations secure the chain and vault money does not, hence the
+minimum. The check runs in the staking hooks on every increase: if the
+validator's stake falls below the minimum, delegations open up again until it is
+back. Leaving is always possible, the validator can always delegate to itself,
+and vault deposits are unaffected.
 
 ## Value posts and the median composite score
 
@@ -121,6 +174,12 @@ divisions truncate, and a claim above what its vault owes is refused.
 A delegator who joins before a collection still shares in the fees that were
 waiting in the contract, so operators should collect regularly.
 
+Depositors' money has its own pair of indexes beside the vault's. All of a
+validator's batches in one pool are summed in a `DepositorPool`, where the
+commission is taken; its index (per unit) feeds each batch's index (per share),
+which feeds the deposits. Changing the reward share so touches one record per
+pool, however many batches there are.
+
 ## Shadow validator-set ranking
 
 The `SetRanking` query implements the design document's complex check —
@@ -160,13 +219,15 @@ the shares in the position.
 module's name, so anyone can send coins to it before the upgrade; that creates
 an ordinary account there, on which every deposit would panic.
 
-## Invariant
+## Invariants
 
 `module-account`: the module account holds at least what it owes: vault
-balances, pending withdrawals, and rewards credited or awaiting credit.
+cash, pending withdrawals, and rewards credited or awaiting credit.
 
 `pool-shares`: pool totals match positions, and queued exits match their
 reservations.
+
+`deposits`: deposits add up to their batches, batches to their vault and pools.
 
 The module account is not on the bank's blocked list, because contracts return
 funds to it with a bank send. Coins sent to it by mistake are lost.
@@ -179,6 +240,7 @@ Deliberately out of scope for stage 1, per the design document's timeline:
   consensus in stage 1; a shadow ranking query ships instead.
 - The Reserve Liquidity Fund (RLF), the bubble, and pbluechips are later
   stages and are not touched by any of this code.
-- Vaults hold only the validator's own funds. The document also describes
-  validators redistributing excess *delegated* stake, and tying staking rewards
-  to the composite score; neither is implemented.
+- The document describes validators moving excess *delegated* stake into vaults
+  themselves. Here a delegator has to opt in by depositing.
+- The document ties staking rewards to the composite score; that is not
+  implemented.

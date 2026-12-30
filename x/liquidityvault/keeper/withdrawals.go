@@ -12,16 +12,21 @@ import (
 )
 
 // SetPendingWithdrawal inserts a pending withdrawal into the time-ordered
-// queue. If the validator already has a withdrawal completing at the same
-// time (e.g. two withdrawals in one block), the amounts are merged.
+// queue. If the recipient already has a withdrawal from this vault completing
+// at the same time (e.g. two withdrawals in one block), the amounts are merged.
 func (k Keeper) SetPendingWithdrawal(ctx context.Context, withdrawal types.PendingWithdrawal) error {
 	valAddr, err := sdk.ValAddressFromBech32(withdrawal.ValidatorAddress)
 	if err != nil {
 		return err
 	}
 
+	recipient, err := sdk.AccAddressFromBech32(withdrawal.RecipientAddress)
+	if err != nil {
+		return err
+	}
+
 	store := runtime.KVStoreAdapter(k.storeService.OpenKVStore(ctx))
-	key := types.PendingWithdrawalKey(withdrawal.CompleteTime, valAddr)
+	key := types.PendingWithdrawalKey(withdrawal.CompleteTime, recipient, valAddr)
 
 	if bz := store.Get(key); bz != nil {
 		var existing types.PendingWithdrawal
@@ -65,8 +70,8 @@ func (k Keeper) GetAllPendingWithdrawals(ctx context.Context) []types.PendingWit
 	return withdrawals
 }
 
-// GetPendingWithdrawals returns a validator's pending withdrawals in
-// completion-time order.
+// GetPendingWithdrawals returns the pending withdrawals from a validator's
+// vault, the operator's and the depositors', in completion-time order.
 func (k Keeper) GetPendingWithdrawals(ctx context.Context, valAddr sdk.ValAddress) []types.PendingWithdrawal {
 	valStr := valAddr.String()
 	var withdrawals []types.PendingWithdrawal
@@ -117,13 +122,17 @@ func (k Keeper) ProcessMaturedWithdrawals(ctx sdk.Context) error {
 		if err != nil {
 			return err
 		}
-		store.Delete(types.PendingWithdrawalKey(withdrawal.CompleteTime, valAddr))
+		recipient, err := sdk.AccAddressFromBech32(withdrawal.RecipientAddress)
+		if err != nil {
+			return err
+		}
+		store.Delete(types.PendingWithdrawalKey(withdrawal.CompleteTime, recipient, valAddr))
 
 		coins := sdk.NewCoins(sdk.NewCoin(bondDenom, withdrawal.Amount))
 		if err := isolated(ctx, func(ctx sdk.Context) error {
-			return k.bankKeeper.SendCoinsFromModuleToAccount(ctx, types.ModuleName, sdk.AccAddress(valAddr), coins)
+			return k.bankKeeper.SendCoinsFromModuleToAccount(ctx, types.ModuleName, recipient, coins)
 		}); err != nil {
-			k.Logger().Error("withdrawal payout failed; requeueing", "validator", withdrawal.ValidatorAddress, "amount", coins, "error", err)
+			k.Logger().Error("withdrawal payout failed; requeueing", "validator", withdrawal.ValidatorAddress, "recipient", withdrawal.RecipientAddress, "amount", coins, "error", err)
 			withdrawal.CompleteTime = ctx.BlockTime().Add(withdrawalRetryDelay)
 			if err := k.SetPendingWithdrawal(ctx, withdrawal); err != nil {
 				return err
@@ -135,6 +144,7 @@ func (k Keeper) ProcessMaturedWithdrawals(ctx sdk.Context) error {
 			sdk.NewEvent(
 				types.EventTypeWithdrawalCompleted,
 				sdk.NewAttribute(types.AttributeKeyValidator, withdrawal.ValidatorAddress),
+				sdk.NewAttribute(types.AttributeKeyRecipient, withdrawal.RecipientAddress),
 				sdk.NewAttribute(types.AttributeKeyAmount, coins.String()),
 			),
 		)

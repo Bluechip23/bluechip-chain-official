@@ -22,6 +22,8 @@ var (
 	fd_Params_withdrawal_grace_period   protoreflect.FieldDescriptor
 	fd_Params_deallocation_grace_period protoreflect.FieldDescriptor
 	fd_Params_value_post_interval       protoreflect.FieldDescriptor
+	fd_Params_delegation_close_ratio    protoreflect.FieldDescriptor
+	fd_Params_min_vault_deposit         protoreflect.FieldDescriptor
 )
 
 func init() {
@@ -31,6 +33,8 @@ func init() {
 	fd_Params_withdrawal_grace_period = md_Params.Fields().ByName("withdrawal_grace_period")
 	fd_Params_deallocation_grace_period = md_Params.Fields().ByName("deallocation_grace_period")
 	fd_Params_value_post_interval = md_Params.Fields().ByName("value_post_interval")
+	fd_Params_delegation_close_ratio = md_Params.Fields().ByName("delegation_close_ratio")
+	fd_Params_min_vault_deposit = md_Params.Fields().ByName("min_vault_deposit")
 }
 
 var _ protoreflect.Message = (*fastReflection_Params)(nil)
@@ -122,6 +126,18 @@ func (x *fastReflection_Params) Range(f func(protoreflect.FieldDescriptor, proto
 			return
 		}
 	}
+	if x.DelegationCloseRatio != "" {
+		value := protoreflect.ValueOfString(x.DelegationCloseRatio)
+		if !f(fd_Params_delegation_close_ratio, value) {
+			return
+		}
+	}
+	if x.MinVaultDeposit != "" {
+		value := protoreflect.ValueOfString(x.MinVaultDeposit)
+		if !f(fd_Params_min_vault_deposit, value) {
+			return
+		}
+	}
 }
 
 // Has reports whether a field is populated.
@@ -145,6 +161,10 @@ func (x *fastReflection_Params) Has(fd protoreflect.FieldDescriptor) bool {
 		return x.DeallocationGracePeriod != nil
 	case "bluechipchain.liquidityvault.Params.value_post_interval":
 		return x.ValuePostInterval != nil
+	case "bluechipchain.liquidityvault.Params.delegation_close_ratio":
+		return x.DelegationCloseRatio != ""
+	case "bluechipchain.liquidityvault.Params.min_vault_deposit":
+		return x.MinVaultDeposit != ""
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.Params"))
@@ -169,6 +189,10 @@ func (x *fastReflection_Params) Clear(fd protoreflect.FieldDescriptor) {
 		x.DeallocationGracePeriod = nil
 	case "bluechipchain.liquidityvault.Params.value_post_interval":
 		x.ValuePostInterval = nil
+	case "bluechipchain.liquidityvault.Params.delegation_close_ratio":
+		x.DelegationCloseRatio = ""
+	case "bluechipchain.liquidityvault.Params.min_vault_deposit":
+		x.MinVaultDeposit = ""
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.Params"))
@@ -197,6 +221,12 @@ func (x *fastReflection_Params) Get(descriptor protoreflect.FieldDescriptor) pro
 	case "bluechipchain.liquidityvault.Params.value_post_interval":
 		value := x.ValuePostInterval
 		return protoreflect.ValueOfMessage(value.ProtoReflect())
+	case "bluechipchain.liquidityvault.Params.delegation_close_ratio":
+		value := x.DelegationCloseRatio
+		return protoreflect.ValueOfString(value)
+	case "bluechipchain.liquidityvault.Params.min_vault_deposit":
+		value := x.MinVaultDeposit
+		return protoreflect.ValueOfString(value)
 	default:
 		if descriptor.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.Params"))
@@ -225,6 +255,10 @@ func (x *fastReflection_Params) Set(fd protoreflect.FieldDescriptor, value proto
 		x.DeallocationGracePeriod = value.Message().Interface().(*durationpb.Duration)
 	case "bluechipchain.liquidityvault.Params.value_post_interval":
 		x.ValuePostInterval = value.Message().Interface().(*durationpb.Duration)
+	case "bluechipchain.liquidityvault.Params.delegation_close_ratio":
+		x.DelegationCloseRatio = value.Interface().(string)
+	case "bluechipchain.liquidityvault.Params.min_vault_deposit":
+		x.MinVaultDeposit = value.Interface().(string)
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.Params"))
@@ -262,6 +296,10 @@ func (x *fastReflection_Params) Mutable(fd protoreflect.FieldDescriptor) protore
 		return protoreflect.ValueOfMessage(x.ValuePostInterval.ProtoReflect())
 	case "bluechipchain.liquidityvault.Params.stake_cap":
 		panic(fmt.Errorf("field stake_cap of message bluechipchain.liquidityvault.Params is not mutable"))
+	case "bluechipchain.liquidityvault.Params.delegation_close_ratio":
+		panic(fmt.Errorf("field delegation_close_ratio of message bluechipchain.liquidityvault.Params is not mutable"))
+	case "bluechipchain.liquidityvault.Params.min_vault_deposit":
+		panic(fmt.Errorf("field min_vault_deposit of message bluechipchain.liquidityvault.Params is not mutable"))
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.Params"))
@@ -286,6 +324,10 @@ func (x *fastReflection_Params) NewField(fd protoreflect.FieldDescriptor) protor
 	case "bluechipchain.liquidityvault.Params.value_post_interval":
 		m := new(durationpb.Duration)
 		return protoreflect.ValueOfMessage(m.ProtoReflect())
+	case "bluechipchain.liquidityvault.Params.delegation_close_ratio":
+		return protoreflect.ValueOfString("")
+	case "bluechipchain.liquidityvault.Params.min_vault_deposit":
+		return protoreflect.ValueOfString("")
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.Params"))
@@ -371,6 +413,14 @@ func (x *fastReflection_Params) ProtoMethods() *protoiface.Methods {
 			l = options.Size(x.ValuePostInterval)
 			n += 1 + l + runtime.Sov(uint64(l))
 		}
+		l = len(x.DelegationCloseRatio)
+		if l > 0 {
+			n += 1 + l + runtime.Sov(uint64(l))
+		}
+		l = len(x.MinVaultDeposit)
+		if l > 0 {
+			n += 1 + l + runtime.Sov(uint64(l))
+		}
 		if x.unknownFields != nil {
 			n += len(x.unknownFields)
 		}
@@ -399,6 +449,20 @@ func (x *fastReflection_Params) ProtoMethods() *protoiface.Methods {
 		if x.unknownFields != nil {
 			i -= len(x.unknownFields)
 			copy(dAtA[i:], x.unknownFields)
+		}
+		if len(x.MinVaultDeposit) > 0 {
+			i -= len(x.MinVaultDeposit)
+			copy(dAtA[i:], x.MinVaultDeposit)
+			i = runtime.EncodeVarint(dAtA, i, uint64(len(x.MinVaultDeposit)))
+			i--
+			dAtA[i] = 0x32
+		}
+		if len(x.DelegationCloseRatio) > 0 {
+			i -= len(x.DelegationCloseRatio)
+			copy(dAtA[i:], x.DelegationCloseRatio)
+			i = runtime.EncodeVarint(dAtA, i, uint64(len(x.DelegationCloseRatio)))
+			i--
+			dAtA[i] = 0x2a
 		}
 		if x.ValuePostInterval != nil {
 			encoded, err := options.Marshal(x.ValuePostInterval)
@@ -638,6 +702,70 @@ func (x *fastReflection_Params) ProtoMethods() *protoiface.Methods {
 					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, err
 				}
 				iNdEx = postIndex
+			case 5:
+				if wireType != 2 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field DelegationCloseRatio", wireType)
+				}
+				var stringLen uint64
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					stringLen |= uint64(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+				intStringLen := int(stringLen)
+				if intStringLen < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				postIndex := iNdEx + intStringLen
+				if postIndex < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				if postIndex > l {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+				}
+				x.DelegationCloseRatio = string(dAtA[iNdEx:postIndex])
+				iNdEx = postIndex
+			case 6:
+				if wireType != 2 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field MinVaultDeposit", wireType)
+				}
+				var stringLen uint64
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					stringLen |= uint64(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+				intStringLen := int(stringLen)
+				if intStringLen < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				postIndex := iNdEx + intStringLen
+				if postIndex < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				if postIndex > l {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+				}
+				x.MinVaultDeposit = string(dAtA[iNdEx:postIndex])
+				iNdEx = postIndex
 			default:
 				iNdEx = preIndex
 				skippy, err := runtime.Skip(dAtA[iNdEx:])
@@ -712,6 +840,13 @@ type Params struct {
 	// [interval/2, interval*3/2] of the previous one. The design document's
 	// cadence is six posts per five-day complex-check window (20h).
 	ValuePostInterval *durationpb.Duration `protobuf:"bytes,4,opt,name=value_post_interval,json=valuePostInterval,proto3" json:"value_post_interval,omitempty"`
+	// delegation_close_ratio is the part of the stake cap a validator must have
+	// in stake before it may refuse regular delegations. The choice is not
+	// available while there is no stake cap.
+	DelegationCloseRatio string `protobuf:"bytes,5,opt,name=delegation_close_ratio,json=delegationCloseRatio,proto3" json:"delegation_close_ratio,omitempty"`
+	// min_vault_deposit is the smallest deposit a delegator can make into a
+	// vault, and the smallest part of one that can be withdrawn.
+	MinVaultDeposit string `protobuf:"bytes,6,opt,name=min_vault_deposit,json=minVaultDeposit,proto3" json:"min_vault_deposit,omitempty"`
 }
 
 func (x *Params) Reset() {
@@ -762,6 +897,20 @@ func (x *Params) GetValuePostInterval() *durationpb.Duration {
 	return nil
 }
 
+func (x *Params) GetDelegationCloseRatio() string {
+	if x != nil {
+		return x.DelegationCloseRatio
+	}
+	return ""
+}
+
+func (x *Params) GetMinVaultDeposit() string {
+	if x != nil {
+		return x.MinVaultDeposit
+	}
+	return ""
+}
+
 var File_bluechipchain_liquidityvault_params_proto protoreflect.FileDescriptor
 
 var file_bluechipchain_liquidityvault_params_proto_rawDesc = []byte{
@@ -775,7 +924,7 @@ var file_bluechipchain_liquidityvault_params_proto_rawDesc = []byte{
 	0x73, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x1a, 0x14, 0x67, 0x6f, 0x67, 0x6f, 0x70, 0x72, 0x6f,
 	0x74, 0x6f, 0x2f, 0x67, 0x6f, 0x67, 0x6f, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x1a, 0x1e, 0x67,
 	0x6f, 0x6f, 0x67, 0x6c, 0x65, 0x2f, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x62, 0x75, 0x66, 0x2f, 0x64,
-	0x75, 0x72, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x22, 0xa4, 0x03,
+	0x75, 0x72, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x22, 0xe6, 0x04,
 	0x0a, 0x06, 0x50, 0x61, 0x72, 0x61, 0x6d, 0x73, 0x12, 0x48, 0x0a, 0x09, 0x73, 0x74, 0x61, 0x6b,
 	0x65, 0x5f, 0x63, 0x61, 0x70, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x42, 0x2b, 0xc8, 0xde, 0x1f,
 	0x00, 0xda, 0xde, 0x1f, 0x15, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x73, 0x64, 0x6b, 0x2e, 0x69,
@@ -799,13 +948,25 @@ var file_bluechipchain_liquidityvault_params_proto_rawDesc = []byte{
 	0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x62, 0x75, 0x66, 0x2e, 0x44, 0x75, 0x72, 0x61, 0x74, 0x69,
 	0x6f, 0x6e, 0x42, 0x0d, 0xc8, 0xde, 0x1f, 0x00, 0x98, 0xdf, 0x1f, 0x01, 0xa8, 0xe7, 0xb0, 0x2a,
 	0x01, 0x52, 0x11, 0x76, 0x61, 0x6c, 0x75, 0x65, 0x50, 0x6f, 0x73, 0x74, 0x49, 0x6e, 0x74, 0x65,
-	0x72, 0x76, 0x61, 0x6c, 0x3a, 0x2e, 0xe8, 0xa0, 0x1f, 0x01, 0x8a, 0xe7, 0xb0, 0x2a, 0x25, 0x62,
-	0x6c, 0x75, 0x65, 0x63, 0x68, 0x69, 0x70, 0x63, 0x68, 0x61, 0x69, 0x6e, 0x2f, 0x78, 0x2f, 0x6c,
-	0x69, 0x71, 0x75, 0x69, 0x64, 0x69, 0x74, 0x79, 0x76, 0x61, 0x75, 0x6c, 0x74, 0x2f, 0x50, 0x61,
-	0x72, 0x61, 0x6d, 0x73, 0x42, 0x26, 0x5a, 0x24, 0x62, 0x6c, 0x75, 0x65, 0x63, 0x68, 0x69, 0x70,
-	0x43, 0x68, 0x61, 0x69, 0x6e, 0x2f, 0x78, 0x2f, 0x6c, 0x69, 0x71, 0x75, 0x69, 0x64, 0x69, 0x74,
-	0x79, 0x76, 0x61, 0x75, 0x6c, 0x74, 0x2f, 0x74, 0x79, 0x70, 0x65, 0x73, 0x62, 0x06, 0x70, 0x72,
-	0x6f, 0x74, 0x6f, 0x33,
+	0x72, 0x76, 0x61, 0x6c, 0x12, 0x67, 0x0a, 0x16, 0x64, 0x65, 0x6c, 0x65, 0x67, 0x61, 0x74, 0x69,
+	0x6f, 0x6e, 0x5f, 0x63, 0x6c, 0x6f, 0x73, 0x65, 0x5f, 0x72, 0x61, 0x74, 0x69, 0x6f, 0x18, 0x05,
+	0x20, 0x01, 0x28, 0x09, 0x42, 0x31, 0xc8, 0xde, 0x1f, 0x00, 0xda, 0xde, 0x1f, 0x1b, 0x63, 0x6f,
+	0x73, 0x6d, 0x6f, 0x73, 0x73, 0x64, 0x6b, 0x2e, 0x69, 0x6f, 0x2f, 0x6d, 0x61, 0x74, 0x68, 0x2e,
+	0x4c, 0x65, 0x67, 0x61, 0x63, 0x79, 0x44, 0x65, 0x63, 0xd2, 0xb4, 0x2d, 0x0a, 0x63, 0x6f, 0x73,
+	0x6d, 0x6f, 0x73, 0x2e, 0x44, 0x65, 0x63, 0x52, 0x14, 0x64, 0x65, 0x6c, 0x65, 0x67, 0x61, 0x74,
+	0x69, 0x6f, 0x6e, 0x43, 0x6c, 0x6f, 0x73, 0x65, 0x52, 0x61, 0x74, 0x69, 0x6f, 0x12, 0x57, 0x0a,
+	0x11, 0x6d, 0x69, 0x6e, 0x5f, 0x76, 0x61, 0x75, 0x6c, 0x74, 0x5f, 0x64, 0x65, 0x70, 0x6f, 0x73,
+	0x69, 0x74, 0x18, 0x06, 0x20, 0x01, 0x28, 0x09, 0x42, 0x2b, 0xc8, 0xde, 0x1f, 0x00, 0xda, 0xde,
+	0x1f, 0x15, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x73, 0x64, 0x6b, 0x2e, 0x69, 0x6f, 0x2f, 0x6d,
+	0x61, 0x74, 0x68, 0x2e, 0x49, 0x6e, 0x74, 0xd2, 0xb4, 0x2d, 0x0a, 0x63, 0x6f, 0x73, 0x6d, 0x6f,
+	0x73, 0x2e, 0x49, 0x6e, 0x74, 0x52, 0x0f, 0x6d, 0x69, 0x6e, 0x56, 0x61, 0x75, 0x6c, 0x74, 0x44,
+	0x65, 0x70, 0x6f, 0x73, 0x69, 0x74, 0x3a, 0x2e, 0xe8, 0xa0, 0x1f, 0x01, 0x8a, 0xe7, 0xb0, 0x2a,
+	0x25, 0x62, 0x6c, 0x75, 0x65, 0x63, 0x68, 0x69, 0x70, 0x63, 0x68, 0x61, 0x69, 0x6e, 0x2f, 0x78,
+	0x2f, 0x6c, 0x69, 0x71, 0x75, 0x69, 0x64, 0x69, 0x74, 0x79, 0x76, 0x61, 0x75, 0x6c, 0x74, 0x2f,
+	0x50, 0x61, 0x72, 0x61, 0x6d, 0x73, 0x42, 0x26, 0x5a, 0x24, 0x62, 0x6c, 0x75, 0x65, 0x63, 0x68,
+	0x69, 0x70, 0x43, 0x68, 0x61, 0x69, 0x6e, 0x2f, 0x78, 0x2f, 0x6c, 0x69, 0x71, 0x75, 0x69, 0x64,
+	0x69, 0x74, 0x79, 0x76, 0x61, 0x75, 0x6c, 0x74, 0x2f, 0x74, 0x79, 0x70, 0x65, 0x73, 0x62, 0x06,
+	0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,
 }
 
 var (

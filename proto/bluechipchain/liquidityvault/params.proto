@@ -52,4 +52,21 @@ message Params {
     (gogoproto.nullable) = false,
     (amino.dont_omitempty) = true
   ];
+
+  // delegation_close_ratio is the part of the stake cap a validator must have
+  // in stake before it may refuse regular delegations. The choice is not
+  // available while there is no stake cap.
+  string delegation_close_ratio = 5 [
+    (cosmos_proto.scalar) = "cosmos.Dec",
+    (gogoproto.customtype) = "cosmossdk.io/math.LegacyDec",
+    (gogoproto.nullable) = false
+  ];
+
+  // min_vault_deposit is the smallest deposit a delegator can make into a
+  // vault, and the smallest part of one that can be withdrawn.
+  string min_vault_deposit = 6 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false
+  ];
 }

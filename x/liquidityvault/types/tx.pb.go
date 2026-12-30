@@ -334,6 +334,9 @@ type MsgAllocateToPool struct {
 	// min_shares is the least number of shares to accept for the allocation;
 	// the transaction fails below it. Zero disables the check.
 	MinShares cosmossdk_io_math.Int `protobuf:"bytes,4,opt,name=min_shares,json=minShares,proto3,customtype=cosmossdk.io/math.Int" json:"min_shares"`
+	// batch_id selects the money to act on: a batch of depositors' money, or
+	// zero for the operator's own.
+	BatchId uint64 `protobuf:"varint,5,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
 }
 
 func (m *MsgAllocateToPool) Reset()         { *m = MsgAllocateToPool{} }
@@ -390,6 +393,13 @@ func (m *MsgAllocateToPool) GetAmount() types.Coin {
 	return types.Coin{}
 }
 
+func (m *MsgAllocateToPool) GetBatchId() uint64 {
+	if m != nil {
+		return m.BatchId
+	}
+	return 0
+}
+
 // MsgAllocateToPoolResponse defines the response structure for executing a
 // MsgAllocateToPool message.
 type MsgAllocateToPoolResponse struct {
@@ -442,6 +452,9 @@ type MsgDeallocateFromPool struct {
 	// deallocation settles; settlement is retried while the pool pays less.
 	// Zero disables the check.
 	MinAmount cosmossdk_io_math.Int `protobuf:"bytes,4,opt,name=min_amount,json=minAmount,proto3,customtype=cosmossdk.io/math.Int" json:"min_amount"`
+	// batch_id selects the money to act on: a batch of depositors' money, or
+	// zero for the operator's own.
+	BatchId uint64 `protobuf:"varint,5,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
 }
 
 func (m *MsgDeallocateFromPool) Reset()         { *m = MsgDeallocateFromPool{} }
@@ -487,6 +500,13 @@ func (m *MsgDeallocateFromPool) GetValidatorAddress() string {
 func (m *MsgDeallocateFromPool) GetPoolId() uint64 {
 	if m != nil {
 		return m.PoolId
+	}
+	return 0
+}
+
+func (m *MsgDeallocateFromPool) GetBatchId() uint64 {
+	if m != nil {
+		return m.BatchId
 	}
 	return 0
 }
@@ -1047,6 +1067,435 @@ func (m *MsgUpdateParamsResponse) XXX_DiscardUnknown() {
 
 var xxx_messageInfo_MsgUpdateParamsResponse proto.InternalMessageInfo
 
+// MsgDepositToVault is the Msg/DepositToVault request type.
+type MsgDepositToVault struct {
+	DepositorAddress string `protobuf:"bytes,1,opt,name=depositor_address,json=depositorAddress,proto3" json:"depositor_address,omitempty"`
+	ValidatorAddress string `protobuf:"bytes,2,opt,name=validator_address,json=validatorAddress,proto3" json:"validator_address,omitempty"`
+	// amount is the bond-denom coin to deposit.
+	Amount types.Coin `protobuf:"bytes,3,opt,name=amount,proto3" json:"amount"`
+}
+
+func (m *MsgDepositToVault) Reset()         { *m = MsgDepositToVault{} }
+func (m *MsgDepositToVault) String() string { return proto.CompactTextString(m) }
+func (*MsgDepositToVault) ProtoMessage()    {}
+func (*MsgDepositToVault) Descriptor() ([]byte, []int) {
+	return fileDescriptor_64efde51fd386adf, []int{20}
+}
+func (m *MsgDepositToVault) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgDepositToVault) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgDepositToVault.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgDepositToVault) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgDepositToVault.Merge(m, src)
+}
+func (m *MsgDepositToVault) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgDepositToVault) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgDepositToVault.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgDepositToVault proto.InternalMessageInfo
+
+func (m *MsgDepositToVault) GetDepositorAddress() string {
+	if m != nil {
+		return m.DepositorAddress
+	}
+	return ""
+}
+
+func (m *MsgDepositToVault) GetValidatorAddress() string {
+	if m != nil {
+		return m.ValidatorAddress
+	}
+	return ""
+}
+
+func (m *MsgDepositToVault) GetAmount() types.Coin {
+	if m != nil {
+		return m.Amount
+	}
+	return types.Coin{}
+}
+
+// MsgDepositToVaultResponse is the Msg/DepositToVault response type.
+type MsgDepositToVaultResponse struct {
+	// batch_id is the batch the deposit joined.
+	BatchId uint64 `protobuf:"varint,1,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
+}
+
+func (m *MsgDepositToVaultResponse) Reset()         { *m = MsgDepositToVaultResponse{} }
+func (m *MsgDepositToVaultResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgDepositToVaultResponse) ProtoMessage()    {}
+func (*MsgDepositToVaultResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_64efde51fd386adf, []int{21}
+}
+func (m *MsgDepositToVaultResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgDepositToVaultResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgDepositToVaultResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgDepositToVaultResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgDepositToVaultResponse.Merge(m, src)
+}
+func (m *MsgDepositToVaultResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgDepositToVaultResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgDepositToVaultResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgDepositToVaultResponse proto.InternalMessageInfo
+
+func (m *MsgDepositToVaultResponse) GetBatchId() uint64 {
+	if m != nil {
+		return m.BatchId
+	}
+	return 0
+}
+
+// MsgWithdrawFromVault is the Msg/WithdrawFromVault request type.
+type MsgWithdrawFromVault struct {
+	DepositorAddress string `protobuf:"bytes,1,opt,name=depositor_address,json=depositorAddress,proto3" json:"depositor_address,omitempty"`
+	ValidatorAddress string `protobuf:"bytes,2,opt,name=validator_address,json=validatorAddress,proto3" json:"validator_address,omitempty"`
+	BatchId          uint64 `protobuf:"varint,3,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
+	// shares is how much of the deposit to take out. Naming an exit batch
+	// instead re-queues whatever in it is no longer queued; shares is then
+	// ignored.
+	Shares cosmossdk_io_math.Int `protobuf:"bytes,4,opt,name=shares,proto3,customtype=cosmossdk.io/math.Int" json:"shares"`
+	// min_amounts are optional limits on what each pool position must pay.
+	MinAmounts []PoolMinimum `protobuf:"bytes,5,rep,name=min_amounts,json=minAmounts,proto3" json:"min_amounts"`
+}
+
+func (m *MsgWithdrawFromVault) Reset()         { *m = MsgWithdrawFromVault{} }
+func (m *MsgWithdrawFromVault) String() string { return proto.CompactTextString(m) }
+func (*MsgWithdrawFromVault) ProtoMessage()    {}
+func (*MsgWithdrawFromVault) Descriptor() ([]byte, []int) {
+	return fileDescriptor_64efde51fd386adf, []int{22}
+}
+func (m *MsgWithdrawFromVault) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgWithdrawFromVault) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgWithdrawFromVault.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgWithdrawFromVault) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgWithdrawFromVault.Merge(m, src)
+}
+func (m *MsgWithdrawFromVault) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgWithdrawFromVault) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgWithdrawFromVault.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgWithdrawFromVault proto.InternalMessageInfo
+
+func (m *MsgWithdrawFromVault) GetDepositorAddress() string {
+	if m != nil {
+		return m.DepositorAddress
+	}
+	return ""
+}
+
+func (m *MsgWithdrawFromVault) GetValidatorAddress() string {
+	if m != nil {
+		return m.ValidatorAddress
+	}
+	return ""
+}
+
+func (m *MsgWithdrawFromVault) GetBatchId() uint64 {
+	if m != nil {
+		return m.BatchId
+	}
+	return 0
+}
+
+func (m *MsgWithdrawFromVault) GetMinAmounts() []PoolMinimum {
+	if m != nil {
+		return m.MinAmounts
+	}
+	return nil
+}
+
+// MsgWithdrawFromVaultResponse is the Msg/WithdrawFromVault response type.
+type MsgWithdrawFromVaultResponse struct {
+	// cash is the amount to be paid after the withdrawal grace period.
+	Cash cosmossdk_io_math.Int `protobuf:"bytes,1,opt,name=cash,proto3,customtype=cosmossdk.io/math.Int" json:"cash"`
+	// exit_batch_id is the batch now holding the departing pool positions, zero
+	// if there are none.
+	ExitBatchId uint64 `protobuf:"varint,2,opt,name=exit_batch_id,json=exitBatchId,proto3" json:"exit_batch_id,omitempty"`
+}
+
+func (m *MsgWithdrawFromVaultResponse) Reset()         { *m = MsgWithdrawFromVaultResponse{} }
+func (m *MsgWithdrawFromVaultResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgWithdrawFromVaultResponse) ProtoMessage()    {}
+func (*MsgWithdrawFromVaultResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_64efde51fd386adf, []int{23}
+}
+func (m *MsgWithdrawFromVaultResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgWithdrawFromVaultResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgWithdrawFromVaultResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgWithdrawFromVaultResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgWithdrawFromVaultResponse.Merge(m, src)
+}
+func (m *MsgWithdrawFromVaultResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgWithdrawFromVaultResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgWithdrawFromVaultResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgWithdrawFromVaultResponse proto.InternalMessageInfo
+
+func (m *MsgWithdrawFromVaultResponse) GetExitBatchId() uint64 {
+	if m != nil {
+		return m.ExitBatchId
+	}
+	return 0
+}
+
+// MsgClaimDepositRewards is the Msg/ClaimDepositRewards request type.
+type MsgClaimDepositRewards struct {
+	DepositorAddress string `protobuf:"bytes,1,opt,name=depositor_address,json=depositorAddress,proto3" json:"depositor_address,omitempty"`
+	ValidatorAddress string `protobuf:"bytes,2,opt,name=validator_address,json=validatorAddress,proto3" json:"validator_address,omitempty"`
+	BatchId          uint64 `protobuf:"varint,3,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
+}
+
+func (m *MsgClaimDepositRewards) Reset()         { *m = MsgClaimDepositRewards{} }
+func (m *MsgClaimDepositRewards) String() string { return proto.CompactTextString(m) }
+func (*MsgClaimDepositRewards) ProtoMessage()    {}
+func (*MsgClaimDepositRewards) Descriptor() ([]byte, []int) {
+	return fileDescriptor_64efde51fd386adf, []int{24}
+}
+func (m *MsgClaimDepositRewards) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgClaimDepositRewards) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgClaimDepositRewards.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgClaimDepositRewards) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgClaimDepositRewards.Merge(m, src)
+}
+func (m *MsgClaimDepositRewards) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgClaimDepositRewards) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgClaimDepositRewards.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgClaimDepositRewards proto.InternalMessageInfo
+
+func (m *MsgClaimDepositRewards) GetDepositorAddress() string {
+	if m != nil {
+		return m.DepositorAddress
+	}
+	return ""
+}
+
+func (m *MsgClaimDepositRewards) GetValidatorAddress() string {
+	if m != nil {
+		return m.ValidatorAddress
+	}
+	return ""
+}
+
+func (m *MsgClaimDepositRewards) GetBatchId() uint64 {
+	if m != nil {
+		return m.BatchId
+	}
+	return 0
+}
+
+// MsgClaimDepositRewardsResponse is the Msg/ClaimDepositRewards response type.
+type MsgClaimDepositRewardsResponse struct {
+	// amount is the bond-denom coin paid out.
+	Amount types.Coin `protobuf:"bytes,1,opt,name=amount,proto3" json:"amount"`
+}
+
+func (m *MsgClaimDepositRewardsResponse) Reset()         { *m = MsgClaimDepositRewardsResponse{} }
+func (m *MsgClaimDepositRewardsResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgClaimDepositRewardsResponse) ProtoMessage()    {}
+func (*MsgClaimDepositRewardsResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_64efde51fd386adf, []int{25}
+}
+func (m *MsgClaimDepositRewardsResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgClaimDepositRewardsResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgClaimDepositRewardsResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgClaimDepositRewardsResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgClaimDepositRewardsResponse.Merge(m, src)
+}
+func (m *MsgClaimDepositRewardsResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgClaimDepositRewardsResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgClaimDepositRewardsResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgClaimDepositRewardsResponse proto.InternalMessageInfo
+
+func (m *MsgClaimDepositRewardsResponse) GetAmount() types.Coin {
+	if m != nil {
+		return m.Amount
+	}
+	return types.Coin{}
+}
+
+// MsgSetDelegationsClosed is the Msg/SetDelegationsClosed request type.
+type MsgSetDelegationsClosed struct {
+	ValidatorAddress string `protobuf:"bytes,1,opt,name=validator_address,json=validatorAddress,proto3" json:"validator_address,omitempty"`
+	// closed refuses new regular delegations when true.
+	Closed bool `protobuf:"varint,2,opt,name=closed,proto3" json:"closed,omitempty"`
+}
+
+func (m *MsgSetDelegationsClosed) Reset()         { *m = MsgSetDelegationsClosed{} }
+func (m *MsgSetDelegationsClosed) String() string { return proto.CompactTextString(m) }
+func (*MsgSetDelegationsClosed) ProtoMessage()    {}
+func (*MsgSetDelegationsClosed) Descriptor() ([]byte, []int) {
+	return fileDescriptor_64efde51fd386adf, []int{26}
+}
+func (m *MsgSetDelegationsClosed) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgSetDelegationsClosed) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgSetDelegationsClosed.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgSetDelegationsClosed) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgSetDelegationsClosed.Merge(m, src)
+}
+func (m *MsgSetDelegationsClosed) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgSetDelegationsClosed) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgSetDelegationsClosed.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgSetDelegationsClosed proto.InternalMessageInfo
+
+func (m *MsgSetDelegationsClosed) GetValidatorAddress() string {
+	if m != nil {
+		return m.ValidatorAddress
+	}
+	return ""
+}
+
+func (m *MsgSetDelegationsClosed) GetClosed() bool {
+	if m != nil {
+		return m.Closed
+	}
+	return false
+}
+
+// MsgSetDelegationsClosedResponse is the Msg/SetDelegationsClosed response type.
+type MsgSetDelegationsClosedResponse struct {
+}
+
+func (m *MsgSetDelegationsClosedResponse) Reset()         { *m = MsgSetDelegationsClosedResponse{} }
+func (m *MsgSetDelegationsClosedResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgSetDelegationsClosedResponse) ProtoMessage()    {}
+func (*MsgSetDelegationsClosedResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_64efde51fd386adf, []int{27}
+}
+func (m *MsgSetDelegationsClosedResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgSetDelegationsClosedResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgSetDelegationsClosedResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgSetDelegationsClosedResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgSetDelegationsClosedResponse.Merge(m, src)
+}
+func (m *MsgSetDelegationsClosedResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgSetDelegationsClosedResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgSetDelegationsClosedResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgSetDelegationsClosedResponse proto.InternalMessageInfo
+
 func init() {
 	proto.RegisterType((*MsgDeposit)(nil), "bluechipchain.liquidityvault.MsgDeposit")
 	proto.RegisterType((*MsgDepositResponse)(nil), "bluechipchain.liquidityvault.MsgDepositResponse")
@@ -1068,6 +1517,14 @@ func init() {
 	proto.RegisterType((*MsgSetPoolEnabledResponse)(nil), "bluechipchain.liquidityvault.MsgSetPoolEnabledResponse")
 	proto.RegisterType((*MsgUpdateParams)(nil), "bluechipchain.liquidityvault.MsgUpdateParams")
 	proto.RegisterType((*MsgUpdateParamsResponse)(nil), "bluechipchain.liquidityvault.MsgUpdateParamsResponse")
+	proto.RegisterType((*MsgDepositToVault)(nil), "bluechipchain.liquidityvault.MsgDepositToVault")
+	proto.RegisterType((*MsgDepositToVaultResponse)(nil), "bluechipchain.liquidityvault.MsgDepositToVaultResponse")
+	proto.RegisterType((*MsgWithdrawFromVault)(nil), "bluechipchain.liquidityvault.MsgWithdrawFromVault")
+	proto.RegisterType((*MsgWithdrawFromVaultResponse)(nil), "bluechipchain.liquidityvault.MsgWithdrawFromVaultResponse")
+	proto.RegisterType((*MsgClaimDepositRewards)(nil), "bluechipchain.liquidityvault.MsgClaimDepositRewards")
+	proto.RegisterType((*MsgClaimDepositRewardsResponse)(nil), "bluechipchain.liquidityvault.MsgClaimDepositRewardsResponse")
+	proto.RegisterType((*MsgSetDelegationsClosed)(nil), "bluechipchain.liquidityvault.MsgSetDelegationsClosed")
+	proto.RegisterType((*MsgSetDelegationsClosedResponse)(nil), "bluechipchain.liquidityvault.MsgSetDelegationsClosedResponse")
 }
 
 func init() {
@@ -1075,81 +1532,102 @@ func init() {
 }
 
 var fileDescriptor_64efde51fd386adf = []byte{
-	// 1172 bytes of a gzipped FileDescriptorProto
-	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0xcc, 0x57, 0x4f, 0x6f, 0xdc, 0x44,
-	0x14, 0x8f, 0xd3, 0x92, 0x74, 0x27, 0x85, 0x36, 0xab, 0x94, 0x24, 0xdb, 0x76, 0x13, 0xac, 0x22,
-	0x85, 0xa0, 0xd8, 0x4d, 0xc2, 0x1f, 0x69, 0x41, 0x48, 0xc9, 0xa6, 0xa0, 0x00, 0x29, 0x95, 0x53,
-	0x8a, 0x84, 0x90, 0xc2, 0xac, 0x3d, 0x78, 0x07, 0x6c, 0x8f, 0xf1, 0xcc, 0xa6, 0x0d, 0x27, 0x04,
-	0x12, 0x07, 0x4e, 0xbd, 0xf2, 0x0d, 0x38, 0xe6, 0x90, 0x6f, 0xc0, 0xa5, 0xc7, 0x12, 0x84, 0x84,
-	0x38, 0x94, 0x2a, 0x39, 0xe4, 0x03, 0x80, 0xb8, 0x21, 0xa1, 0xb1, 0xc7, 0xff, 0x77, 0xd7, 0xde,
-	0x6d, 0xa8, 0xb8, 0x24, 0x3b, 0xef, 0xff, 0xfb, 0xbd, 0x37, 0xcf, 0x6f, 0xc0, 0x8b, 0x2d, 0xab,
-	0x83, 0xf4, 0x36, 0x76, 0xf5, 0x36, 0xc4, 0x8e, 0x6a, 0xe1, 0x2f, 0x3b, 0xd8, 0xc0, 0x6c, 0x6f,
-	0x17, 0x76, 0x2c, 0xa6, 0xb2, 0x7b, 0x8a, 0xeb, 0x11, 0x46, 0xaa, 0x57, 0x52, 0x62, 0x4a, 0x5a,
-	0xac, 0x36, 0x09, 0x6d, 0xec, 0x10, 0xd5, 0xff, 0x1b, 0x28, 0xd4, 0xea, 0x3a, 0xa1, 0x36, 0xa1,
-	0x6a, 0x0b, 0x52, 0xa4, 0xee, 0x2e, 0xb7, 0x10, 0x83, 0xcb, 0xaa, 0x4e, 0xb0, 0x23, 0xf8, 0xd3,
-	0x82, 0x6f, 0x53, 0x53, 0xdd, 0x5d, 0xe6, 0xff, 0x04, 0x63, 0x36, 0x60, 0xec, 0xf8, 0x27, 0x35,
-	0x38, 0x08, 0xd6, 0x94, 0x49, 0x4c, 0x12, 0xd0, 0xf9, 0x2f, 0x41, 0x9d, 0x33, 0x09, 0x31, 0x2d,
-	0xa4, 0xfa, 0xa7, 0x56, 0xe7, 0x33, 0x95, 0x61, 0x1b, 0x51, 0x06, 0x6d, 0x57, 0x08, 0xbc, 0xd4,
-	0x37, 0x45, 0x17, 0x7a, 0xd0, 0x16, 0x1e, 0xe4, 0xc7, 0x12, 0x00, 0x5b, 0xd4, 0xdc, 0x40, 0x2e,
-	0xa1, 0x98, 0x55, 0x6f, 0x82, 0xc9, 0x5d, 0x68, 0x61, 0x03, 0x32, 0xe2, 0xed, 0x40, 0xc3, 0xf0,
-	0x10, 0xa5, 0x33, 0xd2, 0xbc, 0xb4, 0x50, 0x59, 0x7f, 0xe1, 0xf0, 0x60, 0xe9, 0xaa, 0x88, 0xee,
-	0x4e, 0x28, 0xb3, 0x16, 0x88, 0x6c, 0x33, 0x0f, 0x3b, 0xa6, 0x76, 0x71, 0x37, 0x43, 0xaf, 0xbe,
-	0x09, 0xc6, 0xa0, 0x4d, 0x3a, 0x0e, 0x9b, 0x19, 0x9d, 0x97, 0x16, 0x26, 0x56, 0x66, 0x15, 0x61,
-	0x81, 0xa3, 0xa4, 0x08, 0x94, 0x94, 0x26, 0xc1, 0xce, 0x7a, 0xe5, 0xc1, 0xa3, 0xb9, 0x91, 0x1f,
-	0x4f, 0xf6, 0x17, 0x25, 0x4d, 0xe8, 0x34, 0x36, 0xbe, 0x39, 0xd9, 0x5f, 0xcc, 0x07, 0xf4, 0xfd,
-	0xc9, 0xfe, 0x62, 0x26, 0xc5, 0x7b, 0xd9, 0x24, 0xe3, 0x9c, 0xe4, 0x29, 0x50, 0x8d, 0x4f, 0x1a,
-	0xa2, 0x2e, 0x71, 0x28, 0x92, 0xff, 0x96, 0xc0, 0xa5, 0x2d, 0x6a, 0x6e, 0x3a, 0x98, 0x61, 0xc8,
-	0xd0, 0x47, 0x98, 0xb5, 0x0d, 0x0f, 0xde, 0x85, 0xd6, 0xff, 0x0c, 0x83, 0x0f, 0x7a, 0x63, 0xf0,
-	0x4a, 0x31, 0x06, 0xf9, 0xf4, 0xe4, 0xcf, 0xc1, 0xd5, 0xae, 0x8c, 0x10, 0x99, 0xea, 0x26, 0x78,
-	0x56, 0x27, 0xb6, 0x6b, 0x21, 0x86, 0x76, 0x78, 0x67, 0xf9, 0xb9, 0x4f, 0xac, 0xd4, 0x94, 0xa0,
-	0xed, 0x94, 0xb0, 0xed, 0x94, 0xdb, 0x61, 0xdb, 0xad, 0x9f, 0xe3, 0x71, 0xdf, 0xff, 0x63, 0x4e,
-	0xd2, 0xce, 0x87, 0xaa, 0x9c, 0x29, 0xff, 0x30, 0x0a, 0x26, 0xb7, 0xa8, 0xb9, 0x8d, 0x98, 0x86,
-	0xee, 0x42, 0xcf, 0xd8, 0x6e, 0x43, 0x0f, 0x9d, 0x3a, 0xc0, 0x26, 0x78, 0xde, 0x40, 0x16, 0x32,
-	0x7d, 0x7b, 0x9e, 0xef, 0x68, 0x87, 0x72, 0x4f, 0x3e, 0xe0, 0x95, 0xf5, 0x65, 0x1e, 0xdd, 0xef,
-	0x8f, 0xe6, 0x2e, 0x07, 0x86, 0xa9, 0xf1, 0x85, 0x82, 0x89, 0x6a, 0x43, 0xd6, 0x56, 0xde, 0x47,
-	0x26, 0xd4, 0xf7, 0x36, 0x90, 0x7e, 0x78, 0xb0, 0x04, 0x84, 0xdf, 0x0d, 0xa4, 0x6b, 0x53, 0x91,
-	0xc1, 0x44, 0xe0, 0x8d, 0xf7, 0x7a, 0xd7, 0xe2, 0x7a, 0x71, 0x2d, 0xd2, 0x28, 0xc8, 0x97, 0xc1,
-	0x6c, 0x8e, 0x18, 0x75, 0xe7, 0x2f, 0x01, 0x70, 0x6b, 0x96, 0x45, 0x74, 0xc8, 0xd0, 0x6d, 0x72,
-	0x8b, 0x90, 0xd3, 0xef, 0xcc, 0x69, 0x30, 0xee, 0x12, 0x62, 0xed, 0x60, 0xc3, 0x47, 0xea, 0xac,
-	0x36, 0xc6, 0x8f, 0x9b, 0x46, 0xa2, 0x65, 0xcf, 0x0c, 0xde, 0xb2, 0xd5, 0x77, 0x01, 0xb0, 0xb1,
-	0x13, 0x94, 0x80, 0xce, 0x9c, 0xf5, 0xe3, 0x7b, 0x59, 0xd4, 0xe0, 0x52, 0xbe, 0x06, 0x9b, 0x0e,
-	0x4b, 0xa0, 0xbf, 0xe9, 0x30, 0xad, 0x62, 0x63, 0xc7, 0xc7, 0x83, 0x3e, 0x21, 0xe4, 0x69, 0xfc,
-	0xe4, 0x4f, 0x7d, 0xc8, 0xd3, 0xc4, 0xa8, 0xed, 0x9b, 0x60, 0x4c, 0x44, 0x2c, 0x0d, 0x1e, 0xb1,
-	0x50, 0x95, 0x8f, 0x46, 0xfd, 0xa9, 0xb2, 0x81, 0xa0, 0x70, 0xf2, 0xb6, 0x47, 0xec, 0xa7, 0x5b,
-	0xbb, 0x38, 0x8f, 0x33, 0x43, 0xe7, 0x11, 0x96, 0x50, 0x34, 0xc1, 0x90, 0x25, 0x5c, 0x3b, 0x8d,
-	0x09, 0x96, 0x87, 0x52, 0x4c, 0xb0, 0x3c, 0xe3, 0xbf, 0x98, 0x60, 0x3f, 0x07, 0x9f, 0x89, 0x26,
-	0xb1, 0x2c, 0xa4, 0xb3, 0xc0, 0x0b, 0xbf, 0xae, 0xf4, 0xa9, 0x15, 0xf4, 0x09, 0xf1, 0xcb, 0x47,
-	0x2e, 0xf0, 0xcb, 0x33, 0x12, 0xf8, 0x55, 0xf4, 0x80, 0x8b, 0x8c, 0x61, 0x6e, 0x43, 0xac, 0x2d,
-	0xff, 0x23, 0x81, 0x29, 0xee, 0xcc, 0x82, 0xd8, 0xbe, 0xc3, 0x63, 0x0a, 0xe1, 0xbb, 0x01, 0x26,
-	0xe3, 0xa1, 0x9d, 0x86, 0x6f, 0xe6, 0xf0, 0x60, 0x69, 0x4a, 0x98, 0xcb, 0xa0, 0x16, 0xa9, 0x84,
-	0xa8, 0x75, 0xad, 0xc2, 0xe8, 0xd0, 0x55, 0x68, 0xdc, 0xf4, 0xc1, 0xce, 0x45, 0xc6, 0xc1, 0x5e,
-	0x2d, 0x01, 0x76, 0x36, 0x4d, 0xf9, 0x13, 0x70, 0xa5, 0x1b, 0x3d, 0x82, 0x3a, 0x9e, 0xb4, 0xd2,
-	0xe0, 0x93, 0x56, 0xfe, 0x53, 0x02, 0x17, 0xb6, 0xa8, 0xa9, 0x21, 0x13, 0x53, 0x86, 0x3c, 0x7f,
-	0xd0, 0xbc, 0x06, 0x2a, 0xb0, 0xc3, 0xda, 0xc4, 0xc3, 0x6c, 0xaf, 0x10, 0xd0, 0x58, 0xb4, 0xda,
-	0x04, 0x17, 0x75, 0xe2, 0x30, 0x0f, 0xea, 0x2c, 0x03, 0x64, 0x6f, 0xf5, 0x0b, 0xa1, 0x46, 0x58,
-	0x8e, 0x79, 0x30, 0x61, 0x20, 0xaa, 0x7b, 0xd8, 0x65, 0x98, 0x38, 0xc1, 0x04, 0xd2, 0x92, 0xa4,
-	0xc6, 0x1a, 0x07, 0x38, 0x76, 0xcb, 0x81, 0x55, 0x8a, 0x81, 0x4d, 0x66, 0x28, 0xaf, 0x80, 0xe9,
-	0x0c, 0x29, 0x82, 0x33, 0x71, 0x89, 0xa4, 0xe4, 0x25, 0x92, 0x7f, 0x92, 0xc2, 0x4d, 0x84, 0xcb,
-	0xdf, 0x70, 0x60, 0xcb, 0x42, 0xc6, 0xd0, 0x58, 0xf5, 0x1c, 0xbe, 0x33, 0x60, 0x1c, 0x05, 0xb6,
-	0xfd, 0xdc, 0xcf, 0x69, 0xe1, 0xb1, 0xd1, 0xcc, 0xe7, 0x5d, 0x6e, 0x67, 0x48, 0xc4, 0x1b, 0xef,
-	0x0c, 0x09, 0x62, 0xb4, 0x33, 0xfc, 0x1a, 0x34, 0xc3, 0x87, 0xae, 0x01, 0x19, 0xba, 0xe5, 0x2f,
-	0xf9, 0x43, 0x27, 0xf8, 0x0e, 0x18, 0x0b, 0x9e, 0x09, 0x62, 0x67, 0xbd, 0xa6, 0xf4, 0x7b, 0x0e,
-	0x29, 0x81, 0xb7, 0x54, 0x87, 0x06, 0xea, 0x43, 0x96, 0x3b, 0x99, 0x83, 0x3c, 0xeb, 0x97, 0x3b,
-	0x49, 0x0a, 0x53, 0x5e, 0xf9, 0xab, 0x02, 0xce, 0x6c, 0x51, 0xb3, 0x8a, 0xc0, 0x78, 0xf8, 0x82,
-	0x59, 0xe8, 0x1f, 0x69, 0xfc, 0x12, 0xa8, 0x5d, 0x2f, 0x2b, 0x19, 0x75, 0xd7, 0x77, 0x12, 0xa8,
-	0x76, 0x79, 0x30, 0xac, 0x16, 0x1a, 0xca, 0x2b, 0xd5, 0xde, 0x18, 0x42, 0x29, 0x0a, 0xe4, 0x2b,
-	0xf0, 0x5c, 0x66, 0xa7, 0x56, 0x0b, 0xcd, 0xa5, 0x15, 0x6a, 0xaf, 0x0f, 0xa8, 0x90, 0xf4, 0x9d,
-	0x59, 0x4b, 0x8b, 0x7d, 0xa7, 0x15, 0x4a, 0xf8, 0xee, 0xb1, 0xa3, 0xf1, 0x02, 0x74, 0xd9, 0xad,
-	0x56, 0x4b, 0x54, 0x32, 0xab, 0x54, 0xa2, 0x00, 0x7d, 0x36, 0x0c, 0x1e, 0x48, 0x97, 0x9d, 0xa0,
-	0x38, 0x90, 0xbc, 0x52, 0x89, 0x40, 0xfa, 0x7c, 0xaa, 0xbf, 0x95, 0xc0, 0x64, 0xfe, 0xe3, 0xba,
-	0x52, 0x6c, 0x32, 0xab, 0x53, 0x6b, 0x0c, 0xae, 0x13, 0x45, 0xc1, 0xc0, 0xf9, 0xd4, 0x37, 0x68,
-	0xa9, 0xd0, 0x56, 0x52, 0xbc, 0xf6, 0xea, 0x40, 0xe2, 0x99, 0x5b, 0x90, 0x9c, 0xe7, 0xa5, 0x6e,
-	0x41, 0x42, 0xa1, 0xdc, 0x2d, 0xe8, 0x32, 0x6c, 0x79, 0xc6, 0xa9, 0x41, 0x5b, 0x9c, 0x71, 0x52,
-	0xbc, 0x44, 0xc6, 0xdd, 0xe6, 0x5d, 0xed, 0x99, 0xaf, 0xf9, 0x70, 0x5d, 0x7f, 0xeb, 0xc1, 0x51,
-	0x5d, 0x7a, 0x78, 0x54, 0x97, 0x1e, 0x1f, 0xd5, 0xa5, 0xfb, 0xc7, 0xf5, 0x91, 0x87, 0xc7, 0xf5,
-	0x91, 0xdf, 0x8e, 0xeb, 0x23, 0x1f, 0x5f, 0x0b, 0xcd, 0x36, 0xbb, 0xcf, 0x56, 0xb6, 0xe7, 0x22,
-	0xda, 0x1a, 0xf3, 0x17, 0xe0, 0xd5, 0x7f, 0x03, 0x00, 0x00, 0xff, 0xff, 0x44, 0x80, 0xfc, 0xa4,
-	0x0b, 0x13, 0x00, 0x00,
+	// 1515 bytes of a gzipped FileDescriptorProto
+	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0xd4, 0x58, 0xcb, 0x6f, 0xdc, 0x44,
+	0x18, 0x8f, 0x93, 0x34, 0x8f, 0x49, 0x5f, 0x59, 0xd2, 0x36, 0xd9, 0xb6, 0x9b, 0xd4, 0x2a, 0x52,
+	0x5a, 0x94, 0x75, 0x93, 0xb4, 0x45, 0x5a, 0x0a, 0x28, 0xd9, 0x14, 0x14, 0x20, 0x25, 0x38, 0xa5,
+	0x48, 0x08, 0x11, 0x66, 0xed, 0xc1, 0x3b, 0x60, 0x7b, 0x16, 0xcf, 0x6c, 0xda, 0x70, 0x42, 0x54,
+	0x42, 0x02, 0x71, 0x28, 0x47, 0x24, 0xfe, 0x00, 0x6e, 0xf4, 0x50, 0xfe, 0x02, 0x2e, 0x3d, 0x96,
+	0x0a, 0x24, 0xc4, 0xa1, 0x54, 0xed, 0xa1, 0x37, 0x2e, 0x48, 0xdc, 0x2a, 0x21, 0x8f, 0xc7, 0x5e,
+	0xbf, 0x76, 0xed, 0xdd, 0xa4, 0x55, 0xb9, 0x24, 0x3b, 0x8f, 0xdf, 0xcc, 0xf7, 0xfd, 0xbe, 0x6f,
+	0xbe, 0x87, 0xc1, 0xf3, 0x35, 0xb3, 0x89, 0xb4, 0x3a, 0x6e, 0x68, 0x75, 0x88, 0x6d, 0xc5, 0xc4,
+	0x9f, 0x35, 0xb1, 0x8e, 0xd9, 0xf6, 0x16, 0x6c, 0x9a, 0x4c, 0x61, 0xd7, 0xca, 0x0d, 0x87, 0x30,
+	0x52, 0x38, 0x16, 0xd9, 0x56, 0x8e, 0x6e, 0x2b, 0x8e, 0x43, 0x0b, 0xdb, 0x44, 0xe1, 0x7f, 0x3d,
+	0x40, 0xb1, 0xa4, 0x11, 0x6a, 0x11, 0xaa, 0xd4, 0x20, 0x45, 0xca, 0xd6, 0x7c, 0x0d, 0x31, 0x38,
+	0xaf, 0x68, 0x04, 0xdb, 0x62, 0xfd, 0x88, 0x58, 0xb7, 0xa8, 0xa1, 0x6c, 0xcd, 0xbb, 0xff, 0xc4,
+	0xc2, 0x94, 0xb7, 0xb0, 0xc9, 0x47, 0x8a, 0x37, 0x10, 0x4b, 0x13, 0x06, 0x31, 0x88, 0x37, 0xef,
+	0xfe, 0x12, 0xb3, 0xd3, 0x06, 0x21, 0x86, 0x89, 0x14, 0x3e, 0xaa, 0x35, 0x3f, 0x56, 0x18, 0xb6,
+	0x10, 0x65, 0xd0, 0x6a, 0x88, 0x0d, 0xb3, 0x1d, 0x55, 0xac, 0x41, 0xa6, 0xd5, 0xc5, 0xce, 0x53,
+	0x1d, 0x77, 0x36, 0xa0, 0x03, 0x2d, 0x21, 0x8b, 0x7c, 0x5f, 0x02, 0x60, 0x8d, 0x1a, 0x2b, 0xa8,
+	0x41, 0x28, 0x66, 0x85, 0x4b, 0x60, 0x7c, 0x0b, 0x9a, 0x58, 0x87, 0x8c, 0x38, 0x9b, 0x50, 0xd7,
+	0x1d, 0x44, 0xe9, 0xa4, 0x34, 0x23, 0xcd, 0x8e, 0x2e, 0x9f, 0xb8, 0x7b, 0x6b, 0xee, 0xb8, 0xd0,
+	0xe3, 0x8a, 0xbf, 0x67, 0xc9, 0xdb, 0xb2, 0xc1, 0x1c, 0x6c, 0x1b, 0xea, 0xc1, 0xad, 0xd8, 0x7c,
+	0xe1, 0x02, 0x18, 0x82, 0x16, 0x69, 0xda, 0x6c, 0xb2, 0x7f, 0x46, 0x9a, 0x1d, 0x5b, 0x98, 0x2a,
+	0x8b, 0x13, 0x5c, 0x3e, 0xcb, 0x82, 0xcf, 0x72, 0x95, 0x60, 0x7b, 0x79, 0xf4, 0xf6, 0xbd, 0xe9,
+	0xbe, 0x1f, 0x1f, 0xdd, 0x3c, 0x2d, 0xa9, 0x02, 0x53, 0x59, 0xf9, 0xf2, 0xd1, 0xcd, 0xd3, 0x49,
+	0x81, 0xbe, 0x79, 0x74, 0xf3, 0x74, 0x4c, 0xc5, 0x6b, 0x71, 0x25, 0x5b, 0x3a, 0xc9, 0x13, 0xa0,
+	0xd0, 0x1a, 0xa9, 0x88, 0x36, 0x88, 0x4d, 0x91, 0xfc, 0xaf, 0x04, 0x0e, 0xad, 0x51, 0x63, 0xd5,
+	0xc6, 0x0c, 0x43, 0x86, 0xde, 0xc3, 0xac, 0xae, 0x3b, 0xf0, 0x2a, 0x34, 0x9f, 0x31, 0x0e, 0xde,
+	0x6e, 0xcf, 0xc1, 0xd9, 0x6c, 0x0e, 0x92, 0xea, 0xc9, 0x9f, 0x80, 0xe3, 0xa9, 0x0b, 0x3e, 0x33,
+	0x85, 0x55, 0xb0, 0x4f, 0x23, 0x56, 0xc3, 0x44, 0x0c, 0x6d, 0xba, 0x3e, 0xc8, 0x75, 0x1f, 0x5b,
+	0x28, 0x96, 0x3d, 0x07, 0x2d, 0xfb, 0x0e, 0x5a, 0xbe, 0xec, 0x3b, 0xe8, 0xf2, 0x88, 0x2b, 0xf7,
+	0x8d, 0xbf, 0xa6, 0x25, 0x75, 0xaf, 0x0f, 0x75, 0x17, 0xe5, 0xef, 0xfb, 0xc1, 0xf8, 0x1a, 0x35,
+	0x36, 0x10, 0x53, 0xd1, 0x55, 0xe8, 0xe8, 0x1b, 0x75, 0xe8, 0xa0, 0x5d, 0x27, 0xd8, 0x00, 0x87,
+	0x75, 0x64, 0x22, 0x83, 0x9f, 0xe7, 0xf0, 0x8b, 0x36, 0xa9, 0x7b, 0x13, 0x27, 0x7c, 0x74, 0x79,
+	0xde, 0x95, 0xee, 0xcf, 0x7b, 0xd3, 0x47, 0xbd, 0x83, 0xa9, 0xfe, 0x69, 0x19, 0x13, 0xc5, 0x82,
+	0xac, 0x5e, 0x7e, 0x0b, 0x19, 0x50, 0xdb, 0x5e, 0x41, 0xda, 0xdd, 0x5b, 0x73, 0x40, 0xdc, 0xbb,
+	0x82, 0x34, 0x75, 0x22, 0x38, 0x30, 0x24, 0x78, 0xe5, 0xcd, 0xf6, 0xb6, 0x38, 0x93, 0x6d, 0x8b,
+	0x28, 0x0b, 0xf2, 0x51, 0x30, 0x95, 0x98, 0x0c, 0xbc, 0xf3, 0x6f, 0x8f, 0xb8, 0x25, 0xd3, 0x24,
+	0x1a, 0x64, 0xe8, 0x32, 0x59, 0x27, 0x64, 0xf7, 0x3d, 0xf3, 0x08, 0x18, 0x6e, 0x10, 0x62, 0x6e,
+	0x62, 0x9d, 0x33, 0x35, 0xa8, 0x0e, 0xb9, 0xc3, 0x55, 0x3d, 0xe4, 0xb2, 0x03, 0xdd, 0xbb, 0x6c,
+	0xe1, 0x0d, 0x00, 0x2c, 0x6c, 0x7b, 0x26, 0xa0, 0x93, 0x83, 0x5c, 0xbe, 0x17, 0x84, 0x0d, 0x0e,
+	0x25, 0x6d, 0xb0, 0x6a, 0xb3, 0x10, 0xfb, 0xab, 0x36, 0x53, 0x47, 0x2d, 0x6c, 0x73, 0x3e, 0x68,
+	0x61, 0x0a, 0x8c, 0xf0, 0xc8, 0xe6, 0xca, 0xb8, 0x87, 0xcb, 0x38, 0xcc, 0xc7, 0xab, 0xfa, 0x0e,
+	0xad, 0x11, 0xa5, 0x56, 0xfe, 0x88, 0x5b, 0x23, 0x3a, 0x19, 0xbc, 0x88, 0x2a, 0x18, 0x12, 0xca,
+	0x48, 0xdd, 0x2b, 0x23, 0xa0, 0xf2, 0xe3, 0x7e, 0x1e, 0x70, 0x56, 0x10, 0x14, 0x97, 0xbc, 0xe6,
+	0x10, 0xeb, 0xe9, 0x9a, 0xb5, 0xa5, 0xc7, 0x40, 0xcf, 0x7a, 0xf8, 0xd6, 0x15, 0xfe, 0xd1, 0xa3,
+	0x75, 0x97, 0x3c, 0x4f, 0xe9, 0x60, 0xdd, 0x9d, 0xc5, 0xbd, 0x24, 0xcb, 0x22, 0xee, 0x25, 0x17,
+	0x9e, 0x44, 0xdc, 0xfb, 0xd5, 0x4b, 0x2e, 0x55, 0x62, 0x9a, 0x48, 0x63, 0xde, 0x2d, 0xee, 0x23,
+	0xa7, 0x4f, 0xcd, 0xd6, 0x3b, 0xe4, 0x2f, 0x29, 0xb9, 0xe0, 0x2f, 0xb9, 0x10, 0xe2, 0x6f, 0x54,
+	0xf3, 0x56, 0x91, 0xde, 0xcb, 0x43, 0x69, 0xa1, 0xe5, 0xc7, 0x12, 0x98, 0x70, 0x2f, 0x33, 0x21,
+	0xb6, 0xae, 0xb8, 0x32, 0xf9, 0xf4, 0x5d, 0x04, 0xe3, 0xad, 0x50, 0x1f, 0xa5, 0x6f, 0xf2, 0xee,
+	0xad, 0xb9, 0x09, 0x71, 0x5c, 0x8c, 0xb5, 0x00, 0xe2, 0xb3, 0x96, 0x6a, 0x85, 0xfe, 0x9e, 0xad,
+	0x50, 0xb9, 0xc4, 0xc9, 0x4e, 0x48, 0xe6, 0x92, 0xbd, 0x98, 0x83, 0xec, 0xb8, 0x9a, 0xf2, 0x07,
+	0xe0, 0x58, 0xda, 0x7c, 0x40, 0x75, 0x2b, 0x3e, 0x4b, 0xdd, 0xc7, 0x67, 0xf9, 0x1f, 0x09, 0x1c,
+	0x58, 0xa3, 0x86, 0x8a, 0x0c, 0x4c, 0x19, 0x72, 0x78, 0x0c, 0x3a, 0x0f, 0x46, 0x61, 0x93, 0xd5,
+	0x89, 0x83, 0xd9, 0x76, 0x26, 0xa1, 0xad, 0xad, 0x85, 0x2a, 0x38, 0xa8, 0x11, 0x9b, 0x39, 0x50,
+	0x63, 0x31, 0x22, 0xdb, 0xc3, 0x0f, 0xf8, 0x08, 0xdf, 0x1c, 0x33, 0x60, 0x4c, 0x47, 0x54, 0x73,
+	0x70, 0x83, 0x61, 0x62, 0x7b, 0xc1, 0x49, 0x0d, 0x4f, 0x55, 0x96, 0x5c, 0x82, 0x5b, 0xd7, 0xba,
+	0xc4, 0x96, 0xb3, 0x89, 0x0d, 0x6b, 0x28, 0x2f, 0x80, 0x23, 0xb1, 0xa9, 0x80, 0xce, 0xd0, 0x23,
+	0x92, 0xc2, 0x8f, 0x48, 0xfe, 0x45, 0xf2, 0xeb, 0x17, 0x77, 0xff, 0x45, 0x1b, 0xd6, 0x4c, 0xa4,
+	0xf7, 0xcc, 0x55, 0xdb, 0xb8, 0x3c, 0x09, 0x86, 0x91, 0x77, 0x36, 0xd7, 0x7d, 0x44, 0xf5, 0x87,
+	0x95, 0x6a, 0x52, 0xef, 0x7c, 0x95, 0x46, 0x48, 0xde, 0x56, 0xa5, 0x11, 0x9a, 0x0c, 0x2a, 0x8d,
+	0xdf, 0x3d, 0x67, 0x78, 0xb7, 0xa1, 0x43, 0x86, 0xd6, 0x79, 0x6b, 0xd0, 0xb3, 0x82, 0xaf, 0x83,
+	0x21, 0xaf, 0xb9, 0x10, 0x95, 0xee, 0xc9, 0x72, 0xa7, 0x76, 0xab, 0xec, 0xdd, 0x16, 0xf1, 0x50,
+	0x0f, 0xde, 0xa3, 0xb9, 0xc3, 0x3a, 0xc8, 0x53, 0xdc, 0xdc, 0xe1, 0xa9, 0x40, 0xe5, 0x9f, 0xbd,
+	0xe2, 0x4a, 0x74, 0x04, 0x97, 0x09, 0x7f, 0x62, 0x5e, 0x68, 0xe1, 0x33, 0xdd, 0x85, 0x16, 0x01,
+	0x79, 0x42, 0xa1, 0x65, 0x67, 0xa5, 0x98, 0xa8, 0x91, 0x12, 0x7a, 0xe5, 0xf4, 0xa3, 0x28, 0x43,
+	0xf2, 0x79, 0xee, 0x47, 0xd1, 0xc9, 0xe0, 0x0d, 0x85, 0x53, 0xb9, 0x14, 0x49, 0xe5, 0xf2, 0x4f,
+	0x03, 0x3c, 0x9a, 0xfb, 0xad, 0x86, 0x9b, 0x78, 0x9f, 0x69, 0xca, 0xc3, 0xaa, 0x0c, 0x44, 0x54,
+	0x09, 0x55, 0x50, 0x83, 0xbd, 0x57, 0x50, 0xeb, 0x60, 0xac, 0x55, 0x41, 0xd1, 0xc9, 0x3d, 0x33,
+	0x03, 0xb3, 0x63, 0x0b, 0xa7, 0x32, 0xde, 0x0a, 0x21, 0xe6, 0x1a, 0xb6, 0xb1, 0xd5, 0xb4, 0x96,
+	0x07, 0xdd, 0x4b, 0x55, 0x10, 0x94, 0x51, 0xad, 0xfc, 0x93, 0x62, 0xe6, 0x1c, 0xf9, 0x27, 0x61,
+	0x18, 0xf9, 0xba, 0xc4, 0x13, 0x50, 0x62, 0x21, 0xb0, 0xf6, 0xab, 0x60, 0x50, 0x83, 0xb4, 0xde,
+	0x4b, 0x9a, 0xe7, 0xc0, 0x82, 0x0c, 0xf6, 0xa1, 0x6b, 0x98, 0x6d, 0x06, 0x44, 0x7b, 0x11, 0x71,
+	0xcc, 0x9d, 0x5c, 0x16, 0x7e, 0xf3, 0x43, 0x3f, 0x38, 0xec, 0xa7, 0xc1, 0xa0, 0x7d, 0x0f, 0xd5,
+	0x01, 0xff, 0x27, 0xcf, 0xa9, 0xac, 0xb7, 0x37, 0xd1, 0xb9, 0x9c, 0x25, 0x42, 0x94, 0x03, 0xf9,
+	0x43, 0x50, 0x4a, 0x5f, 0xd9, 0xa5, 0x32, 0xe1, 0x37, 0x89, 0x87, 0xd0, 0x0d, 0xc4, 0x56, 0xbc,
+	0xc2, 0x06, 0x13, 0x9b, 0x56, 0x4d, 0x42, 0x91, 0xbe, 0xeb, 0x65, 0xec, 0x61, 0x30, 0xa4, 0xf1,
+	0x93, 0x39, 0xfb, 0x23, 0xaa, 0x18, 0x55, 0xde, 0x69, 0x5f, 0xc5, 0x9e, 0xcf, 0x95, 0x07, 0x13,
+	0xa2, 0xcb, 0x27, 0xc0, 0x74, 0x9b, 0x25, 0x9f, 0xb7, 0x85, 0xef, 0xf6, 0x83, 0x81, 0x35, 0x6a,
+	0x14, 0x10, 0x18, 0xf6, 0x3f, 0x8c, 0xcd, 0x76, 0x7e, 0x9e, 0xad, 0xb8, 0x58, 0x3c, 0x93, 0x77,
+	0x67, 0x60, 0xa6, 0xaf, 0x24, 0x50, 0x48, 0xf9, 0x0e, 0xb5, 0x98, 0x79, 0x50, 0x12, 0x54, 0x7c,
+	0xa9, 0x07, 0x50, 0x20, 0xc8, 0xe7, 0x60, 0x7f, 0xec, 0x53, 0x8d, 0x92, 0x79, 0x5c, 0x14, 0x50,
+	0x7c, 0xb1, 0x4b, 0x40, 0xf8, 0xee, 0xd8, 0xd7, 0x8e, 0xec, 0xbb, 0xa3, 0x80, 0x1c, 0x77, 0xb7,
+	0xe9, 0xef, 0x5d, 0x03, 0xa4, 0xf4, 0xe5, 0x8b, 0x39, 0x2c, 0x19, 0x07, 0xe5, 0x30, 0x40, 0x87,
+	0x16, 0xd4, 0x15, 0x24, 0xa5, 0x69, 0xcc, 0x16, 0x24, 0x09, 0xca, 0x21, 0x48, 0x87, 0x5e, 0xee,
+	0xba, 0x04, 0xc6, 0x93, 0xdd, 0xd7, 0x42, 0xf6, 0x91, 0x71, 0x4c, 0xb1, 0xd2, 0x3d, 0x26, 0xec,
+	0x13, 0xb1, 0x22, 0x4d, 0xc9, 0xfb, 0xb8, 0x04, 0x20, 0x87, 0x4f, 0xb4, 0xa9, 0x67, 0x5c, 0x06,
+	0x92, 0x15, 0x4b, 0x36, 0x03, 0x09, 0x4c, 0x0e, 0x06, 0xda, 0xe7, 0xd9, 0xaf, 0x25, 0xf0, 0x5c,
+	0x5a, 0xfe, 0x3b, 0x9b, 0x8f, 0xd5, 0x28, 0xaa, 0x78, 0xa1, 0x17, 0x54, 0x20, 0xcb, 0xb7, 0x12,
+	0x98, 0x48, 0x4d, 0x06, 0xe7, 0xf2, 0xbc, 0xf9, 0x04, 0xac, 0xf8, 0x72, 0x4f, 0xb0, 0x40, 0x1c,
+	0x06, 0xf6, 0x46, 0x3a, 0xd8, 0xb9, 0xcc, 0xe3, 0xc2, 0xdb, 0x8b, 0xe7, 0xba, 0xda, 0x1e, 0x0b,
+	0x91, 0xe1, 0x6e, 0x30, 0x57, 0x88, 0x0c, 0x01, 0xf2, 0x85, 0xc8, 0x94, 0x56, 0xcd, 0xd5, 0x38,
+	0xd2, 0xa6, 0x65, 0x6b, 0x1c, 0xde, 0x9e, 0x43, 0xe3, 0xb4, 0x6e, 0xa9, 0xb8, 0xe7, 0x0b, 0xb7,
+	0x2a, 0x58, 0x7e, 0xe5, 0xf6, 0x83, 0x92, 0x74, 0xe7, 0x41, 0x49, 0xba, 0xff, 0xa0, 0x24, 0xdd,
+	0x78, 0x58, 0xea, 0xbb, 0xf3, 0xb0, 0xd4, 0xf7, 0xc7, 0xc3, 0x52, 0xdf, 0xfb, 0x27, 0xfd, 0x63,
+	0xab, 0xe9, 0x89, 0x98, 0x6d, 0x37, 0x10, 0xad, 0x0d, 0xf1, 0xcf, 0x67, 0x8b, 0xff, 0x05, 0x00,
+	0x00, 0xff, 0xff, 0x25, 0x9f, 0x20, 0x7e, 0xa9, 0x1b, 0x00, 0x00,
 }
 
 // Reference imports to suppress errors if they are not otherwise used.
@@ -1176,14 +1654,16 @@ type MsgClient interface {
 	// through to delegators. This is the only vault parameter a validator can
 	// change in stage 1 of the LPV rollout.
 	SetRewardShare(ctx context.Context, in *MsgSetRewardShare, opts ...grpc.CallOption) (*MsgSetRewardShareResponse, error)
-	// AllocateToPool moves active vault balance into a registered liquidity
+	// AllocateToPool moves vault cash, the operator's own or a batch of
+	// deposits, into a registered liquidity
 	// pool. The resulting pool position counts toward the composite score at
 	// its current value.
 	AllocateToPool(ctx context.Context, in *MsgAllocateToPool, opts ...grpc.CallOption) (*MsgAllocateToPoolResponse, error)
 	// DeallocateFromPool requests removal of liquidity from a pool. The
 	// liquidity keeps earning (and counting toward the composite score) until
 	// the universal deallocation grace period ends; the withdrawn funds then
-	// go to the validator's own account, leaving the vault.
+	// go to the validator's own account, leaving the vault, or back to the
+	// batch the shares belong to.
 	DeallocateFromPool(ctx context.Context, in *MsgDeallocateFromPool, opts ...grpc.CallOption) (*MsgDeallocateFromPoolResponse, error)
 	// CollectPoolRewards pulls the accrued liquidity fees for the module's
 	// position in a pool and credits them to its validators pro rata by shares.
@@ -1193,6 +1673,19 @@ type MsgClient interface {
 	// ClaimVaultRewards pays out a delegator's accrued vault rewards for one
 	// validator.
 	ClaimVaultRewards(ctx context.Context, in *MsgClaimVaultRewards, opts ...grpc.CallOption) (*MsgClaimVaultRewardsResponse, error)
+	// DepositToVault puts a delegator's own money into a validator's vault,
+	// accepting that the validator invests it in liquidity pools and that its
+	// value can fall.
+	DepositToVault(ctx context.Context, in *MsgDepositToVault, opts ...grpc.CallOption) (*MsgDepositToVaultResponse, error)
+	// WithdrawFromVault takes a depositor's exact slice of a batch out: cash
+	// after the withdrawal grace period, pool positions after the deallocation
+	// grace period.
+	WithdrawFromVault(ctx context.Context, in *MsgWithdrawFromVault, opts ...grpc.CallOption) (*MsgWithdrawFromVaultResponse, error)
+	// ClaimDepositRewards pays out a depositor's accrued fees from one batch.
+	ClaimDepositRewards(ctx context.Context, in *MsgClaimDepositRewards, opts ...grpc.CallOption) (*MsgClaimDepositRewardsResponse, error)
+	// SetDelegationsClosed lets a validator with enough stake refuse, or accept
+	// again, new regular delegations. Vault deposits are unaffected.
+	SetDelegationsClosed(ctx context.Context, in *MsgSetDelegationsClosed, opts ...grpc.CallOption) (*MsgSetDelegationsClosedResponse, error)
 	// RegisterPool registers a liquidity pool contract that vaults may supply
 	// liquidity to. Governance gated.
 	RegisterPool(ctx context.Context, in *MsgRegisterPool, opts ...grpc.CallOption) (*MsgRegisterPoolResponse, error)
@@ -1275,6 +1768,42 @@ func (c *msgClient) ClaimVaultRewards(ctx context.Context, in *MsgClaimVaultRewa
 	return out, nil
 }
 
+func (c *msgClient) DepositToVault(ctx context.Context, in *MsgDepositToVault, opts ...grpc.CallOption) (*MsgDepositToVaultResponse, error) {
+	out := new(MsgDepositToVaultResponse)
+	err := c.cc.Invoke(ctx, "/bluechipchain.liquidityvault.Msg/DepositToVault", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *msgClient) WithdrawFromVault(ctx context.Context, in *MsgWithdrawFromVault, opts ...grpc.CallOption) (*MsgWithdrawFromVaultResponse, error) {
+	out := new(MsgWithdrawFromVaultResponse)
+	err := c.cc.Invoke(ctx, "/bluechipchain.liquidityvault.Msg/WithdrawFromVault", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *msgClient) ClaimDepositRewards(ctx context.Context, in *MsgClaimDepositRewards, opts ...grpc.CallOption) (*MsgClaimDepositRewardsResponse, error) {
+	out := new(MsgClaimDepositRewardsResponse)
+	err := c.cc.Invoke(ctx, "/bluechipchain.liquidityvault.Msg/ClaimDepositRewards", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *msgClient) SetDelegationsClosed(ctx context.Context, in *MsgSetDelegationsClosed, opts ...grpc.CallOption) (*MsgSetDelegationsClosedResponse, error) {
+	out := new(MsgSetDelegationsClosedResponse)
+	err := c.cc.Invoke(ctx, "/bluechipchain.liquidityvault.Msg/SetDelegationsClosed", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *msgClient) RegisterPool(ctx context.Context, in *MsgRegisterPool, opts ...grpc.CallOption) (*MsgRegisterPoolResponse, error) {
 	out := new(MsgRegisterPoolResponse)
 	err := c.cc.Invoke(ctx, "/bluechipchain.liquidityvault.Msg/RegisterPool", in, out, opts...)
@@ -1316,14 +1845,16 @@ type MsgServer interface {
 	// through to delegators. This is the only vault parameter a validator can
 	// change in stage 1 of the LPV rollout.
 	SetRewardShare(context.Context, *MsgSetRewardShare) (*MsgSetRewardShareResponse, error)
-	// AllocateToPool moves active vault balance into a registered liquidity
+	// AllocateToPool moves vault cash, the operator's own or a batch of
+	// deposits, into a registered liquidity
 	// pool. The resulting pool position counts toward the composite score at
 	// its current value.
 	AllocateToPool(context.Context, *MsgAllocateToPool) (*MsgAllocateToPoolResponse, error)
 	// DeallocateFromPool requests removal of liquidity from a pool. The
 	// liquidity keeps earning (and counting toward the composite score) until
 	// the universal deallocation grace period ends; the withdrawn funds then
-	// go to the validator's own account, leaving the vault.
+	// go to the validator's own account, leaving the vault, or back to the
+	// batch the shares belong to.
 	DeallocateFromPool(context.Context, *MsgDeallocateFromPool) (*MsgDeallocateFromPoolResponse, error)
 	// CollectPoolRewards pulls the accrued liquidity fees for the module's
 	// position in a pool and credits them to its validators pro rata by shares.
@@ -1333,6 +1864,19 @@ type MsgServer interface {
 	// ClaimVaultRewards pays out a delegator's accrued vault rewards for one
 	// validator.
 	ClaimVaultRewards(context.Context, *MsgClaimVaultRewards) (*MsgClaimVaultRewardsResponse, error)
+	// DepositToVault puts a delegator's own money into a validator's vault,
+	// accepting that the validator invests it in liquidity pools and that its
+	// value can fall.
+	DepositToVault(context.Context, *MsgDepositToVault) (*MsgDepositToVaultResponse, error)
+	// WithdrawFromVault takes a depositor's exact slice of a batch out: cash
+	// after the withdrawal grace period, pool positions after the deallocation
+	// grace period.
+	WithdrawFromVault(context.Context, *MsgWithdrawFromVault) (*MsgWithdrawFromVaultResponse, error)
+	// ClaimDepositRewards pays out a depositor's accrued fees from one batch.
+	ClaimDepositRewards(context.Context, *MsgClaimDepositRewards) (*MsgClaimDepositRewardsResponse, error)
+	// SetDelegationsClosed lets a validator with enough stake refuse, or accept
+	// again, new regular delegations. Vault deposits are unaffected.
+	SetDelegationsClosed(context.Context, *MsgSetDelegationsClosed) (*MsgSetDelegationsClosedResponse, error)
 	// RegisterPool registers a liquidity pool contract that vaults may supply
 	// liquidity to. Governance gated.
 	RegisterPool(context.Context, *MsgRegisterPool) (*MsgRegisterPoolResponse, error)
@@ -1368,6 +1912,18 @@ func (*UnimplementedMsgServer) CollectPoolRewards(ctx context.Context, req *MsgC
 }
 func (*UnimplementedMsgServer) ClaimVaultRewards(ctx context.Context, req *MsgClaimVaultRewards) (*MsgClaimVaultRewardsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ClaimVaultRewards not implemented")
+}
+func (*UnimplementedMsgServer) DepositToVault(ctx context.Context, req *MsgDepositToVault) (*MsgDepositToVaultResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DepositToVault not implemented")
+}
+func (*UnimplementedMsgServer) WithdrawFromVault(ctx context.Context, req *MsgWithdrawFromVault) (*MsgWithdrawFromVaultResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method WithdrawFromVault not implemented")
+}
+func (*UnimplementedMsgServer) ClaimDepositRewards(ctx context.Context, req *MsgClaimDepositRewards) (*MsgClaimDepositRewardsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ClaimDepositRewards not implemented")
+}
+func (*UnimplementedMsgServer) SetDelegationsClosed(ctx context.Context, req *MsgSetDelegationsClosed) (*MsgSetDelegationsClosedResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SetDelegationsClosed not implemented")
 }
 func (*UnimplementedMsgServer) RegisterPool(ctx context.Context, req *MsgRegisterPool) (*MsgRegisterPoolResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method RegisterPool not implemented")
@@ -1509,6 +2065,78 @@ func _Msg_ClaimVaultRewards_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Msg_DepositToVault_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgDepositToVault)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).DepositToVault(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/bluechipchain.liquidityvault.Msg/DepositToVault",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).DepositToVault(ctx, req.(*MsgDepositToVault))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Msg_WithdrawFromVault_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgWithdrawFromVault)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).WithdrawFromVault(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/bluechipchain.liquidityvault.Msg/WithdrawFromVault",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).WithdrawFromVault(ctx, req.(*MsgWithdrawFromVault))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Msg_ClaimDepositRewards_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgClaimDepositRewards)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).ClaimDepositRewards(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/bluechipchain.liquidityvault.Msg/ClaimDepositRewards",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).ClaimDepositRewards(ctx, req.(*MsgClaimDepositRewards))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Msg_SetDelegationsClosed_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgSetDelegationsClosed)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).SetDelegationsClosed(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/bluechipchain.liquidityvault.Msg/SetDelegationsClosed",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).SetDelegationsClosed(ctx, req.(*MsgSetDelegationsClosed))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Msg_RegisterPool_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(MsgRegisterPool)
 	if err := dec(in); err != nil {
@@ -1595,6 +2223,22 @@ var _Msg_serviceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ClaimVaultRewards",
 			Handler:    _Msg_ClaimVaultRewards_Handler,
+		},
+		{
+			MethodName: "DepositToVault",
+			Handler:    _Msg_DepositToVault_Handler,
+		},
+		{
+			MethodName: "WithdrawFromVault",
+			Handler:    _Msg_WithdrawFromVault_Handler,
+		},
+		{
+			MethodName: "ClaimDepositRewards",
+			Handler:    _Msg_ClaimDepositRewards_Handler,
+		},
+		{
+			MethodName: "SetDelegationsClosed",
+			Handler:    _Msg_SetDelegationsClosed_Handler,
 		},
 		{
 			MethodName: "RegisterPool",
@@ -1830,6 +2474,11 @@ func (m *MsgAllocateToPool) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	_ = i
 	var l int
 	_ = l
+	if m.BatchId != 0 {
+		i = encodeVarintTx(dAtA, i, uint64(m.BatchId))
+		i--
+		dAtA[i] = 0x28
+	}
 	{
 		size := m.MinShares.Size()
 		i -= size
@@ -1918,6 +2567,11 @@ func (m *MsgDeallocateFromPool) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	_ = i
 	var l int
 	_ = l
+	if m.BatchId != 0 {
+		i = encodeVarintTx(dAtA, i, uint64(m.BatchId))
+		i--
+		dAtA[i] = 0x28
+	}
 	{
 		size := m.MinAmount.Size()
 		i -= size
@@ -2325,6 +2979,323 @@ func (m *MsgUpdateParamsResponse) MarshalToSizedBuffer(dAtA []byte) (int, error)
 	return len(dAtA) - i, nil
 }
 
+func (m *MsgDepositToVault) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgDepositToVault) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgDepositToVault) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	{
+		size, err := m.Amount.MarshalToSizedBuffer(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = encodeVarintTx(dAtA, i, uint64(size))
+	}
+	i--
+	dAtA[i] = 0x1a
+	if len(m.ValidatorAddress) > 0 {
+		i -= len(m.ValidatorAddress)
+		copy(dAtA[i:], m.ValidatorAddress)
+		i = encodeVarintTx(dAtA, i, uint64(len(m.ValidatorAddress)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.DepositorAddress) > 0 {
+		i -= len(m.DepositorAddress)
+		copy(dAtA[i:], m.DepositorAddress)
+		i = encodeVarintTx(dAtA, i, uint64(len(m.DepositorAddress)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgDepositToVaultResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgDepositToVaultResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgDepositToVaultResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.BatchId != 0 {
+		i = encodeVarintTx(dAtA, i, uint64(m.BatchId))
+		i--
+		dAtA[i] = 0x8
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgWithdrawFromVault) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgWithdrawFromVault) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgWithdrawFromVault) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.MinAmounts) > 0 {
+		for iNdEx := len(m.MinAmounts) - 1; iNdEx >= 0; iNdEx-- {
+			{
+				size, err := m.MinAmounts[iNdEx].MarshalToSizedBuffer(dAtA[:i])
+				if err != nil {
+					return 0, err
+				}
+				i -= size
+				i = encodeVarintTx(dAtA, i, uint64(size))
+			}
+			i--
+			dAtA[i] = 0x2a
+		}
+	}
+	{
+		size := m.Shares.Size()
+		i -= size
+		if _, err := m.Shares.MarshalTo(dAtA[i:]); err != nil {
+			return 0, err
+		}
+		i = encodeVarintTx(dAtA, i, uint64(size))
+	}
+	i--
+	dAtA[i] = 0x22
+	if m.BatchId != 0 {
+		i = encodeVarintTx(dAtA, i, uint64(m.BatchId))
+		i--
+		dAtA[i] = 0x18
+	}
+	if len(m.ValidatorAddress) > 0 {
+		i -= len(m.ValidatorAddress)
+		copy(dAtA[i:], m.ValidatorAddress)
+		i = encodeVarintTx(dAtA, i, uint64(len(m.ValidatorAddress)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.DepositorAddress) > 0 {
+		i -= len(m.DepositorAddress)
+		copy(dAtA[i:], m.DepositorAddress)
+		i = encodeVarintTx(dAtA, i, uint64(len(m.DepositorAddress)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgWithdrawFromVaultResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgWithdrawFromVaultResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgWithdrawFromVaultResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.ExitBatchId != 0 {
+		i = encodeVarintTx(dAtA, i, uint64(m.ExitBatchId))
+		i--
+		dAtA[i] = 0x10
+	}
+	{
+		size := m.Cash.Size()
+		i -= size
+		if _, err := m.Cash.MarshalTo(dAtA[i:]); err != nil {
+			return 0, err
+		}
+		i = encodeVarintTx(dAtA, i, uint64(size))
+	}
+	i--
+	dAtA[i] = 0xa
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgClaimDepositRewards) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgClaimDepositRewards) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgClaimDepositRewards) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.BatchId != 0 {
+		i = encodeVarintTx(dAtA, i, uint64(m.BatchId))
+		i--
+		dAtA[i] = 0x18
+	}
+	if len(m.ValidatorAddress) > 0 {
+		i -= len(m.ValidatorAddress)
+		copy(dAtA[i:], m.ValidatorAddress)
+		i = encodeVarintTx(dAtA, i, uint64(len(m.ValidatorAddress)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.DepositorAddress) > 0 {
+		i -= len(m.DepositorAddress)
+		copy(dAtA[i:], m.DepositorAddress)
+		i = encodeVarintTx(dAtA, i, uint64(len(m.DepositorAddress)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgClaimDepositRewardsResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgClaimDepositRewardsResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgClaimDepositRewardsResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	{
+		size, err := m.Amount.MarshalToSizedBuffer(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = encodeVarintTx(dAtA, i, uint64(size))
+	}
+	i--
+	dAtA[i] = 0xa
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgSetDelegationsClosed) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgSetDelegationsClosed) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgSetDelegationsClosed) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.Closed {
+		i--
+		if m.Closed {
+			dAtA[i] = 1
+		} else {
+			dAtA[i] = 0
+		}
+		i--
+		dAtA[i] = 0x10
+	}
+	if len(m.ValidatorAddress) > 0 {
+		i -= len(m.ValidatorAddress)
+		copy(dAtA[i:], m.ValidatorAddress)
+		i = encodeVarintTx(dAtA, i, uint64(len(m.ValidatorAddress)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgSetDelegationsClosedResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgSetDelegationsClosedResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgSetDelegationsClosedResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	return len(dAtA) - i, nil
+}
+
 func encodeVarintTx(dAtA []byte, offset int, v uint64) int {
 	offset -= sovTx(v)
 	base := offset
@@ -2427,6 +3398,9 @@ func (m *MsgAllocateToPool) Size() (n int) {
 	n += 1 + l + sovTx(uint64(l))
 	l = m.MinShares.Size()
 	n += 1 + l + sovTx(uint64(l))
+	if m.BatchId != 0 {
+		n += 1 + sovTx(uint64(m.BatchId))
+	}
 	return n
 }
 
@@ -2458,6 +3432,9 @@ func (m *MsgDeallocateFromPool) Size() (n int) {
 	n += 1 + l + sovTx(uint64(l))
 	l = m.MinAmount.Size()
 	n += 1 + l + sovTx(uint64(l))
+	if m.BatchId != 0 {
+		n += 1 + sovTx(uint64(m.BatchId))
+	}
 	return n
 }
 
@@ -2604,6 +3581,135 @@ func (m *MsgUpdateParams) Size() (n int) {
 }
 
 func (m *MsgUpdateParamsResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	return n
+}
+
+func (m *MsgDepositToVault) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.DepositorAddress)
+	if l > 0 {
+		n += 1 + l + sovTx(uint64(l))
+	}
+	l = len(m.ValidatorAddress)
+	if l > 0 {
+		n += 1 + l + sovTx(uint64(l))
+	}
+	l = m.Amount.Size()
+	n += 1 + l + sovTx(uint64(l))
+	return n
+}
+
+func (m *MsgDepositToVaultResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	if m.BatchId != 0 {
+		n += 1 + sovTx(uint64(m.BatchId))
+	}
+	return n
+}
+
+func (m *MsgWithdrawFromVault) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.DepositorAddress)
+	if l > 0 {
+		n += 1 + l + sovTx(uint64(l))
+	}
+	l = len(m.ValidatorAddress)
+	if l > 0 {
+		n += 1 + l + sovTx(uint64(l))
+	}
+	if m.BatchId != 0 {
+		n += 1 + sovTx(uint64(m.BatchId))
+	}
+	l = m.Shares.Size()
+	n += 1 + l + sovTx(uint64(l))
+	if len(m.MinAmounts) > 0 {
+		for _, e := range m.MinAmounts {
+			l = e.Size()
+			n += 1 + l + sovTx(uint64(l))
+		}
+	}
+	return n
+}
+
+func (m *MsgWithdrawFromVaultResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = m.Cash.Size()
+	n += 1 + l + sovTx(uint64(l))
+	if m.ExitBatchId != 0 {
+		n += 1 + sovTx(uint64(m.ExitBatchId))
+	}
+	return n
+}
+
+func (m *MsgClaimDepositRewards) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.DepositorAddress)
+	if l > 0 {
+		n += 1 + l + sovTx(uint64(l))
+	}
+	l = len(m.ValidatorAddress)
+	if l > 0 {
+		n += 1 + l + sovTx(uint64(l))
+	}
+	if m.BatchId != 0 {
+		n += 1 + sovTx(uint64(m.BatchId))
+	}
+	return n
+}
+
+func (m *MsgClaimDepositRewardsResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = m.Amount.Size()
+	n += 1 + l + sovTx(uint64(l))
+	return n
+}
+
+func (m *MsgSetDelegationsClosed) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.ValidatorAddress)
+	if l > 0 {
+		n += 1 + l + sovTx(uint64(l))
+	}
+	if m.Closed {
+		n += 2
+	}
+	return n
+}
+
+func (m *MsgSetDelegationsClosedResponse) Size() (n int) {
 	if m == nil {
 		return 0
 	}
@@ -3294,6 +4400,25 @@ func (m *MsgAllocateToPool) Unmarshal(dAtA []byte) error {
 				return err
 			}
 			iNdEx = postIndex
+		case 5:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field BatchId", wireType)
+			}
+			m.BatchId = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.BatchId |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
 		default:
 			iNdEx = preIndex
 			skippy, err := skipTx(dAtA[iNdEx:])
@@ -3547,6 +4672,25 @@ func (m *MsgDeallocateFromPool) Unmarshal(dAtA []byte) error {
 				return err
 			}
 			iNdEx = postIndex
+		case 5:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field BatchId", wireType)
+			}
+			m.BatchId = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.BatchId |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
 		default:
 			iNdEx = preIndex
 			skippy, err := skipTx(dAtA[iNdEx:])
@@ -4561,6 +5705,894 @@ func (m *MsgUpdateParamsResponse) Unmarshal(dAtA []byte) error {
 		}
 		if fieldNum <= 0 {
 			return fmt.Errorf("proto: MsgUpdateParamsResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		default:
+			iNdEx = preIndex
+			skippy, err := skipTx(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthTx
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgDepositToVault) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowTx
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgDepositToVault: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgDepositToVault: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field DepositorAddress", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTx
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTx
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.DepositorAddress = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field ValidatorAddress", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTx
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTx
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.ValidatorAddress = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 3:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Amount", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthTx
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthTx
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if err := m.Amount.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipTx(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthTx
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgDepositToVaultResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowTx
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgDepositToVaultResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgDepositToVaultResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field BatchId", wireType)
+			}
+			m.BatchId = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.BatchId |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		default:
+			iNdEx = preIndex
+			skippy, err := skipTx(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthTx
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgWithdrawFromVault) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowTx
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgWithdrawFromVault: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgWithdrawFromVault: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field DepositorAddress", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTx
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTx
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.DepositorAddress = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field ValidatorAddress", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTx
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTx
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.ValidatorAddress = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 3:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field BatchId", wireType)
+			}
+			m.BatchId = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.BatchId |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 4:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Shares", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTx
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTx
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if err := m.Shares.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		case 5:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field MinAmounts", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthTx
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthTx
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.MinAmounts = append(m.MinAmounts, PoolMinimum{})
+			if err := m.MinAmounts[len(m.MinAmounts)-1].Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipTx(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthTx
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgWithdrawFromVaultResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowTx
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgWithdrawFromVaultResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgWithdrawFromVaultResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Cash", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTx
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTx
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if err := m.Cash.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		case 2:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field ExitBatchId", wireType)
+			}
+			m.ExitBatchId = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.ExitBatchId |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		default:
+			iNdEx = preIndex
+			skippy, err := skipTx(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthTx
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgClaimDepositRewards) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowTx
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgClaimDepositRewards: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgClaimDepositRewards: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field DepositorAddress", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTx
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTx
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.DepositorAddress = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field ValidatorAddress", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTx
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTx
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.ValidatorAddress = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 3:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field BatchId", wireType)
+			}
+			m.BatchId = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.BatchId |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		default:
+			iNdEx = preIndex
+			skippy, err := skipTx(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthTx
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgClaimDepositRewardsResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowTx
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgClaimDepositRewardsResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgClaimDepositRewardsResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Amount", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthTx
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthTx
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if err := m.Amount.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipTx(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthTx
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgSetDelegationsClosed) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowTx
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgSetDelegationsClosed: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgSetDelegationsClosed: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field ValidatorAddress", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTx
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTx
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.ValidatorAddress = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Closed", wireType)
+			}
+			var v int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				v |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			m.Closed = bool(v != 0)
+		default:
+			iNdEx = preIndex
+			skippy, err := skipTx(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthTx
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgSetDelegationsClosedResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowTx
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgSetDelegationsClosedResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgSetDelegationsClosedResponse: illegal tag %d (wire type %d)", fieldNum, wire)
 		}
 		switch fieldNum {
 		default:

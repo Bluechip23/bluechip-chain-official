@@ -27,4 +27,7 @@ var (
 	ErrSlippage                 = sdkerrors.Register(ModuleName, 1116, "pool result is below the requested minimum")
 	ErrReentrantCall            = sdkerrors.Register(ModuleName, 1117, "vault messages are not allowed while a pool contract call is running")
 	ErrPoolUndercollateralized  = sdkerrors.Register(ModuleName, 1118, "pool holds less liquidity than the shares issued against it")
+	ErrDelegationsClosed        = sdkerrors.Register(ModuleName, 1119, "validator does not accept regular delegations")
+	ErrBatchNotFound            = sdkerrors.Register(ModuleName, 1120, "vault has no such batch")
+	ErrDepositNotFound          = sdkerrors.Register(ModuleName, 1121, "no deposit in this batch")
 )

@@ -9,19 +9,28 @@ import (
 	"bluechipChain/x/liquidityvault/types"
 )
 
-// ImportPositions writes genesis positions and rebuilds each pool's total
-// shares from them.
-func (k Keeper) ImportPositions(ctx context.Context, positions []types.PoolPosition) error {
+// ImportPositions writes genesis positions, the operators' and the batches',
+// and rebuilds each pool's total shares from them.
+func (k Keeper) ImportPositions(ctx context.Context, positions []types.PoolPosition, batchPositions []types.BatchPosition) error {
 	totals := make(map[uint64]math.Int)
+	add := func(poolID uint64, shares math.Int) {
+		total, ok := totals[poolID]
+		if !ok {
+			total = math.ZeroInt()
+		}
+		totals[poolID] = total.Add(shares)
+	}
 	for _, position := range positions {
 		if err := k.setPosition(ctx, position); err != nil {
 			return err
 		}
-		total, ok := totals[position.PoolId]
-		if !ok {
-			total = math.ZeroInt()
+		add(position.PoolId, position.Shares)
+	}
+	for _, position := range batchPositions {
+		if err := k.setBatchPosition(ctx, position); err != nil {
+			return err
 		}
-		totals[position.PoolId] = total.Add(position.Shares)
+		add(position.PoolId, position.Shares)
 	}
 	for poolID, total := range totals {
 		if err := k.setPoolTotalShares(ctx, poolID, total); err != nil {
@@ -60,10 +69,11 @@ func (k Keeper) ImportValuePostSchedule(ctx context.Context, vaults []types.Vaul
 }
 
 // ImportPendingDeallocations writes genesis queue entries and rebuilds the
-// per-(validator, pool) pending-share reservations from them.
+// per-(fund, pool) pending-share reservations from them.
 func (k Keeper) ImportPendingDeallocations(ctx context.Context, deallocations []types.PendingDeallocation) error {
 	type pairKey struct {
 		validator string
+		batchID   uint64
 		poolID    uint64
 	}
 	reservations := make(map[pairKey]math.Int)
@@ -71,7 +81,7 @@ func (k Keeper) ImportPendingDeallocations(ctx context.Context, deallocations []
 		if err := k.setPendingDeallocation(ctx, deallocation); err != nil {
 			return err
 		}
-		key := pairKey{deallocation.ValidatorAddress, deallocation.PoolId}
+		key := pairKey{deallocation.ValidatorAddress, deallocation.BatchId, deallocation.PoolId}
 		sum, ok := reservations[key]
 		if !ok {
 			sum = math.ZeroInt()
@@ -83,7 +93,7 @@ func (k Keeper) ImportPendingDeallocations(ctx context.Context, deallocations []
 		if err != nil {
 			return err
 		}
-		if err := k.setPendingShares(ctx, valAddr, key.poolID, sum); err != nil {
+		if err := k.setPendingShares(ctx, types.Fund{Validator: valAddr, BatchID: key.batchID}, key.poolID, sum); err != nil {
 			return err
 		}
 	}

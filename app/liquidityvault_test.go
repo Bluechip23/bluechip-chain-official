@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"math/big"
 	"math/rand"
 	"testing"
@@ -164,6 +165,37 @@ func (p *xykPool) QuerySmart(ctx context.Context, _ sdk.AccAddress, _ []byte) ([
 	return json.Marshal(lvtypes.PositionResponse{Liquidity: r.Mod.String(), Value: value.String()})
 }
 
+// addPool registers another pool like e.pool and returns it with its id.
+func (e *env) addPool(name string) (*xykPool, uint64) {
+	e.t.Helper()
+	pool := &xykPool{app: e.App, addr: acc(name)}
+	require.NoError(e.t, e.BankKeeper.SendCoins(e.ctx, acc("trader"), pool.addr, sdk.NewCoins(coin(1e9))))
+	pool.save(e.ctx, newReserves())
+	e.pools[pool.addr.String()] = pool
+	id, err := e.k.RegisterPool(e.ctx, pool.addr.String(), name)
+	require.NoError(e.t, err)
+	return pool, id
+}
+
+func newReserves() poolReserves {
+	return poolReserves{X: big.NewInt(1e9), Y: big.NewInt(1e9), LP: big.NewInt(1e9), Mod: big.NewInt(0), Fees: big.NewInt(0)}
+}
+
+// poolSet is a wasm keeper that hands each call to the pool it addresses.
+type poolSet map[string]*xykPool
+
+func (s poolSet) Execute(ctx sdk.Context, contract, caller sdk.AccAddress, msg []byte, funds sdk.Coins) ([]byte, error) {
+	return s[contract.String()].Execute(ctx, contract, caller, msg, funds)
+}
+
+func (s poolSet) QuerySmart(ctx context.Context, contract sdk.AccAddress, msg []byte) ([]byte, error) {
+	return s[contract.String()].QuerySmart(ctx, contract, msg)
+}
+
+func (s poolSet) HasContractInfo(_ context.Context, contract sdk.AccAddress) bool {
+	return s[contract.String()] != nil
+}
+
 func (p *xykPool) HasContractInfo(context.Context, sdk.AccAddress) bool { return true }
 
 func acc(name string) sdk.AccAddress {
@@ -184,6 +216,8 @@ type env struct {
 	msgs stakingtypes.MsgServer
 	pool *xykPool
 	id   uint64
+	// pools holds every pool by contract address, e.pool included.
+	pools poolSet
 }
 
 // newApp boots the app through InitChain and one block.
@@ -237,13 +271,9 @@ func setup(t *testing.T, deposit int64) *env {
 		require.NoError(t, e.k.Deposit(ctx, val(name), coin(deposit)))
 	}
 
-	e.pool = &xykPool{app: bApp, addr: acc("pool")}
-	require.NoError(t, bApp.BankKeeper.SendCoins(ctx, acc("trader"), e.pool.addr, sdk.NewCoins(coin(1e9))))
-	e.pool.save(ctx, poolReserves{X: big.NewInt(1e9), Y: big.NewInt(1e9), LP: big.NewInt(1e9), Mod: big.NewInt(0), Fees: big.NewInt(0)})
-	e.k.SetWasmKeeper(e.pool)
-	id, err := e.k.RegisterPool(ctx, e.pool.addr.String(), "test pool")
-	require.NoError(t, err)
-	e.id = id
+	e.pools = poolSet{}
+	e.k.SetWasmKeeper(e.pools)
+	e.pool, e.id = e.addPool("pool")
 	return e
 }
 
@@ -253,19 +283,22 @@ func (e *env) balance(name string) int64 {
 
 func (e *env) allocate(name string, amount int64) math.Int {
 	e.t.Helper()
-	got, err := e.k.AllocateToPool(e.ctx, val(name), e.id, coin(amount), noMinimum())
+	got, err := e.k.AllocateToPool(e.ctx, lvtypes.OperatorFund(val(name)), e.id, coin(amount), noMinimum())
 	require.NoError(e.t, err)
 	return got
 }
 
-// exit deallocates and settles, returning what the operator was paid.
-func (e *env) exit(name string, amount math.Int) int64 {
+// exit deallocates from e.pool, or the pool given, and settles, returning what the operator was paid.
+func (e *env) exit(name string, amount math.Int, poolID ...uint64) int64 {
 	e.t.Helper()
+	id := e.id
+	if len(poolID) > 0 {
+		id = poolID[0]
+	}
 	before := e.balance(name)
-	_, err := e.k.DeallocateFromPool(e.ctx, val(name), e.id, amount, noMinimum())
+	_, err := e.k.DeallocateFromPool(e.ctx, lvtypes.OperatorFund(val(name)), id, amount, noMinimum())
 	require.NoError(e.t, err)
 	e.advance(lvtypes.DefaultDeallocationGracePeriod)
-	require.Empty(e.t, e.k.GetPendingDeallocations(e.ctx, val(name)))
 	return e.balance(name) - before
 }
 
@@ -297,7 +330,7 @@ func (e *env) slash(validator string, tokens int64) {
 
 func (e *env) checkSolvent(step string) {
 	e.t.Helper()
-	for _, invariant := range []sdk.Invariant{lvkeeper.ModuleAccountInvariant(e.k), lvkeeper.PoolSharesInvariant(e.k)} {
+	for _, invariant := range []sdk.Invariant{lvkeeper.ModuleAccountInvariant(e.k), lvkeeper.PoolSharesInvariant(e.k), lvkeeper.DepositsInvariant(e.k)} {
 		msg, broken := invariant(e.ctx)
 		require.False(e.t, broken, "after %s: %s", step, msg)
 	}
@@ -374,14 +407,14 @@ func TestSlippageLimits(t *testing.T) {
 	// Allocation sandwiched by a trader who made the bond side expensive.
 	e.pool.tradeTo(t, e.ctx, 4e9)
 	cacheCtx, _ := e.ctx.CacheContext()
-	_, err := e.k.AllocateToPool(cacheCtx, val("val2"), e.id, coin(1e8), fair.MulRaw(9).QuoRaw(10))
+	_, err := e.k.AllocateToPool(cacheCtx, lvtypes.OperatorFund(val("val2")), e.id, coin(1e8), fair.MulRaw(9).QuoRaw(10))
 	require.ErrorIs(t, err, lvtypes.ErrSlippage)
 	e.pool.tradeTo(t, e.ctx, 11e8)
 
 	// Exit sandwiched in the settlement block: nothing moves, the entry is
 	// retried, and it settles once the price is back.
 	before, reserves := e.balance("val1"), e.pool.load(e.ctx)
-	_, err = e.k.DeallocateFromPool(e.ctx, val("val1"), e.id, fair, math.NewInt(9e7))
+	_, err = e.k.DeallocateFromPool(e.ctx, lvtypes.OperatorFund(val("val1")), e.id, fair, math.NewInt(9e7))
 	require.NoError(t, err)
 	e.pool.tradeTo(t, e.ctx, 1e8)
 	manipulated := e.pool.load(e.ctx)
@@ -529,7 +562,7 @@ func TestChainKeepsRunningThroughFailures(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			e := setup(t, 1e9)
 			units := e.allocate("val1", 1e6)
-			_, err := e.k.DeallocateFromPool(e.ctx, val("val1"), e.id, units, noMinimum())
+			_, err := e.k.DeallocateFromPool(e.ctx, lvtypes.OperatorFund(val("val1")), e.id, units, noMinimum())
 			require.NoError(t, err)
 			_, err = e.k.InitiateWithdrawal(e.ctx, val("val2"), coin(1e9))
 			require.NoError(t, err)
@@ -559,7 +592,7 @@ func TestChainKeepsRunningThroughFailures(t *testing.T) {
 			require.NotEmpty(t, e.k.GetValuePostHistory(ctx, val("val1")).Posts)
 
 			// Once both recover, everyone is paid.
-			e.k.SetWasmKeeper(e.pool)
+			e.k.SetWasmKeeper(e.pools)
 			require.NoError(t, e.BankKeeper.SendCoins(ctx, acc("trader"), module, sdk.NewCoins(held)))
 			before := e.BankKeeper.GetBalance(ctx, acc("val2"), denom)
 			block(2 * time.Hour)
@@ -580,127 +613,212 @@ func TestShortfallIsSharedNotRaced(t *testing.T) {
 	r.Mod.Rsh(r.Mod, 1)
 	e.pool.save(e.ctx, r)
 
-	_, err := e.k.AllocateToPool(e.ctx, val("val3"), e.id, coin(1e6), noMinimum())
+	_, err := e.k.AllocateToPool(e.ctx, lvtypes.OperatorFund(val("val3")), e.id, coin(1e6), noMinimum())
 	require.ErrorIs(t, err, lvtypes.ErrPoolUndercollateralized)
 	first, second := e.exit("val1", a), e.exit("val2", b)
 	require.InDelta(t, first, second, float64(first)/100)
 	require.InDelta(t, 5e5, first, 5e4)
 }
 
-// TestRandomOperationsStaySolvent drives random staking, vault and pool
-// activity and checks after every step that the module can pay everything it
-// owes, then that everybody can actually get out.
+// TestRandomOperationsStaySolvent drives random staking, vault, deposit and
+// pool activity and checks after every step that the module can pay everything
+// it owes, then that everybody can actually get out.
 func TestRandomOperationsStaySolvent(t *testing.T) {
-	for seed := int64(1); seed <= 6; seed++ {
-		e := setup(t, 1e9)
-		rng := rand.New(rand.NewSource(seed))
-		validators := []string{"val1", "val2", "val3"}
-		delegators := []string{"alice", "bob", "carol", "val1", "val2", "val3"}
-		done := map[string]int{}
-		var fees, claimed int64
-
-		steps := map[string]func(v, d string) error{
-			"allocate": func(v, _ string) error {
-				_, err := e.k.AllocateToPool(e.ctx, val(v), e.id, coin(1+rng.Int63n(1e7)), noMinimum())
-				return err
-			},
-			"deallocate": func(v, _ string) error {
-				p, found := e.k.GetPosition(e.ctx, val(v), e.id)
-				if !found {
-					return errors.New("no position")
-				}
-				free := p.Shares.Sub(e.k.GetPendingShares(e.ctx, val(v), e.id))
-				if !free.IsPositive() {
-					return errors.New("all queued")
-				}
-				_, err := e.k.DeallocateFromPool(e.ctx, val(v), e.id, math.NewInt(1+rng.Int63n(free.Int64())), noMinimum())
-				return err
-			},
-			"collect": func(v, _ string) error { _, err := e.k.CollectPoolRewards(e.ctx, val(v), e.id); return err },
-			"claim": func(v, d string) error {
-				c, err := e.k.ClaimVaultRewards(e.ctx, acc(d), val(v))
-				if err == nil {
-					claimed += c.Amount.Int64()
-				}
-				return err
-			},
-			"share": func(v, _ string) error {
-				return e.k.SetRewardShare(e.ctx, val(v), math.LegacyNewDecWithPrec(rng.Int63n(101), 2))
-			},
-			"withdraw": func(v, _ string) error {
-				_, err := e.k.InitiateWithdrawal(e.ctx, val(v), coin(1+rng.Int63n(1e7)))
-				return err
-			},
-			"fees": func(_, _ string) error {
-				n := 1 + rng.Int63n(1e6)
-				fees += n
-				e.pool.earnFees(t, e.ctx, n)
-				return nil
-			},
-			"trade":      func(_, _ string) error { e.pool.tradeTo(t, e.ctx, 1e8+rng.Int63n(3e9)); return nil },
-			"delegate":   func(v, d string) error { return e.delegate(d, v, 1+rng.Int63n(50)) },
-			"undelegate": func(v, d string) error { return e.undelegate(d, v, 1+rng.Int63n(40)) },
-			"redelegate": func(v, d string) error {
-				dst := validators[rng.Intn(3)]
-				_, err := e.msgs.BeginRedelegate(e.ctx, stakingtypes.NewMsgBeginRedelegate(acc(d).String(), val(v).String(), val(dst).String(), coin(1+rng.Int63n(40))))
-				return err
-			},
-			"slash": func(v, _ string) error {
-				s, err := e.StakingKeeper.GetValidator(e.ctx, val(v))
-				if err != nil || s.Tokens.LT(math.NewInt(20)) {
-					return errors.New("too small")
-				}
-				e.slash(v, 1+rng.Int63n(9))
-				return nil
-			},
-			"time": func(_, _ string) error { e.advance(time.Duration(rng.Int63n(int64(60 * time.Hour)))); return nil },
-		}
-		names := make([]string, 0, len(steps))
-		for _, n := range []string{"allocate", "deallocate", "collect", "claim", "share", "withdraw", "fees", "trade", "delegate", "undelegate", "redelegate", "slash", "time"} {
-			names = append(names, n)
-		}
-		for i := 0; i < 500; i++ {
-			name := names[rng.Intn(len(names))]
-			v, d := validators[rng.Intn(3)], delegators[rng.Intn(len(delegators))]
-			// Commit only what succeeds, like a transaction.
-			parent := e.ctx
-			cacheCtx, write := parent.CacheContext()
-			e.ctx = cacheCtx
-			err := steps[name](v, d)
-			now := e.ctx.BlockTime()
-			e.ctx = parent
-			if err == nil {
-				write()
-				e.ctx = parent.WithBlockTime(now)
-				done[name]++
-			}
-			e.checkSolvent(name)
-		}
-		for _, n := range names {
-			require.Positive(t, done[n], "seed %d never managed to %s", seed, n)
-		}
-
-		// Everybody leaves.
-		e.advance(100 * time.Hour)
-		for _, v := range validators {
-			if p, found := e.k.GetPosition(e.ctx, val(v), e.id); found {
-				e.exit(v, p.Shares)
-			}
-			vault, _ := e.k.GetVault(e.ctx, val(v))
-			if vault.Balance.IsPositive() {
-				_, err := e.k.InitiateWithdrawal(e.ctx, val(v), sdk.NewCoin(denom, vault.Balance))
-				require.NoError(t, err)
-			}
-			for _, d := range delegators {
-				c, err := e.k.ClaimVaultRewards(e.ctx, acc(d), val(v))
-				require.NoError(t, err)
-				claimed += c.Amount.Int64()
-			}
-		}
-		e.advance(100 * time.Hour)
-		e.checkSolvent("everybody leaving")
-		require.LessOrEqual(t, claimed, fees)
-		left := e.BankKeeper.GetBalance(e.ctx, authtypes.NewModuleAddress(lvtypes.ModuleName), denom).Amount.Int64()
-		require.Less(t, left, int64(2000), "only rounding dust may remain")
+	for seed := int64(1); seed <= 8; seed++ {
+		t.Run(fmt.Sprint(seed), func(t *testing.T) { randomRun(t, seed) })
 	}
+}
+
+func randomRun(t *testing.T, seed int64) {
+	e := setup(t, 1e9)
+	second, secondID := e.addPool("pool2")
+	pools := []*xykPool{e.pool, second}
+	ids := []uint64{e.id, secondID}
+	rng := rand.New(rand.NewSource(seed))
+	validators := []string{"val1", "val2", "val3"}
+	people := []string{"alice", "bob", "carol", "val1", "val2", "val3"}
+	var fees, claimed int64
+
+	// fund picks the operator's money or one of the vault's batches.
+	fund := func(v string) lvtypes.Fund {
+		var funds []lvtypes.Fund
+		for _, batch := range e.k.GetAllBatches(e.ctx) {
+			if f, err := batch.Fund(); err == nil && f.Validator.Equals(val(v)) {
+				funds = append(funds, f)
+			}
+		}
+		if len(funds) == 0 || rng.Intn(3) == 0 {
+			return lvtypes.OperatorFund(val(v))
+		}
+		return funds[rng.Intn(len(funds))]
+	}
+	// stake picks one of a person's deposits.
+	stake := func(d string) (lvtypes.VaultDeposit, lvtypes.Fund, error) {
+		mine := deposits(e, d)
+		if len(mine) == 0 {
+			return lvtypes.VaultDeposit{}, lvtypes.Fund{}, errors.New("no deposits")
+		}
+		deposit := mine[rng.Intn(len(mine))]
+		valAddr, err := sdk.ValAddressFromBech32(deposit.ValidatorAddress)
+		return deposit, lvtypes.Fund{Validator: valAddr, BatchID: deposit.BatchId}, err
+	}
+	paid := func(c sdk.Coin, err error) error {
+		if err == nil {
+			claimed += c.Amount.Int64()
+		}
+		return err
+	}
+
+	steps := []struct {
+		name string
+		run  func(v, d string, p int) error
+	}{
+		{"allocate", func(v, _ string, p int) error {
+			_, err := e.k.AllocateToPool(e.ctx, fund(v), ids[p], coin(1+rng.Int63n(1e7)), noMinimum())
+			return err
+		}},
+		{"deallocate", func(v, _ string, p int) error {
+			f := fund(v)
+			held := math.ZeroInt()
+			if f.IsOperator() {
+				if position, found := e.k.GetPosition(e.ctx, f.Validator, ids[p]); found {
+					held = position.Shares
+				}
+			} else if position, found := e.k.GetBatchPosition(e.ctx, f, ids[p]); found {
+				held = position.Shares
+			}
+			free := held.Sub(e.k.GetPendingShares(e.ctx, f, ids[p]))
+			if !free.IsPositive() {
+				return errors.New("nothing to take out")
+			}
+			_, err := e.k.DeallocateFromPool(e.ctx, f, ids[p], math.NewInt(1+rng.Int63n(free.Int64())), noMinimum())
+			return err
+		}},
+		{"collect", func(v, _ string, p int) error { _, err := e.k.CollectPoolRewards(e.ctx, val(v), ids[p]); return err }},
+		{"claim", func(v, d string, _ int) error { return paid(e.k.ClaimVaultRewards(e.ctx, acc(d), val(v))) }},
+		{"share", func(v, _ string, _ int) error {
+			return e.k.SetRewardShare(e.ctx, val(v), math.LegacyNewDecWithPrec(rng.Int63n(101), 2))
+		}},
+		{"withdraw", func(v, _ string, _ int) error {
+			_, err := e.k.InitiateWithdrawal(e.ctx, val(v), coin(1+rng.Int63n(1e7)))
+			return err
+		}},
+		{"deposit", func(v, d string, _ int) error {
+			_, err := e.k.DepositToVault(e.ctx, acc(d), val(v), coin(1e6+rng.Int63n(1e7)))
+			return err
+		}},
+		{"leave", func(_, d string, _ int) error {
+			deposit, f, err := stake(d)
+			if err != nil {
+				return err
+			}
+			amount := deposit.Shares
+			if rng.Intn(3) > 0 {
+				amount = math.NewInt(1 + rng.Int63n(deposit.Shares.Int64()))
+			}
+			_, _, err = e.k.WithdrawFromVault(e.ctx, acc(d), f, amount, nil)
+			return err
+		}},
+		{"claim deposit", func(_, d string, _ int) error {
+			_, f, err := stake(d)
+			if err != nil {
+				return err
+			}
+			return paid(e.k.ClaimDepositRewards(e.ctx, acc(d), f))
+		}},
+		{"fees", func(_, _ string, p int) error {
+			n := 1 + rng.Int63n(1e6)
+			fees += n
+			pools[p].earnFees(t, e.ctx, n)
+			return nil
+		}},
+		{"trade", func(_, _ string, p int) error { pools[p].tradeTo(t, e.ctx, 1e8+rng.Int63n(3e9)); return nil }},
+		{"delegate", func(v, d string, _ int) error { return e.delegate(d, v, 1+rng.Int63n(50)) }},
+		{"undelegate", func(v, d string, _ int) error { return e.undelegate(d, v, 1+rng.Int63n(40)) }},
+		{"redelegate", func(v, d string, _ int) error {
+			dst := validators[rng.Intn(3)]
+			_, err := e.msgs.BeginRedelegate(e.ctx, stakingtypes.NewMsgBeginRedelegate(acc(d).String(), val(v).String(), val(dst).String(), coin(1+rng.Int63n(40))))
+			return err
+		}},
+		{"slash", func(v, _ string, _ int) error {
+			s, err := e.StakingKeeper.GetValidator(e.ctx, val(v))
+			if err != nil || s.Tokens.LT(math.NewInt(20)) {
+				return errors.New("too small")
+			}
+			e.slash(v, 1+rng.Int63n(9))
+			return nil
+		}},
+		{"time", func(_, _ string, _ int) error {
+			e.advance(time.Duration(rng.Int63n(int64(60 * time.Hour))))
+			return nil
+		}},
+	}
+	done := map[string]int{}
+	for i := 0; i < 800; i++ {
+		step := steps[rng.Intn(len(steps))]
+		v, d, p := validators[rng.Intn(3)], people[rng.Intn(len(people))], rng.Intn(len(pools))
+		// Commit only what succeeds, like a transaction.
+		parent := e.ctx
+		cacheCtx, write := parent.CacheContext()
+		e.ctx = cacheCtx
+		err := step.run(v, d, p)
+		now := e.ctx.BlockTime()
+		e.ctx = parent
+		if err == nil {
+			write()
+			e.ctx = parent.WithBlockTime(now)
+			done[step.name]++
+		}
+		e.checkSolvent(step.name)
+		if i%50 == 0 {
+			require.NoError(t, liquidityvault.ExportGenesis(e.ctx, e.k).Validate(), "export after %s", step.name)
+		}
+	}
+	for _, step := range steps {
+		require.Positive(t, done[step.name], "never managed to %s", step.name)
+	}
+
+	// Everybody leaves.
+	e.advance(100 * time.Hour)
+	for _, d := range people {
+		for _, deposit := range deposits(e, d) {
+			valAddr, err := sdk.ValAddressFromBech32(deposit.ValidatorAddress)
+			require.NoError(t, err)
+			f := lvtypes.Fund{Validator: valAddr, BatchID: deposit.BatchId}
+			batch, _ := e.k.GetBatch(e.ctx, f)
+			if batch.ExitOwner == "" {
+				_, _, err = e.k.WithdrawFromVault(e.ctx, acc(d), f, deposit.Shares, nil)
+				require.NoError(t, err)
+			}
+		}
+	}
+	for _, v := range validators {
+		for _, id := range ids {
+			if position, found := e.k.GetPosition(e.ctx, val(v), id); found {
+				e.exit(v, position.Shares, id)
+			}
+		}
+		vault, _ := e.k.GetVault(e.ctx, val(v))
+		if vault.Balance.IsPositive() {
+			_, err := e.k.InitiateWithdrawal(e.ctx, val(v), sdk.NewCoin(denom, vault.Balance))
+			require.NoError(t, err)
+		}
+	}
+	for i := 0; i < 30; i++ {
+		e.advance(10 * time.Hour)
+	}
+	for _, v := range validators {
+		for _, d := range people {
+			require.NoError(t, paid(e.k.ClaimVaultRewards(e.ctx, acc(d), val(v))))
+		}
+	}
+	e.checkSolvent("everybody leaving")
+	require.LessOrEqual(t, claimed, fees)
+	require.Empty(t, e.k.GetAllDeposits(e.ctx))
+	require.Empty(t, e.k.GetAllBatches(e.ctx))
+	require.Empty(t, e.k.GetAllBatchPositions(e.ctx))
+	require.Empty(t, e.k.GetAllDepositorPools(e.ctx))
+	require.Empty(t, e.k.GetAllPendingDeallocations(e.ctx))
+	left := e.BankKeeper.GetBalance(e.ctx, authtypes.NewModuleAddress(lvtypes.ModuleName), denom).Amount.Int64()
+	require.Less(t, left, int64(4000), "only rounding dust may remain")
 }

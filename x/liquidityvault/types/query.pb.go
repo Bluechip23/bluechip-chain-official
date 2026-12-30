@@ -1028,6 +1028,345 @@ func (m *QueryDelegatorRewardResponse) XXX_DiscardUnknown() {
 
 var xxx_messageInfo_QueryDelegatorRewardResponse proto.InternalMessageInfo
 
+// QueryVaultBatchesRequest is request type for the Query/VaultBatches RPC
+// method.
+type QueryVaultBatchesRequest struct {
+	ValidatorAddress string             `protobuf:"bytes,1,opt,name=validator_address,json=validatorAddress,proto3" json:"validator_address,omitempty"`
+	Pagination       *query.PageRequest `protobuf:"bytes,2,opt,name=pagination,proto3" json:"pagination,omitempty"`
+}
+
+func (m *QueryVaultBatchesRequest) Reset()         { *m = QueryVaultBatchesRequest{} }
+func (m *QueryVaultBatchesRequest) String() string { return proto.CompactTextString(m) }
+func (*QueryVaultBatchesRequest) ProtoMessage()    {}
+func (*QueryVaultBatchesRequest) Descriptor() ([]byte, []int) {
+	return fileDescriptor_57ea5533ca9e4b9e, []int{20}
+}
+func (m *QueryVaultBatchesRequest) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *QueryVaultBatchesRequest) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_QueryVaultBatchesRequest.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *QueryVaultBatchesRequest) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_QueryVaultBatchesRequest.Merge(m, src)
+}
+func (m *QueryVaultBatchesRequest) XXX_Size() int {
+	return m.Size()
+}
+func (m *QueryVaultBatchesRequest) XXX_DiscardUnknown() {
+	xxx_messageInfo_QueryVaultBatchesRequest.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_QueryVaultBatchesRequest proto.InternalMessageInfo
+
+func (m *QueryVaultBatchesRequest) GetValidatorAddress() string {
+	if m != nil {
+		return m.ValidatorAddress
+	}
+	return ""
+}
+
+func (m *QueryVaultBatchesRequest) GetPagination() *query.PageRequest {
+	if m != nil {
+		return m.Pagination
+	}
+	return nil
+}
+
+// BatchView is a batch with its pool positions.
+type BatchView struct {
+	Batch     VaultBatch      `protobuf:"bytes,1,opt,name=batch,proto3" json:"batch"`
+	Positions []BatchPosition `protobuf:"bytes,2,rep,name=positions,proto3" json:"positions"`
+}
+
+func (m *BatchView) Reset()         { *m = BatchView{} }
+func (m *BatchView) String() string { return proto.CompactTextString(m) }
+func (*BatchView) ProtoMessage()    {}
+func (*BatchView) Descriptor() ([]byte, []int) {
+	return fileDescriptor_57ea5533ca9e4b9e, []int{21}
+}
+func (m *BatchView) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *BatchView) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_BatchView.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *BatchView) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_BatchView.Merge(m, src)
+}
+func (m *BatchView) XXX_Size() int {
+	return m.Size()
+}
+func (m *BatchView) XXX_DiscardUnknown() {
+	xxx_messageInfo_BatchView.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_BatchView proto.InternalMessageInfo
+
+func (m *BatchView) GetBatch() VaultBatch {
+	if m != nil {
+		return m.Batch
+	}
+	return VaultBatch{}
+}
+
+func (m *BatchView) GetPositions() []BatchPosition {
+	if m != nil {
+		return m.Positions
+	}
+	return nil
+}
+
+// QueryVaultBatchesResponse is response type for the Query/VaultBatches RPC
+// method.
+type QueryVaultBatchesResponse struct {
+	Batches    []BatchView         `protobuf:"bytes,1,rep,name=batches,proto3" json:"batches"`
+	Pagination *query.PageResponse `protobuf:"bytes,2,opt,name=pagination,proto3" json:"pagination,omitempty"`
+}
+
+func (m *QueryVaultBatchesResponse) Reset()         { *m = QueryVaultBatchesResponse{} }
+func (m *QueryVaultBatchesResponse) String() string { return proto.CompactTextString(m) }
+func (*QueryVaultBatchesResponse) ProtoMessage()    {}
+func (*QueryVaultBatchesResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_57ea5533ca9e4b9e, []int{22}
+}
+func (m *QueryVaultBatchesResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *QueryVaultBatchesResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_QueryVaultBatchesResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *QueryVaultBatchesResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_QueryVaultBatchesResponse.Merge(m, src)
+}
+func (m *QueryVaultBatchesResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *QueryVaultBatchesResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_QueryVaultBatchesResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_QueryVaultBatchesResponse proto.InternalMessageInfo
+
+func (m *QueryVaultBatchesResponse) GetBatches() []BatchView {
+	if m != nil {
+		return m.Batches
+	}
+	return nil
+}
+
+func (m *QueryVaultBatchesResponse) GetPagination() *query.PageResponse {
+	if m != nil {
+		return m.Pagination
+	}
+	return nil
+}
+
+// QueryVaultDepositsRequest is request type for the Query/VaultDeposits RPC
+// method.
+type QueryVaultDepositsRequest struct {
+	DepositorAddress string             `protobuf:"bytes,1,opt,name=depositor_address,json=depositorAddress,proto3" json:"depositor_address,omitempty"`
+	Pagination       *query.PageRequest `protobuf:"bytes,2,opt,name=pagination,proto3" json:"pagination,omitempty"`
+}
+
+func (m *QueryVaultDepositsRequest) Reset()         { *m = QueryVaultDepositsRequest{} }
+func (m *QueryVaultDepositsRequest) String() string { return proto.CompactTextString(m) }
+func (*QueryVaultDepositsRequest) ProtoMessage()    {}
+func (*QueryVaultDepositsRequest) Descriptor() ([]byte, []int) {
+	return fileDescriptor_57ea5533ca9e4b9e, []int{23}
+}
+func (m *QueryVaultDepositsRequest) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *QueryVaultDepositsRequest) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_QueryVaultDepositsRequest.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *QueryVaultDepositsRequest) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_QueryVaultDepositsRequest.Merge(m, src)
+}
+func (m *QueryVaultDepositsRequest) XXX_Size() int {
+	return m.Size()
+}
+func (m *QueryVaultDepositsRequest) XXX_DiscardUnknown() {
+	xxx_messageInfo_QueryVaultDepositsRequest.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_QueryVaultDepositsRequest proto.InternalMessageInfo
+
+func (m *QueryVaultDepositsRequest) GetDepositorAddress() string {
+	if m != nil {
+		return m.DepositorAddress
+	}
+	return ""
+}
+
+func (m *QueryVaultDepositsRequest) GetPagination() *query.PageRequest {
+	if m != nil {
+		return m.Pagination
+	}
+	return nil
+}
+
+// DepositView is a deposit with what it is worth now.
+type DepositView struct {
+	Deposit VaultDeposit `protobuf:"bytes,1,opt,name=deposit,proto3" json:"deposit"`
+	// cash is the deposit's part of the batch's uninvested money.
+	Cash cosmossdk_io_math.Int `protobuf:"bytes,2,opt,name=cash,proto3,customtype=cosmossdk.io/math.Int" json:"cash"`
+	// position_value is its part of the batch's pool positions at current pool
+	// prices. Leaving pays what the pools give at the time, not this estimate.
+	PositionValue cosmossdk_io_math.Int `protobuf:"bytes,3,opt,name=position_value,json=positionValue,proto3,customtype=cosmossdk.io/math.Int" json:"position_value"`
+	// claimable is what claiming its fees would pay now.
+	Claimable cosmossdk_io_math.Int `protobuf:"bytes,4,opt,name=claimable,proto3,customtype=cosmossdk.io/math.Int" json:"claimable"`
+}
+
+func (m *DepositView) Reset()         { *m = DepositView{} }
+func (m *DepositView) String() string { return proto.CompactTextString(m) }
+func (*DepositView) ProtoMessage()    {}
+func (*DepositView) Descriptor() ([]byte, []int) {
+	return fileDescriptor_57ea5533ca9e4b9e, []int{24}
+}
+func (m *DepositView) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *DepositView) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_DepositView.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *DepositView) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_DepositView.Merge(m, src)
+}
+func (m *DepositView) XXX_Size() int {
+	return m.Size()
+}
+func (m *DepositView) XXX_DiscardUnknown() {
+	xxx_messageInfo_DepositView.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_DepositView proto.InternalMessageInfo
+
+func (m *DepositView) GetDeposit() VaultDeposit {
+	if m != nil {
+		return m.Deposit
+	}
+	return VaultDeposit{}
+}
+
+// QueryVaultDepositsResponse is response type for the Query/VaultDeposits RPC
+// method.
+type QueryVaultDepositsResponse struct {
+	Deposits   []DepositView       `protobuf:"bytes,1,rep,name=deposits,proto3" json:"deposits"`
+	Pagination *query.PageResponse `protobuf:"bytes,2,opt,name=pagination,proto3" json:"pagination,omitempty"`
+	// pending_withdrawals are the cash payouts on their way to the depositor.
+	PendingWithdrawals []PendingWithdrawal `protobuf:"bytes,3,rep,name=pending_withdrawals,json=pendingWithdrawals,proto3" json:"pending_withdrawals"`
+	// pending_deallocations are the pool exits of the exit batches listed above.
+	PendingDeallocations []PendingDeallocation `protobuf:"bytes,4,rep,name=pending_deallocations,json=pendingDeallocations,proto3" json:"pending_deallocations"`
+}
+
+func (m *QueryVaultDepositsResponse) Reset()         { *m = QueryVaultDepositsResponse{} }
+func (m *QueryVaultDepositsResponse) String() string { return proto.CompactTextString(m) }
+func (*QueryVaultDepositsResponse) ProtoMessage()    {}
+func (*QueryVaultDepositsResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_57ea5533ca9e4b9e, []int{25}
+}
+func (m *QueryVaultDepositsResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *QueryVaultDepositsResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_QueryVaultDepositsResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *QueryVaultDepositsResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_QueryVaultDepositsResponse.Merge(m, src)
+}
+func (m *QueryVaultDepositsResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *QueryVaultDepositsResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_QueryVaultDepositsResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_QueryVaultDepositsResponse proto.InternalMessageInfo
+
+func (m *QueryVaultDepositsResponse) GetDeposits() []DepositView {
+	if m != nil {
+		return m.Deposits
+	}
+	return nil
+}
+
+func (m *QueryVaultDepositsResponse) GetPagination() *query.PageResponse {
+	if m != nil {
+		return m.Pagination
+	}
+	return nil
+}
+
+func (m *QueryVaultDepositsResponse) GetPendingWithdrawals() []PendingWithdrawal {
+	if m != nil {
+		return m.PendingWithdrawals
+	}
+	return nil
+}
+
+func (m *QueryVaultDepositsResponse) GetPendingDeallocations() []PendingDeallocation {
+	if m != nil {
+		return m.PendingDeallocations
+	}
+	return nil
+}
+
 func init() {
 	proto.RegisterType((*QueryParamsRequest)(nil), "bluechipchain.liquidityvault.QueryParamsRequest")
 	proto.RegisterType((*QueryParamsResponse)(nil), "bluechipchain.liquidityvault.QueryParamsResponse")
@@ -1049,6 +1388,12 @@ func init() {
 	proto.RegisterType((*QuerySetRankingResponse)(nil), "bluechipchain.liquidityvault.QuerySetRankingResponse")
 	proto.RegisterType((*QueryDelegatorRewardRequest)(nil), "bluechipchain.liquidityvault.QueryDelegatorRewardRequest")
 	proto.RegisterType((*QueryDelegatorRewardResponse)(nil), "bluechipchain.liquidityvault.QueryDelegatorRewardResponse")
+	proto.RegisterType((*QueryVaultBatchesRequest)(nil), "bluechipchain.liquidityvault.QueryVaultBatchesRequest")
+	proto.RegisterType((*BatchView)(nil), "bluechipchain.liquidityvault.BatchView")
+	proto.RegisterType((*QueryVaultBatchesResponse)(nil), "bluechipchain.liquidityvault.QueryVaultBatchesResponse")
+	proto.RegisterType((*QueryVaultDepositsRequest)(nil), "bluechipchain.liquidityvault.QueryVaultDepositsRequest")
+	proto.RegisterType((*DepositView)(nil), "bluechipchain.liquidityvault.DepositView")
+	proto.RegisterType((*QueryVaultDepositsResponse)(nil), "bluechipchain.liquidityvault.QueryVaultDepositsResponse")
 }
 
 func init() {
@@ -1056,95 +1401,112 @@ func init() {
 }
 
 var fileDescriptor_57ea5533ca9e4b9e = []byte{
-	// 1397 bytes of a gzipped FileDescriptorProto
-	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0xb4, 0x57, 0xcd, 0x6f, 0x13, 0x47,
-	0x14, 0xcf, 0x3a, 0x1f, 0x6a, 0x86, 0x8f, 0x90, 0x21, 0xb4, 0xae, 0x4b, 0x1d, 0xba, 0x50, 0x08,
-	0x1f, 0xd9, 0x25, 0x81, 0xaa, 0xa5, 0x15, 0x45, 0xb1, 0xa1, 0x10, 0x09, 0xa1, 0xd4, 0x41, 0xa1,
-	0x5f, 0xc2, 0x1a, 0x7b, 0x07, 0x67, 0x95, 0xf5, 0xce, 0xb2, 0x33, 0x8e, 0x41, 0x88, 0x4b, 0xff,
-	0x02, 0xa4, 0x1e, 0x7a, 0xe8, 0xa1, 0xea, 0xa9, 0x95, 0xda, 0x43, 0x0f, 0xb9, 0xa1, 0x4a, 0x3d,
-	0x55, 0x1c, 0x11, 0x95, 0xaa, 0xaa, 0x07, 0x5a, 0x01, 0x52, 0xfb, 0x2f, 0xf4, 0x56, 0xed, 0xcc,
-	0x1b, 0xdb, 0x6b, 0xbb, 0xf6, 0xda, 0x84, 0x4b, 0x14, 0xef, 0xce, 0xef, 0xf7, 0x7e, 0xef, 0x63,
-	0xde, 0x7b, 0x8b, 0xe6, 0x4a, 0x5e, 0x8d, 0x96, 0xd7, 0xdd, 0xa0, 0xbc, 0x4e, 0x5c, 0xdf, 0xf6,
-	0xdc, 0x9b, 0x35, 0xd7, 0x71, 0xc5, 0xed, 0x4d, 0x52, 0xf3, 0x84, 0x7d, 0xb3, 0x46, 0xc3, 0xdb,
-	0x56, 0x10, 0x32, 0xc1, 0xf0, 0xfe, 0xd8, 0x49, 0x2b, 0x7e, 0x32, 0x33, 0x4d, 0xaa, 0xae, 0xcf,
-	0x6c, 0xf9, 0x57, 0x01, 0x32, 0xaf, 0x96, 0x19, 0xaf, 0x32, 0x5e, 0x94, 0xbf, 0x6c, 0xf5, 0x03,
-	0x5e, 0xcd, 0x54, 0x58, 0x85, 0xa9, 0xe7, 0xd1, 0x7f, 0xf0, 0x74, 0x7f, 0x85, 0xb1, 0x8a, 0x47,
-	0x6d, 0x12, 0xb8, 0x36, 0xf1, 0x7d, 0x26, 0x88, 0x70, 0x99, 0xaf, 0x31, 0xc7, 0x14, 0x83, 0x5d,
-	0x22, 0x9c, 0x2a, 0x61, 0xf6, 0xe6, 0x42, 0x89, 0x0a, 0xb2, 0x60, 0x07, 0xa4, 0xe2, 0xfa, 0xf2,
-	0x30, 0x9c, 0x9d, 0x05, 0x26, 0xf9, 0xab, 0x54, 0xbb, 0x61, 0x0b, 0xb7, 0x4a, 0xb9, 0x20, 0xd5,
-	0x00, 0x0e, 0x1c, 0xed, 0xe9, 0x76, 0x40, 0x42, 0x52, 0xd5, 0x76, 0x8f, 0xf4, 0x3e, 0xca, 0x98,
-	0x07, 0x07, 0x4f, 0xf4, 0x3c, 0xb8, 0x49, 0xbc, 0x1a, 0x0d, 0x18, 0x17, 0x70, 0x7a, 0xae, 0xcf,
-	0xe9, 0x9a, 0x07, 0x27, 0xcd, 0x19, 0x84, 0x3f, 0x8c, 0xdc, 0x5d, 0x91, 0xaa, 0x0a, 0xf4, 0x66,
-	0x8d, 0x72, 0x61, 0x5e, 0x47, 0x7b, 0x63, 0x4f, 0x79, 0xc0, 0x7c, 0x4e, 0xf1, 0x45, 0x34, 0xa1,
-	0xd4, 0xa7, 0x8d, 0x03, 0xc6, 0xdc, 0x8e, 0xc5, 0x43, 0x56, 0xaf, 0xb4, 0x59, 0x0a, 0x9d, 0x9b,
-	0x7c, 0xf0, 0x78, 0x76, 0xe4, 0xbb, 0xbf, 0x7f, 0x3c, 0x66, 0x14, 0x00, 0x6e, 0x96, 0xd1, 0xb4,
-	0xe4, 0x5f, 0x8b, 0xce, 0x81, 0x51, 0x7c, 0x05, 0x4d, 0x6f, 0x12, 0xcf, 0x75, 0x88, 0x60, 0x61,
-	0x91, 0x38, 0x4e, 0x48, 0xb9, 0x32, 0x34, 0x99, 0x7b, 0xe3, 0xd1, 0xd6, 0xfc, 0xeb, 0x90, 0xe4,
-	0x35, 0x7d, 0x66, 0x49, 0x1d, 0x59, 0x15, 0xa1, 0xeb, 0x57, 0x0a, 0x7b, 0x36, 0xdb, 0x9e, 0x9b,
-	0x3f, 0x19, 0xe0, 0x1b, 0x58, 0x01, 0x27, 0xce, 0xa1, 0x71, 0x29, 0x0f, 0x7c, 0x38, 0xd8, 0xdb,
-	0x07, 0x89, 0xcd, 0x8d, 0x45, 0x2e, 0x14, 0x14, 0x0e, 0xdf, 0x40, 0x7b, 0x03, 0xea, 0x3b, 0xae,
-	0x5f, 0x29, 0xd6, 0x5d, 0xb1, 0xee, 0x84, 0xa4, 0x4e, 0x3c, 0x9e, 0x4e, 0x1d, 0x18, 0x9d, 0xdb,
-	0xb1, 0x68, 0xf7, 0x09, 0x89, 0x02, 0x5e, 0x6b, 0xe0, 0x80, 0x1a, 0x07, 0xed, 0x2f, 0xb8, 0xf9,
-	0x59, 0xab, 0x7c, 0x9d, 0x1a, 0xfc, 0x01, 0x42, 0xcd, 0x8a, 0x04, 0x1f, 0x0e, 0x5b, 0x10, 0x9b,
-	0xa8, 0x7c, 0x2d, 0x75, 0xaf, 0xa0, 0x7c, 0xad, 0x15, 0x52, 0xa1, 0x80, 0x2d, 0xb4, 0x20, 0xcd,
-	0x6f, 0x0c, 0xc8, 0xb1, 0xa6, 0x87, 0xf0, 0x2c, 0xa1, 0x09, 0x29, 0x35, 0x0a, 0xfd, 0xe8, 0x60,
-	0xf1, 0x01, 0x20, 0xbe, 0x18, 0x93, 0x98, 0x92, 0x12, 0x8f, 0xf4, 0x95, 0xa8, 0xec, 0xc7, 0x34,
-	0x7a, 0x28, 0x23, 0x25, 0xe6, 0x59, 0x35, 0x60, 0xdc, 0x15, 0x74, 0xb5, 0xcc, 0x42, 0xfa, 0xa2,
-	0xea, 0xe5, 0x97, 0x51, 0xf4, 0x5a, 0x57, 0x73, 0x10, 0x99, 0x15, 0xb4, 0x8b, 0x0b, 0xb2, 0x41,
-	0x9d, 0xa2, 0x60, 0x1b, 0xd4, 0xd7, 0xb6, 0x8e, 0x47, 0xbe, 0xff, 0xf1, 0x78, 0x76, 0x9f, 0xb2,
-	0xc7, 0x9d, 0x0d, 0xcb, 0x65, 0x76, 0x95, 0x88, 0x75, 0x6b, 0xd9, 0x17, 0x8f, 0xb6, 0xe6, 0x11,
-	0x08, 0x59, 0xf6, 0x45, 0x61, 0xa7, 0x62, 0xb8, 0x2a, 0x09, 0x22, 0x46, 0x19, 0xb2, 0x62, 0x89,
-	0x78, 0xc4, 0x2f, 0x53, 0x19, 0xab, 0x41, 0x19, 0x25, 0x43, 0x4e, 0x11, 0xe0, 0xab, 0x68, 0xaa,
-	0xac, 0xd5, 0x17, 0x79, 0x24, 0x3f, 0x3d, 0x3a, 0x38, 0xe7, 0xee, 0x72, 0x2c, 0x02, 0xb8, 0x80,
-	0x76, 0xcb, 0x9f, 0x2e, 0xf3, 0x8b, 0xb2, 0xd5, 0xa4, 0xc7, 0x06, 0x27, 0xdd, 0xa5, 0x29, 0xd6,
-	0x22, 0x06, 0xfc, 0x31, 0xc2, 0x55, 0xea, 0xb8, 0x24, 0x62, 0x8c, 0x42, 0xa0, 0x78, 0xc7, 0x07,
-	0xe7, 0xdd, 0xa3, 0x68, 0x64, 0x21, 0x4a, 0x6a, 0xf3, 0x53, 0xe8, 0x2e, 0x2b, 0x8c, 0x79, 0xdb,
-	0x7e, 0x6f, 0xbe, 0xd5, 0x5d, 0x05, 0xd8, 0xa1, 0x38, 0x2e, 0xa1, 0xf1, 0xa8, 0x5b, 0xeb, 0x5b,
-	0x73, 0xa2, 0xf7, 0xad, 0x29, 0xd0, 0x8a, 0xcb, 0x05, 0x0d, 0xa9, 0x13, 0xb1, 0xe8, 0xf6, 0x22,
-	0x09, 0xb6, 0xef, 0xf6, 0x54, 0xd0, 0x3e, 0x10, 0xaa, 0xe2, 0xce, 0x5f, 0xd4, 0xc5, 0xf9, 0xda,
-	0x40, 0x3b, 0xb5, 0x91, 0x35, 0x97, 0xd6, 0xf1, 0x65, 0xf4, 0x92, 0x4e, 0x36, 0x44, 0xfa, 0x58,
-	0x9f, 0xb6, 0xc8, 0x98, 0xa7, 0x19, 0x20, 0x1a, 0x0d, 0x06, 0xbc, 0x14, 0x35, 0xec, 0xa8, 0x38,
-	0x86, 0xb8, 0x1d, 0x0a, 0x69, 0xfe, 0x66, 0xa0, 0x97, 0xdb, 0x63, 0x01, 0x89, 0xbb, 0x82, 0x26,
-	0xb5, 0x25, 0x9d, 0xbc, 0xbe, 0x62, 0x9b, 0xae, 0x82, 0xd8, 0x26, 0x05, 0xf6, 0xd0, 0x3e, 0x3d,
-	0x1d, 0x1c, 0x4a, 0x3c, 0x8f, 0x95, 0xd5, 0xa2, 0x01, 0xf3, 0x61, 0x21, 0xd1, 0x7c, 0x38, 0xdf,
-	0x82, 0x04, 0x13, 0x33, 0x41, 0xe7, 0x2b, 0x6e, 0xae, 0x83, 0x5f, 0xb2, 0xf0, 0x57, 0x18, 0x17,
-	0x2f, 0x2c, 0xc9, 0xf7, 0x53, 0xe8, 0x95, 0x0e, 0x53, 0x10, 0xc3, 0x7c, 0x54, 0xfc, 0xbc, 0x31,
-	0x32, 0x8e, 0xf4, 0x1b, 0x19, 0x40, 0xd0, 0xac, 0x7b, 0x2e, 0x38, 0xce, 0xa3, 0x09, 0x75, 0x93,
-	0x87, 0xc9, 0x33, 0x40, 0xf1, 0x65, 0x34, 0xed, 0xd3, 0x5b, 0xa2, 0x58, 0x77, 0x7d, 0x87, 0xd5,
-	0x8b, 0x5c, 0x90, 0x50, 0xc8, 0x0e, 0xb8, 0x63, 0x31, 0x63, 0xa9, 0xbd, 0xcd, 0xd2, 0x7b, 0x9b,
-	0x75, 0x55, 0xef, 0x6d, 0xb9, 0xb1, 0x7b, 0x7f, 0xce, 0x1a, 0x85, 0xa9, 0x08, 0x7a, 0x4d, 0x22,
-	0x57, 0x23, 0x20, 0xbe, 0x84, 0xa6, 0x5a, 0xd9, 0xa8, 0xef, 0xc8, 0xc6, 0x97, 0x84, 0x6b, 0x57,
-	0x93, 0xeb, 0x82, 0xef, 0x98, 0x69, 0xc8, 0xd3, 0x2a, 0x15, 0x05, 0xe2, 0x6f, 0x44, 0x21, 0x86,
-	0x55, 0xeb, 0x59, 0x0a, 0x4d, 0x45, 0x8f, 0xa8, 0xd3, 0x48, 0xc5, 0x76, 0xe7, 0xae, 0x73, 0x72,
-	0xa5, 0x9e, 0x77, 0x72, 0x75, 0xef, 0xde, 0xa3, 0xdb, 0xd0, 0xbd, 0xbb, 0x8d, 0xb0, 0xb1, 0xe7,
-	0x1e, 0x61, 0xa6, 0x0f, 0xd5, 0xdb, 0x9a, 0x00, 0xa8, 0xde, 0x55, 0x84, 0x1a, 0x11, 0xd3, 0x25,
-	0x3c, 0xdf, 0xa7, 0x7f, 0xc7, 0x13, 0x06, 0x85, 0xdc, 0x42, 0x63, 0x6e, 0x19, 0xb0, 0x4c, 0x9c,
-	0xa7, 0x1e, 0xad, 0x44, 0xcf, 0x0a, 0xb4, 0x4e, 0x42, 0x47, 0x5f, 0xcf, 0x0b, 0x68, 0xda, 0xd1,
-	0x6f, 0xda, 0x52, 0x9c, 0x7e, 0xb4, 0x35, 0x3f, 0x03, 0xae, 0xb4, 0x65, 0xb6, 0x01, 0xd1, 0x99,
-	0xed, 0x5a, 0x29, 0xa9, 0xe1, 0x6f, 0xb9, 0x8b, 0xf6, 0x77, 0x57, 0x0d, 0xb1, 0x5a, 0x46, 0x93,
-	0x65, 0x8f, 0xb8, 0x55, 0x52, 0xf2, 0xe8, 0x30, 0xfb, 0x4f, 0x13, 0xbd, 0xf8, 0xef, 0x4e, 0x34,
-	0x2e, 0x6d, 0xe1, 0xaf, 0x0c, 0x34, 0xa1, 0xbe, 0x15, 0xf0, 0xc9, 0xde, 0x71, 0xef, 0xfc, 0x54,
-	0xc9, 0x2c, 0x0c, 0x80, 0x50, 0x4e, 0x98, 0x27, 0x3e, 0xff, 0xf5, 0xd9, 0x17, 0xa9, 0xc3, 0xf8,
-	0x90, 0xad, 0xa1, 0xf9, 0xff, 0xff, 0x50, 0xc3, 0xdf, 0x1b, 0x68, 0x5c, 0x96, 0x27, 0xb6, 0x13,
-	0x98, 0x6a, 0xfd, 0xa2, 0xc9, 0x9c, 0x4c, 0x0e, 0x00, 0x69, 0xe7, 0xa4, 0xb4, 0x33, 0xf8, 0xed,
-	0xde, 0xd2, 0xd4, 0xdf, 0x3b, 0x1d, 0xa9, 0xbf, 0x2b, 0x63, 0xa9, 0x36, 0x7a, 0x9c, 0xd8, 0xfa,
-	0x40, 0xb1, 0x8c, 0x7f, 0x2e, 0x24, 0x8d, 0x25, 0x7c, 0x19, 0x3c, 0x34, 0xd0, 0xee, 0xf8, 0x76,
-	0x8d, 0xdf, 0x49, 0x60, 0xb3, 0xeb, 0xfe, 0x9f, 0x39, 0x33, 0x04, 0x12, 0x54, 0x2f, 0x4b, 0xd5,
-	0x79, 0xbc, 0xd4, 0x5b, 0x75, 0x5b, 0x1f, 0xea, 0x1a, 0xf0, 0x2f, 0x0d, 0x34, 0x2e, 0x57, 0xc1,
-	0x44, 0xe5, 0xd1, 0xba, 0x92, 0x26, 0x2a, 0x8f, 0xd8, 0x96, 0x69, 0x1e, 0x97, 0xba, 0xdf, 0xc4,
-	0x07, 0xfb, 0x54, 0xae, 0xd4, 0x73, 0xdf, 0x40, 0x93, 0x8d, 0x7d, 0x07, 0x9f, 0x4a, 0x64, 0x2c,
-	0xbe, 0x29, 0x66, 0x4e, 0x0f, 0x06, 0x02, 0x95, 0x79, 0xa9, 0xf2, 0x2c, 0x7e, 0xaf, 0x9f, 0x4a,
-	0x00, 0x76, 0x8d, 0xeb, 0xcf, 0x06, 0x42, 0xcd, 0x55, 0x03, 0x9f, 0x4e, 0x54, 0x9a, 0x6d, 0x4b,
-	0x50, 0xe6, 0xad, 0x01, 0x51, 0xe0, 0xc0, 0x05, 0xe9, 0xc0, 0x39, 0x7c, 0xb6, 0x5f, 0x51, 0x7b,
-	0x35, 0x5a, 0x94, 0xdb, 0x4b, 0x57, 0x17, 0x7e, 0x30, 0x10, 0x6a, 0xce, 0x9b, 0x44, 0x2e, 0x74,
-	0xec, 0x07, 0x89, 0x5c, 0xe8, 0x1c, 0x6a, 0xe6, 0x82, 0x74, 0xe1, 0x38, 0x3e, 0xda, 0xdb, 0x05,
-	0x4e, 0x45, 0x31, 0x04, 0x7d, 0xff, 0x18, 0x68, 0xaa, 0xad, 0xef, 0xe3, 0x24, 0x77, 0xac, 0xfb,
-	0x84, 0xcb, 0xbc, 0x3b, 0x0c, 0x14, 0xd4, 0x5f, 0x97, 0xea, 0x3f, 0xc2, 0x6b, 0xbd, 0xd5, 0x37,
-	0x27, 0x68, 0x28, 0xf1, 0xf6, 0x9d, 0x8e, 0x99, 0x7a, 0xb7, 0x5b, 0x66, 0x72, 0xef, 0x3f, 0x78,
-	0x92, 0x35, 0x1e, 0x3e, 0xc9, 0x1a, 0x7f, 0x3d, 0xc9, 0x1a, 0xf7, 0x9e, 0x66, 0x47, 0x1e, 0x3e,
-	0xcd, 0x8e, 0xfc, 0xfe, 0x34, 0x3b, 0xf2, 0xc9, 0xa1, 0xb8, 0xc1, 0x5b, 0xed, 0x26, 0xc5, 0xed,
-	0x80, 0xf2, 0xd2, 0x84, 0xdc, 0xfb, 0x4e, 0xfd, 0x17, 0x00, 0x00, 0xff, 0xff, 0xbd, 0x94, 0x2e,
-	0xc2, 0xe1, 0x14, 0x00, 0x00,
+	// 1674 bytes of a gzipped FileDescriptorProto
+	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0xb4, 0x58, 0xcb, 0x6f, 0x13, 0x47,
+	0x18, 0xcf, 0xda, 0x49, 0x20, 0x13, 0x42, 0xc8, 0x10, 0xda, 0xe0, 0xd2, 0x84, 0x2e, 0x14, 0x02,
+	0x21, 0x5e, 0x12, 0x68, 0x79, 0x95, 0x46, 0x71, 0x42, 0x21, 0x2d, 0xa2, 0xa9, 0x83, 0x42, 0x5f,
+	0xc2, 0x1a, 0x7b, 0x07, 0x7b, 0x95, 0xf5, 0x8e, 0xf1, 0x8e, 0x13, 0x10, 0xe2, 0xd2, 0x4b, 0x7b,
+	0x44, 0xea, 0xa1, 0x87, 0x1e, 0xaa, 0xf6, 0xd2, 0xaa, 0x0f, 0xa9, 0xaa, 0x72, 0xa9, 0x50, 0xa5,
+	0xaa, 0x07, 0xc4, 0x11, 0x51, 0xa9, 0xaa, 0x7a, 0xa0, 0x15, 0x20, 0xb5, 0x7f, 0x46, 0xb5, 0x33,
+	0xdf, 0xd8, 0x5e, 0xdb, 0xac, 0xd7, 0x8e, 0x73, 0x89, 0xe2, 0xd9, 0xf9, 0xfd, 0xe6, 0xf7, 0x3d,
+	0x66, 0xe6, 0xfb, 0x06, 0x8d, 0xa7, 0xed, 0x12, 0xcd, 0xe4, 0xac, 0x42, 0x26, 0x47, 0x2c, 0xc7,
+	0xb0, 0xad, 0xeb, 0x25, 0xcb, 0xb4, 0xf8, 0xcd, 0x55, 0x52, 0xb2, 0xb9, 0x71, 0xbd, 0x44, 0x8b,
+	0x37, 0xe3, 0x85, 0x22, 0xe3, 0x0c, 0xef, 0xf1, 0xcd, 0x8c, 0xfb, 0x67, 0xc6, 0x86, 0x48, 0xde,
+	0x72, 0x98, 0x21, 0xfe, 0x4a, 0x40, 0x6c, 0x77, 0x86, 0xb9, 0x79, 0xe6, 0xa6, 0xc4, 0x2f, 0x43,
+	0xfe, 0x80, 0x4f, 0xc3, 0x59, 0x96, 0x65, 0x72, 0xdc, 0xfb, 0x0f, 0x46, 0xf7, 0x64, 0x19, 0xcb,
+	0xda, 0xd4, 0x20, 0x05, 0xcb, 0x20, 0x8e, 0xc3, 0x38, 0xe1, 0x16, 0x73, 0x14, 0xe6, 0xb0, 0x64,
+	0x30, 0xd2, 0xc4, 0xa5, 0x52, 0x98, 0xb1, 0x3a, 0x95, 0xa6, 0x9c, 0x4c, 0x19, 0x05, 0x92, 0xb5,
+	0x1c, 0x31, 0x19, 0xe6, 0x8e, 0x01, 0x93, 0xf8, 0x95, 0x2e, 0x5d, 0x33, 0xb8, 0x95, 0xa7, 0x2e,
+	0x27, 0xf9, 0x02, 0x4c, 0x08, 0x36, 0x3b, 0x4d, 0x78, 0x26, 0x07, 0x33, 0x0f, 0x05, 0xce, 0x2c,
+	0x90, 0x22, 0xc9, 0x2b, 0x85, 0x07, 0x83, 0xa7, 0x32, 0x66, 0xc3, 0xc4, 0x23, 0x81, 0x13, 0x57,
+	0x89, 0x5d, 0xa2, 0x05, 0xe6, 0xf2, 0x50, 0x5a, 0xc5, 0x5f, 0x39, 0x53, 0x1f, 0x46, 0xf8, 0x1d,
+	0xcf, 0x31, 0x8b, 0x42, 0x55, 0x92, 0x5e, 0x2f, 0x51, 0x97, 0xeb, 0x57, 0xd1, 0x4e, 0xdf, 0xa8,
+	0x5b, 0x60, 0x8e, 0x4b, 0xf1, 0x79, 0xd4, 0x2b, 0xd5, 0x8f, 0x68, 0x7b, 0xb5, 0xf1, 0xfe, 0xe9,
+	0xfd, 0xf1, 0xa0, 0x00, 0xc7, 0x25, 0x3a, 0xd1, 0x77, 0xff, 0xd1, 0x58, 0xd7, 0x37, 0xff, 0xfe,
+	0x78, 0x58, 0x4b, 0x02, 0x5c, 0xcf, 0xa0, 0x21, 0xc1, 0xbf, 0xec, 0xcd, 0x83, 0x45, 0xf1, 0x25,
+	0x34, 0xb4, 0x4a, 0x6c, 0xcb, 0x24, 0x9c, 0x15, 0x53, 0xc4, 0x34, 0x8b, 0xd4, 0x95, 0x0b, 0xf5,
+	0x25, 0x5e, 0x7a, 0xb8, 0x3e, 0xf9, 0x22, 0xa4, 0xc3, 0xb2, 0x9a, 0x33, 0x2b, 0xa7, 0x2c, 0xf1,
+	0xa2, 0xe5, 0x64, 0x93, 0x3b, 0x56, 0x6b, 0xc6, 0xf5, 0x5f, 0x34, 0xb0, 0x0d, 0x56, 0x01, 0x23,
+	0x66, 0x50, 0x8f, 0x90, 0x07, 0x36, 0xec, 0x0b, 0xb6, 0x41, 0x60, 0x13, 0xdd, 0x9e, 0x09, 0x49,
+	0x89, 0xc3, 0xd7, 0xd0, 0xce, 0x02, 0x75, 0x4c, 0xcb, 0xc9, 0xa6, 0xd6, 0x2c, 0x9e, 0x33, 0x8b,
+	0x64, 0x8d, 0xd8, 0xee, 0x48, 0x64, 0x6f, 0x74, 0xbc, 0x7f, 0xda, 0x68, 0xe2, 0x12, 0x09, 0xbc,
+	0x52, 0xc6, 0x01, 0x35, 0x2e, 0xd4, 0x7e, 0x70, 0xf5, 0x0f, 0xab, 0xe5, 0xab, 0xd0, 0xe0, 0x37,
+	0x10, 0xaa, 0xe4, 0x2e, 0xd8, 0x70, 0x20, 0x0e, 0xbe, 0xf1, 0x12, 0x3d, 0x2e, 0x77, 0x20, 0x24,
+	0x7a, 0x7c, 0x91, 0x64, 0x29, 0x60, 0x93, 0x55, 0x48, 0xfd, 0x4b, 0x0d, 0x62, 0xac, 0xe8, 0xc1,
+	0x3d, 0xb3, 0xa8, 0x57, 0x48, 0xf5, 0x5c, 0x1f, 0x6d, 0xcd, 0x3f, 0x00, 0xc4, 0xe7, 0x7d, 0x12,
+	0x23, 0x42, 0xe2, 0xc1, 0xa6, 0x12, 0xe5, 0xfa, 0x3e, 0x8d, 0x36, 0x8a, 0x09, 0x89, 0x73, 0x2c,
+	0x5f, 0x60, 0xae, 0xc5, 0xe9, 0x52, 0x86, 0x15, 0xe9, 0x66, 0xe5, 0xcb, 0xbd, 0x28, 0x7a, 0xa1,
+	0xe1, 0x72, 0xe0, 0x99, 0x45, 0x34, 0xe0, 0x72, 0xb2, 0x42, 0xcd, 0x14, 0x67, 0x2b, 0xd4, 0x51,
+	0x6b, 0x4d, 0x78, 0xb6, 0xff, 0xf5, 0x68, 0x6c, 0x97, 0x5c, 0xcf, 0x35, 0x57, 0xe2, 0x16, 0x33,
+	0xf2, 0x84, 0xe7, 0xe2, 0x0b, 0x0e, 0x7f, 0xb8, 0x3e, 0x89, 0x40, 0xc8, 0x82, 0xc3, 0x93, 0xdb,
+	0x24, 0xc3, 0x65, 0x41, 0xe0, 0x31, 0x0a, 0x97, 0xa5, 0xd2, 0xc4, 0x26, 0x4e, 0x86, 0x0a, 0x5f,
+	0xb5, 0xca, 0x28, 0x18, 0x12, 0x92, 0x00, 0x5f, 0x46, 0x83, 0x19, 0xa5, 0x3e, 0xe5, 0x7a, 0xf2,
+	0x47, 0xa2, 0xad, 0x73, 0x6e, 0xcf, 0xf8, 0x3c, 0x80, 0x93, 0x68, 0xbb, 0xf8, 0x69, 0x31, 0x27,
+	0x25, 0x8e, 0x9a, 0x91, 0xee, 0xd6, 0x49, 0x07, 0x14, 0xc5, 0xb2, 0xc7, 0x80, 0xdf, 0x43, 0x38,
+	0x4f, 0x4d, 0x8b, 0x78, 0x8c, 0x9e, 0x0b, 0x24, 0x6f, 0x4f, 0xeb, 0xbc, 0x3b, 0x24, 0x8d, 0x48,
+	0x44, 0x41, 0xad, 0x7f, 0x00, 0xa7, 0xcb, 0x22, 0x63, 0x76, 0xc7, 0xf7, 0xcd, 0xd7, 0xea, 0x54,
+	0x01, 0x76, 0x48, 0x8e, 0x0b, 0xa8, 0xc7, 0x3b, 0xad, 0xd5, 0xae, 0x39, 0x12, 0xbc, 0x6b, 0x92,
+	0x34, 0x6b, 0xb9, 0x9c, 0x16, 0xa9, 0xe9, 0xb1, 0xa8, 0xe3, 0x45, 0x10, 0x74, 0x6e, 0xf7, 0x64,
+	0xd1, 0x2e, 0x10, 0x2a, 0xfd, 0xee, 0x6e, 0xd6, 0xc6, 0xf9, 0x42, 0x43, 0xdb, 0xd4, 0x22, 0xcb,
+	0x16, 0x5d, 0xc3, 0x17, 0xd1, 0x56, 0x15, 0x6c, 0xf0, 0xf4, 0xe1, 0x26, 0xc7, 0x22, 0x63, 0xb6,
+	0x62, 0x00, 0x6f, 0x94, 0x19, 0xf0, 0xac, 0x77, 0x60, 0x7b, 0xc9, 0xd1, 0xc6, 0xee, 0x90, 0x48,
+	0xfd, 0x0f, 0x0d, 0x3d, 0x57, 0xeb, 0x0b, 0x08, 0xdc, 0x25, 0xd4, 0xa7, 0x56, 0x52, 0xc1, 0x6b,
+	0x2a, 0xb6, 0x62, 0x2a, 0x88, 0xad, 0x50, 0x60, 0x1b, 0xed, 0x52, 0xb7, 0x83, 0x49, 0x89, 0x6d,
+	0xb3, 0x8c, 0x2c, 0x49, 0xe0, 0x7e, 0x98, 0x0a, 0x75, 0x3f, 0xcc, 0x57, 0x21, 0x61, 0x89, 0xe1,
+	0x42, 0xfd, 0x27, 0x57, 0xcf, 0x81, 0x5d, 0x22, 0xf1, 0x17, 0x99, 0xcb, 0x37, 0x2d, 0xc8, 0x77,
+	0x23, 0xe8, 0xf9, 0xba, 0xa5, 0xc0, 0x87, 0x73, 0x5e, 0xf2, 0xbb, 0xe5, 0x2b, 0xe3, 0x60, 0xb3,
+	0x2b, 0x03, 0x08, 0x2a, 0x79, 0xef, 0x72, 0x17, 0xcf, 0xa1, 0x5e, 0xb9, 0x93, 0xdb, 0x89, 0x33,
+	0x40, 0xf1, 0x45, 0x34, 0xe4, 0xd0, 0x1b, 0x3c, 0xb5, 0x66, 0x39, 0x26, 0x5b, 0x4b, 0xb9, 0x9c,
+	0x14, 0xb9, 0x38, 0x01, 0xfb, 0xa7, 0x63, 0x71, 0x59, 0xe1, 0xc5, 0x55, 0x85, 0x17, 0xbf, 0xac,
+	0x2a, 0xbc, 0x44, 0xf7, 0x9d, 0xbf, 0xc7, 0xb4, 0xe4, 0xa0, 0x07, 0xbd, 0x22, 0x90, 0x4b, 0x1e,
+	0x10, 0x5f, 0x40, 0x83, 0xd5, 0x6c, 0xd4, 0x31, 0xc5, 0xc1, 0x17, 0x86, 0x6b, 0xa0, 0xc2, 0x75,
+	0xce, 0x31, 0xf5, 0x11, 0x88, 0xd3, 0x12, 0xe5, 0x49, 0xe2, 0xac, 0x78, 0x2e, 0x86, 0x52, 0xeb,
+	0x69, 0x04, 0x0d, 0x7a, 0x43, 0xd4, 0x2c, 0x87, 0xa2, 0xd3, 0xb1, 0xab, 0xbf, 0xb9, 0x22, 0x1b,
+	0xbd, 0xb9, 0x1a, 0x9f, 0xde, 0xd1, 0x0e, 0x9c, 0xde, 0x8d, 0xae, 0xb0, 0xee, 0x0d, 0x5f, 0x61,
+	0xba, 0x03, 0xd9, 0x5b, 0x1d, 0x00, 0xc8, 0xde, 0x25, 0x84, 0xca, 0x1e, 0x53, 0x29, 0x3c, 0xd9,
+	0xe4, 0xfc, 0xf6, 0x07, 0x0c, 0x12, 0xb9, 0x8a, 0x46, 0x5f, 0xd7, 0xa0, 0x98, 0x98, 0xa7, 0x36,
+	0xcd, 0x7a, 0x63, 0x49, 0xba, 0x46, 0x8a, 0xa6, 0xda, 0x9e, 0xe7, 0xd0, 0x90, 0xa9, 0xbe, 0xd4,
+	0x84, 0x78, 0xe4, 0xe1, 0xfa, 0xe4, 0x30, 0x98, 0x52, 0x13, 0xd9, 0x32, 0x44, 0x45, 0xb6, 0x61,
+	0xa6, 0x44, 0xda, 0xdf, 0xe5, 0x16, 0xda, 0xd3, 0x58, 0x35, 0xf8, 0x6a, 0x01, 0xf5, 0x65, 0x6c,
+	0x62, 0xe5, 0x49, 0xda, 0xa6, 0xed, 0xd4, 0x3f, 0x15, 0xb4, 0xfe, 0x93, 0x86, 0x46, 0x2a, 0x05,
+	0x68, 0xc2, 0xeb, 0x9f, 0xe8, 0x66, 0x9d, 0x5e, 0x35, 0xb7, 0x7f, 0xa4, 0xed, 0xdb, 0xff, 0x2b,
+	0x0d, 0xf5, 0x09, 0xa9, 0xe2, 0x9e, 0x9b, 0x47, 0x3d, 0xa2, 0xef, 0x83, 0x4b, 0x6e, 0x3c, 0x4c,
+	0xa9, 0xec, 0xcd, 0x57, 0x07, 0x9f, 0x00, 0xe3, 0xb7, 0xab, 0x6f, 0x20, 0x79, 0x4b, 0x4c, 0x04,
+	0x33, 0x09, 0x92, 0x9a, 0xfb, 0xb2, 0xc2, 0xa1, 0xff, 0xa0, 0xa1, 0xdd, 0x0d, 0x3c, 0x5b, 0x6e,
+	0xe2, 0xb6, 0xa4, 0xe5, 0x50, 0xb8, 0xe3, 0xba, 0x6c, 0x2e, 0x2c, 0xa4, 0xd0, 0x9d, 0x2b, 0x54,
+	0xbe, 0xf5, 0xe9, 0x9d, 0xa7, 0xc2, 0x12, 0xd7, 0xb7, 0x53, 0xc4, 0x50, 0x6b, 0x3b, 0x05, 0x20,
+	0x9d, 0xce, 0x80, 0x9f, 0x23, 0xa8, 0x1f, 0x24, 0x8a, 0x1c, 0x78, 0x13, 0x6d, 0x81, 0xb5, 0xc2,
+	0x95, 0x3a, 0xd5, 0x36, 0x2a, 0x8f, 0x02, 0x01, 0x9e, 0x41, 0xdd, 0x19, 0xe2, 0xe6, 0xda, 0x39,
+	0x9e, 0x05, 0xb0, 0x41, 0xa1, 0x1e, 0xdd, 0x70, 0xa1, 0xee, 0xdb, 0xf2, 0xdd, 0x1b, 0xda, 0xf2,
+	0x9f, 0x44, 0xa1, 0xa1, 0xab, 0x09, 0x34, 0x64, 0xe6, 0x5b, 0x68, 0x2b, 0x78, 0x42, 0xa5, 0xe6,
+	0xa1, 0x60, 0x5f, 0x56, 0xc5, 0x41, 0x55, 0x8d, 0x8a, 0xa0, 0x63, 0xd9, 0xf9, 0xac, 0x76, 0x3f,
+	0xda, 0xe1, 0x76, 0xff, 0xd9, 0x85, 0x63, 0xf7, 0x26, 0x14, 0x8e, 0xd3, 0x1f, 0xef, 0x40, 0x3d,
+	0x22, 0x14, 0xf8, 0x73, 0x0d, 0xf5, 0xca, 0x97, 0x1a, 0x7c, 0x34, 0x78, 0x8d, 0xfa, 0x87, 0xa2,
+	0xd8, 0x54, 0x0b, 0x08, 0xe9, 0x5b, 0xfd, 0xc8, 0x47, 0xbf, 0x3f, 0xfd, 0x34, 0x72, 0x00, 0xef,
+	0x37, 0x14, 0x74, 0xee, 0xd9, 0xcf, 0x64, 0xf8, 0x3b, 0x0d, 0xf5, 0x88, 0x6c, 0xc1, 0x46, 0x88,
+	0xa5, 0xaa, 0xdf, 0x93, 0x62, 0x47, 0xc3, 0x03, 0x40, 0xda, 0x8c, 0x90, 0x76, 0x0a, 0x9f, 0x08,
+	0x96, 0x26, 0xff, 0xde, 0xaa, 0xbb, 0xa0, 0x6e, 0x0b, 0x5f, 0xca, 0xf7, 0x14, 0x1c, 0x7a, 0xf5,
+	0x96, 0x7c, 0xe9, 0x7f, 0xac, 0x09, 0xeb, 0x4b, 0x78, 0x97, 0x79, 0xa0, 0xa1, 0xed, 0xfe, 0xb7,
+	0x0d, 0x7c, 0x32, 0xc4, 0x9a, 0x0d, 0x5f, 0x5f, 0x62, 0xa7, 0xda, 0x40, 0x82, 0xea, 0x05, 0xa1,
+	0x7a, 0x0e, 0xcf, 0x06, 0xab, 0xae, 0xa9, 0x02, 0x1b, 0x3a, 0xfc, 0x33, 0x0d, 0xf5, 0x88, 0x46,
+	0x3c, 0x54, 0x7a, 0x54, 0x3f, 0x08, 0x84, 0x4a, 0x0f, 0x5f, 0x8f, 0xaf, 0x4f, 0x08, 0xdd, 0x2f,
+	0xe3, 0x7d, 0x4d, 0x32, 0x57, 0xe8, 0xb9, 0xab, 0xa1, 0xbe, 0x72, 0xb7, 0x89, 0x8f, 0x85, 0x5a,
+	0xcc, 0xdf, 0xa7, 0xc7, 0x8e, 0xb7, 0x06, 0x02, 0x95, 0x73, 0x42, 0xe5, 0x59, 0x7c, 0xa6, 0x99,
+	0x4a, 0x00, 0x36, 0xf4, 0xeb, 0xaf, 0x1a, 0x42, 0x95, 0x46, 0x0f, 0x1f, 0x0f, 0x95, 0x9a, 0x35,
+	0x2d, 0x68, 0xec, 0x95, 0x16, 0x51, 0x60, 0xc0, 0x39, 0x61, 0xc0, 0x0c, 0x3e, 0xdb, 0x2c, 0xa9,
+	0xed, 0x12, 0x4d, 0x89, 0xde, 0xb1, 0xa1, 0x09, 0xdf, 0x6b, 0x08, 0x55, 0xaa, 0xfd, 0x50, 0x26,
+	0xd4, 0x75, 0x67, 0xa1, 0x4c, 0xa8, 0x6f, 0x29, 0xf4, 0x29, 0x61, 0xc2, 0x04, 0x3e, 0x14, 0x6c,
+	0x82, 0x4b, 0x79, 0xaa, 0x08, 0xfa, 0xfe, 0xd3, 0xd0, 0x60, 0x4d, 0xd5, 0x8d, 0xc3, 0xec, 0xb1,
+	0xc6, 0xfd, 0x45, 0xec, 0x74, 0x3b, 0x50, 0x50, 0x7f, 0x55, 0xa8, 0x7f, 0x17, 0x2f, 0x07, 0xab,
+	0xaf, 0xf4, 0x2f, 0x45, 0x81, 0x37, 0x6e, 0xd5, 0x75, 0x34, 0xb7, 0x1b, 0x46, 0xe6, 0x37, 0x0d,
+	0x6d, 0xab, 0x2e, 0x4d, 0xf1, 0xab, 0x61, 0x4f, 0x3e, 0x7f, 0x97, 0x10, 0x3b, 0xd1, 0x32, 0x0e,
+	0x2c, 0x9c, 0x15, 0x16, 0x9e, 0xc1, 0xa7, 0x82, 0x2d, 0x84, 0x4a, 0xb7, 0xa1, 0x11, 0xf7, 0x34,
+	0x34, 0xe0, 0x2b, 0x63, 0x70, 0x68, 0x35, 0x35, 0x15, 0x6e, 0xec, 0x64, 0xeb, 0x40, 0xb0, 0x23,
+	0x21, 0xec, 0x78, 0x0d, 0x9f, 0x6e, 0x16, 0x29, 0x89, 0xf3, 0x22, 0x54, 0x53, 0x49, 0xdf, 0x4e,
+	0xbc, 0x7e, 0xff, 0xf1, 0xa8, 0xf6, 0xe0, 0xf1, 0xa8, 0xf6, 0xcf, 0xe3, 0x51, 0xed, 0xce, 0x93,
+	0xd1, 0xae, 0x07, 0x4f, 0x46, 0xbb, 0xfe, 0x7c, 0x32, 0xda, 0xf5, 0xfe, 0x7e, 0x3f, 0xe9, 0x8d,
+	0x5a, 0x5a, 0x7e, 0xb3, 0x40, 0xdd, 0x74, 0xaf, 0x78, 0x03, 0x39, 0xf6, 0x7f, 0x00, 0x00, 0x00,
+	0xff, 0xff, 0x69, 0x07, 0xe9, 0xa5, 0x17, 0x1c, 0x00, 0x00,
 }
 
 // Reference imports to suppress errors if they are not otherwise used.
@@ -1187,6 +1549,10 @@ type QueryClient interface {
 	// validator (settled accrual plus the unsettled projection at the current
 	// index).
 	DelegatorReward(ctx context.Context, in *QueryDelegatorRewardRequest, opts ...grpc.CallOption) (*QueryDelegatorRewardResponse, error)
+	// VaultBatches queries the batches of depositors' money in a vault.
+	VaultBatches(ctx context.Context, in *QueryVaultBatchesRequest, opts ...grpc.CallOption) (*QueryVaultBatchesResponse, error)
+	// VaultDeposits queries everything a depositor has in vaults.
+	VaultDeposits(ctx context.Context, in *QueryVaultDepositsRequest, opts ...grpc.CallOption) (*QueryVaultDepositsResponse, error)
 }
 
 type queryClient struct {
@@ -1278,6 +1644,24 @@ func (c *queryClient) DelegatorReward(ctx context.Context, in *QueryDelegatorRew
 	return out, nil
 }
 
+func (c *queryClient) VaultBatches(ctx context.Context, in *QueryVaultBatchesRequest, opts ...grpc.CallOption) (*QueryVaultBatchesResponse, error) {
+	out := new(QueryVaultBatchesResponse)
+	err := c.cc.Invoke(ctx, "/bluechipchain.liquidityvault.Query/VaultBatches", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *queryClient) VaultDeposits(ctx context.Context, in *QueryVaultDepositsRequest, opts ...grpc.CallOption) (*QueryVaultDepositsResponse, error) {
+	out := new(QueryVaultDepositsResponse)
+	err := c.cc.Invoke(ctx, "/bluechipchain.liquidityvault.Query/VaultDeposits", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // QueryServer is the server API for Query service.
 type QueryServer interface {
 	// Parameters queries the parameters of the module.
@@ -1308,6 +1692,10 @@ type QueryServer interface {
 	// validator (settled accrual plus the unsettled projection at the current
 	// index).
 	DelegatorReward(context.Context, *QueryDelegatorRewardRequest) (*QueryDelegatorRewardResponse, error)
+	// VaultBatches queries the batches of depositors' money in a vault.
+	VaultBatches(context.Context, *QueryVaultBatchesRequest) (*QueryVaultBatchesResponse, error)
+	// VaultDeposits queries everything a depositor has in vaults.
+	VaultDeposits(context.Context, *QueryVaultDepositsRequest) (*QueryVaultDepositsResponse, error)
 }
 
 // UnimplementedQueryServer can be embedded to have forward compatible implementations.
@@ -1340,6 +1728,12 @@ func (*UnimplementedQueryServer) SetRanking(ctx context.Context, req *QuerySetRa
 }
 func (*UnimplementedQueryServer) DelegatorReward(ctx context.Context, req *QueryDelegatorRewardRequest) (*QueryDelegatorRewardResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DelegatorReward not implemented")
+}
+func (*UnimplementedQueryServer) VaultBatches(ctx context.Context, req *QueryVaultBatchesRequest) (*QueryVaultBatchesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method VaultBatches not implemented")
+}
+func (*UnimplementedQueryServer) VaultDeposits(ctx context.Context, req *QueryVaultDepositsRequest) (*QueryVaultDepositsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method VaultDeposits not implemented")
 }
 
 func RegisterQueryServer(s grpc1.Server, srv QueryServer) {
@@ -1508,6 +1902,42 @@ func _Query_DelegatorReward_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Query_VaultBatches_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(QueryVaultBatchesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(QueryServer).VaultBatches(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/bluechipchain.liquidityvault.Query/VaultBatches",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(QueryServer).VaultBatches(ctx, req.(*QueryVaultBatchesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Query_VaultDeposits_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(QueryVaultDepositsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(QueryServer).VaultDeposits(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/bluechipchain.liquidityvault.Query/VaultDeposits",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(QueryServer).VaultDeposits(ctx, req.(*QueryVaultDepositsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 var Query_serviceDesc = _Query_serviceDesc
 var _Query_serviceDesc = grpc.ServiceDesc{
 	ServiceName: "bluechipchain.liquidityvault.Query",
@@ -1548,6 +1978,14 @@ var _Query_serviceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DelegatorReward",
 			Handler:    _Query_DelegatorReward_Handler,
+		},
+		{
+			MethodName: "VaultBatches",
+			Handler:    _Query_VaultBatches_Handler,
+		},
+		{
+			MethodName: "VaultDeposits",
+			Handler:    _Query_VaultDeposits_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
@@ -2369,6 +2807,326 @@ func (m *QueryDelegatorRewardResponse) MarshalToSizedBuffer(dAtA []byte) (int, e
 	return len(dAtA) - i, nil
 }
 
+func (m *QueryVaultBatchesRequest) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *QueryVaultBatchesRequest) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *QueryVaultBatchesRequest) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.Pagination != nil {
+		{
+			size, err := m.Pagination.MarshalToSizedBuffer(dAtA[:i])
+			if err != nil {
+				return 0, err
+			}
+			i -= size
+			i = encodeVarintQuery(dAtA, i, uint64(size))
+		}
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.ValidatorAddress) > 0 {
+		i -= len(m.ValidatorAddress)
+		copy(dAtA[i:], m.ValidatorAddress)
+		i = encodeVarintQuery(dAtA, i, uint64(len(m.ValidatorAddress)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *BatchView) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *BatchView) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *BatchView) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Positions) > 0 {
+		for iNdEx := len(m.Positions) - 1; iNdEx >= 0; iNdEx-- {
+			{
+				size, err := m.Positions[iNdEx].MarshalToSizedBuffer(dAtA[:i])
+				if err != nil {
+					return 0, err
+				}
+				i -= size
+				i = encodeVarintQuery(dAtA, i, uint64(size))
+			}
+			i--
+			dAtA[i] = 0x12
+		}
+	}
+	{
+		size, err := m.Batch.MarshalToSizedBuffer(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = encodeVarintQuery(dAtA, i, uint64(size))
+	}
+	i--
+	dAtA[i] = 0xa
+	return len(dAtA) - i, nil
+}
+
+func (m *QueryVaultBatchesResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *QueryVaultBatchesResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *QueryVaultBatchesResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.Pagination != nil {
+		{
+			size, err := m.Pagination.MarshalToSizedBuffer(dAtA[:i])
+			if err != nil {
+				return 0, err
+			}
+			i -= size
+			i = encodeVarintQuery(dAtA, i, uint64(size))
+		}
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Batches) > 0 {
+		for iNdEx := len(m.Batches) - 1; iNdEx >= 0; iNdEx-- {
+			{
+				size, err := m.Batches[iNdEx].MarshalToSizedBuffer(dAtA[:i])
+				if err != nil {
+					return 0, err
+				}
+				i -= size
+				i = encodeVarintQuery(dAtA, i, uint64(size))
+			}
+			i--
+			dAtA[i] = 0xa
+		}
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *QueryVaultDepositsRequest) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *QueryVaultDepositsRequest) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *QueryVaultDepositsRequest) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.Pagination != nil {
+		{
+			size, err := m.Pagination.MarshalToSizedBuffer(dAtA[:i])
+			if err != nil {
+				return 0, err
+			}
+			i -= size
+			i = encodeVarintQuery(dAtA, i, uint64(size))
+		}
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.DepositorAddress) > 0 {
+		i -= len(m.DepositorAddress)
+		copy(dAtA[i:], m.DepositorAddress)
+		i = encodeVarintQuery(dAtA, i, uint64(len(m.DepositorAddress)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *DepositView) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *DepositView) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *DepositView) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	{
+		size := m.Claimable.Size()
+		i -= size
+		if _, err := m.Claimable.MarshalTo(dAtA[i:]); err != nil {
+			return 0, err
+		}
+		i = encodeVarintQuery(dAtA, i, uint64(size))
+	}
+	i--
+	dAtA[i] = 0x22
+	{
+		size := m.PositionValue.Size()
+		i -= size
+		if _, err := m.PositionValue.MarshalTo(dAtA[i:]); err != nil {
+			return 0, err
+		}
+		i = encodeVarintQuery(dAtA, i, uint64(size))
+	}
+	i--
+	dAtA[i] = 0x1a
+	{
+		size := m.Cash.Size()
+		i -= size
+		if _, err := m.Cash.MarshalTo(dAtA[i:]); err != nil {
+			return 0, err
+		}
+		i = encodeVarintQuery(dAtA, i, uint64(size))
+	}
+	i--
+	dAtA[i] = 0x12
+	{
+		size, err := m.Deposit.MarshalToSizedBuffer(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = encodeVarintQuery(dAtA, i, uint64(size))
+	}
+	i--
+	dAtA[i] = 0xa
+	return len(dAtA) - i, nil
+}
+
+func (m *QueryVaultDepositsResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *QueryVaultDepositsResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *QueryVaultDepositsResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.PendingDeallocations) > 0 {
+		for iNdEx := len(m.PendingDeallocations) - 1; iNdEx >= 0; iNdEx-- {
+			{
+				size, err := m.PendingDeallocations[iNdEx].MarshalToSizedBuffer(dAtA[:i])
+				if err != nil {
+					return 0, err
+				}
+				i -= size
+				i = encodeVarintQuery(dAtA, i, uint64(size))
+			}
+			i--
+			dAtA[i] = 0x22
+		}
+	}
+	if len(m.PendingWithdrawals) > 0 {
+		for iNdEx := len(m.PendingWithdrawals) - 1; iNdEx >= 0; iNdEx-- {
+			{
+				size, err := m.PendingWithdrawals[iNdEx].MarshalToSizedBuffer(dAtA[:i])
+				if err != nil {
+					return 0, err
+				}
+				i -= size
+				i = encodeVarintQuery(dAtA, i, uint64(size))
+			}
+			i--
+			dAtA[i] = 0x1a
+		}
+	}
+	if m.Pagination != nil {
+		{
+			size, err := m.Pagination.MarshalToSizedBuffer(dAtA[:i])
+			if err != nil {
+				return 0, err
+			}
+			i -= size
+			i = encodeVarintQuery(dAtA, i, uint64(size))
+		}
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Deposits) > 0 {
+		for iNdEx := len(m.Deposits) - 1; iNdEx >= 0; iNdEx-- {
+			{
+				size, err := m.Deposits[iNdEx].MarshalToSizedBuffer(dAtA[:i])
+				if err != nil {
+					return 0, err
+				}
+				i -= size
+				i = encodeVarintQuery(dAtA, i, uint64(size))
+			}
+			i--
+			dAtA[i] = 0xa
+		}
+	}
+	return len(dAtA) - i, nil
+}
+
 func encodeVarintQuery(dAtA []byte, offset int, v uint64) int {
 	offset -= sovQuery(v)
 	base := offset
@@ -2679,6 +3437,124 @@ func (m *QueryDelegatorRewardResponse) Size() (n int) {
 	_ = l
 	l = m.Claimable.Size()
 	n += 1 + l + sovQuery(uint64(l))
+	return n
+}
+
+func (m *QueryVaultBatchesRequest) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.ValidatorAddress)
+	if l > 0 {
+		n += 1 + l + sovQuery(uint64(l))
+	}
+	if m.Pagination != nil {
+		l = m.Pagination.Size()
+		n += 1 + l + sovQuery(uint64(l))
+	}
+	return n
+}
+
+func (m *BatchView) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = m.Batch.Size()
+	n += 1 + l + sovQuery(uint64(l))
+	if len(m.Positions) > 0 {
+		for _, e := range m.Positions {
+			l = e.Size()
+			n += 1 + l + sovQuery(uint64(l))
+		}
+	}
+	return n
+}
+
+func (m *QueryVaultBatchesResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	if len(m.Batches) > 0 {
+		for _, e := range m.Batches {
+			l = e.Size()
+			n += 1 + l + sovQuery(uint64(l))
+		}
+	}
+	if m.Pagination != nil {
+		l = m.Pagination.Size()
+		n += 1 + l + sovQuery(uint64(l))
+	}
+	return n
+}
+
+func (m *QueryVaultDepositsRequest) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.DepositorAddress)
+	if l > 0 {
+		n += 1 + l + sovQuery(uint64(l))
+	}
+	if m.Pagination != nil {
+		l = m.Pagination.Size()
+		n += 1 + l + sovQuery(uint64(l))
+	}
+	return n
+}
+
+func (m *DepositView) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = m.Deposit.Size()
+	n += 1 + l + sovQuery(uint64(l))
+	l = m.Cash.Size()
+	n += 1 + l + sovQuery(uint64(l))
+	l = m.PositionValue.Size()
+	n += 1 + l + sovQuery(uint64(l))
+	l = m.Claimable.Size()
+	n += 1 + l + sovQuery(uint64(l))
+	return n
+}
+
+func (m *QueryVaultDepositsResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	if len(m.Deposits) > 0 {
+		for _, e := range m.Deposits {
+			l = e.Size()
+			n += 1 + l + sovQuery(uint64(l))
+		}
+	}
+	if m.Pagination != nil {
+		l = m.Pagination.Size()
+		n += 1 + l + sovQuery(uint64(l))
+	}
+	if len(m.PendingWithdrawals) > 0 {
+		for _, e := range m.PendingWithdrawals {
+			l = e.Size()
+			n += 1 + l + sovQuery(uint64(l))
+		}
+	}
+	if len(m.PendingDeallocations) > 0 {
+		for _, e := range m.PendingDeallocations {
+			l = e.Size()
+			n += 1 + l + sovQuery(uint64(l))
+		}
+	}
 	return n
 }
 
@@ -4815,6 +5691,852 @@ func (m *QueryDelegatorRewardResponse) Unmarshal(dAtA []byte) error {
 				return io.ErrUnexpectedEOF
 			}
 			if err := m.Claimable.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipQuery(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *QueryVaultBatchesRequest) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowQuery
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: QueryVaultBatchesRequest: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: QueryVaultBatchesRequest: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field ValidatorAddress", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowQuery
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthQuery
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.ValidatorAddress = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Pagination", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowQuery
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthQuery
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if m.Pagination == nil {
+				m.Pagination = &query.PageRequest{}
+			}
+			if err := m.Pagination.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipQuery(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *BatchView) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowQuery
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: BatchView: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: BatchView: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Batch", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowQuery
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthQuery
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if err := m.Batch.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Positions", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowQuery
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthQuery
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Positions = append(m.Positions, BatchPosition{})
+			if err := m.Positions[len(m.Positions)-1].Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipQuery(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *QueryVaultBatchesResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowQuery
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: QueryVaultBatchesResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: QueryVaultBatchesResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Batches", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowQuery
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthQuery
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Batches = append(m.Batches, BatchView{})
+			if err := m.Batches[len(m.Batches)-1].Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Pagination", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowQuery
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthQuery
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if m.Pagination == nil {
+				m.Pagination = &query.PageResponse{}
+			}
+			if err := m.Pagination.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipQuery(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *QueryVaultDepositsRequest) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowQuery
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: QueryVaultDepositsRequest: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: QueryVaultDepositsRequest: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field DepositorAddress", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowQuery
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthQuery
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.DepositorAddress = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Pagination", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowQuery
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthQuery
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if m.Pagination == nil {
+				m.Pagination = &query.PageRequest{}
+			}
+			if err := m.Pagination.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipQuery(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *DepositView) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowQuery
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: DepositView: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: DepositView: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Deposit", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowQuery
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthQuery
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if err := m.Deposit.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Cash", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowQuery
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthQuery
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if err := m.Cash.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		case 3:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field PositionValue", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowQuery
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthQuery
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if err := m.PositionValue.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		case 4:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Claimable", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowQuery
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthQuery
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if err := m.Claimable.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipQuery(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *QueryVaultDepositsResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowQuery
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: QueryVaultDepositsResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: QueryVaultDepositsResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Deposits", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowQuery
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthQuery
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Deposits = append(m.Deposits, DepositView{})
+			if err := m.Deposits[len(m.Deposits)-1].Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Pagination", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowQuery
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthQuery
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if m.Pagination == nil {
+				m.Pagination = &query.PageResponse{}
+			}
+			if err := m.Pagination.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		case 3:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field PendingWithdrawals", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowQuery
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthQuery
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.PendingWithdrawals = append(m.PendingWithdrawals, PendingWithdrawal{})
+			if err := m.PendingWithdrawals[len(m.PendingWithdrawals)-1].Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		case 4:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field PendingDeallocations", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowQuery
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthQuery
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.PendingDeallocations = append(m.PendingDeallocations, PendingDeallocation{})
+			if err := m.PendingDeallocations[len(m.PendingDeallocations)-1].Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
 				return err
 			}
 			iNdEx = postIndex

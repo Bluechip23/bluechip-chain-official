@@ -65,6 +65,18 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 						{ProtoField: "validator_address"},
 					},
 				},
+				{
+					RpcMethod:      "VaultBatches",
+					Use:            "vault-batches [validator-address]",
+					Short:          "Lists the batches of delegators' deposits in a validator's vault",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "validator_address"}},
+				},
+				{
+					RpcMethod:      "VaultDeposits",
+					Use:            "vault-deposits [depositor-address]",
+					Short:          "Shows a depositor's vault deposits, what they are worth, and pending payouts",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "depositor_address"}},
+				},
 			},
 		},
 		Tx: &autocliv1.ServiceCommandDescriptor{
@@ -90,7 +102,7 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 				{
 					RpcMethod: "AllocateToPool",
 					Use:       "allocate-to-pool [pool-id] [amount]",
-					Short:     "Move active vault balance into a registered liquidity pool",
+					Short:     "Move vault cash, your own or a batch of deposits, into a registered liquidity pool",
 					PositionalArgs: []*autocliv1.PositionalArgDescriptor{
 						{ProtoField: "pool_id"},
 						{ProtoField: "amount"},
@@ -120,6 +132,40 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 					PositionalArgs: []*autocliv1.PositionalArgDescriptor{
 						{ProtoField: "validator_address"},
 					},
+				},
+				{
+					RpcMethod: "DepositToVault",
+					Use:       "deposit-to-vault [validator-address] [amount]",
+					Short:     "Put your own tokens into a validator's vault, sharing its pools' fees and losses",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{
+						{ProtoField: "validator_address"},
+						{ProtoField: "amount"},
+					},
+				},
+				{
+					RpcMethod: "WithdrawFromVault",
+					Use:       "withdraw-from-vault [validator-address] [batch-id] [shares]",
+					Short:     "Take your part of a batch out after the grace periods",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{
+						{ProtoField: "validator_address"},
+						{ProtoField: "batch_id"},
+						{ProtoField: "shares"},
+					},
+				},
+				{
+					RpcMethod: "ClaimDepositRewards",
+					Use:       "claim-deposit-rewards [validator-address] [batch-id]",
+					Short:     "Claim the fees your deposit in a batch has earned",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{
+						{ProtoField: "validator_address"},
+						{ProtoField: "batch_id"},
+					},
+				},
+				{
+					RpcMethod:      "SetDelegationsClosed",
+					Use:            "set-delegations-closed [true|false]",
+					Short:          "Refuse, or accept again, new regular delegations to your validator",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "closed"}},
 				},
 				{
 					RpcMethod: "RegisterPool",

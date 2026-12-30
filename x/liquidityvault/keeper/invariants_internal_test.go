@@ -52,7 +52,7 @@ func TestPoolSharesInvariantDetectsDanglingReservation(t *testing.T) {
 
 	// A reservation with no queue entries behind it must break the
 	// invariant: it would permanently block the validator's deallocations.
-	require.NoError(t, k.setPendingShares(ctx, valAddr, 1, math.NewInt(50)))
+	require.NoError(t, k.setPendingShares(ctx, types.OperatorFund(valAddr), 1, math.NewInt(50)))
 
 	msg, broken := PoolSharesInvariant(k)(ctx)
 	require.True(t, broken, msg)

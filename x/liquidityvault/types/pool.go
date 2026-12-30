@@ -68,8 +68,8 @@ func (d PendingDeallocation) Validate() error {
 	if d.CompleteTime.IsZero() {
 		return fmt.Errorf("deallocation complete time must be set")
 	}
-	if d.MinAmount.IsNil() || d.MinAmount.IsNegative() {
-		return fmt.Errorf("deallocation minimum amount must be non-negative: %s", d.MinAmount)
+	if d.MinAmount.IsNil() {
+		return fmt.Errorf("deallocation minimum amount must be set")
 	}
-	return nil
+	return validateMinimum(ErrInvalidDeallocation, d.MinAmount)
 }

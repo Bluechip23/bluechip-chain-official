@@ -30,16 +30,16 @@ const maxDeallocationRetries = 24
 const maxSettlementsPerBlock = 20
 
 // setPendingDeallocation inserts a pending deallocation into the
-// time-ordered queue, merging with an entry for the same validator, pool,
-// and completion time.
+// time-ordered queue, merging with an entry for the same fund, pool, and
+// completion time.
 func (k Keeper) setPendingDeallocation(ctx context.Context, deallocation types.PendingDeallocation) error {
-	valAddr, err := sdk.ValAddressFromBech32(deallocation.ValidatorAddress)
+	fund, err := deallocation.Fund()
 	if err != nil {
 		return err
 	}
 
 	store := runtime.KVStoreAdapter(k.storeService.OpenKVStore(ctx))
-	key := types.PendingDeallocationKey(deallocation.CompleteTime, valAddr, deallocation.PoolId)
+	key := types.PendingDeallocationKey(deallocation.CompleteTime, fund, deallocation.PoolId)
 
 	if bz := store.Get(key); bz != nil {
 		var existing types.PendingDeallocation
@@ -122,13 +122,13 @@ func (k Keeper) ProcessMaturedDeallocations(ctx sdk.Context) error {
 	}
 
 	for _, deallocation := range matured {
-		valAddr, err := sdk.ValAddressFromBech32(deallocation.ValidatorAddress)
+		fund, err := deallocation.Fund()
 		if err != nil {
 			return err
 		}
-		store.Delete(types.PendingDeallocationKey(deallocation.CompleteTime, valAddr, deallocation.PoolId))
+		store.Delete(types.PendingDeallocationKey(deallocation.CompleteTime, fund, deallocation.PoolId))
 		if err := isolated(ctx, func(ctx sdk.Context) error {
-			return k.settleDeallocation(ctx, valAddr, deallocation)
+			return k.settleDeallocation(ctx, fund, deallocation)
 		}); err != nil {
 			if err := k.handleFailedDeallocation(ctx, deallocation, err); err != nil {
 				return err
@@ -148,17 +148,18 @@ func (k Keeper) handleFailedDeallocation(ctx sdk.Context, deallocation types.Pen
 			"pool", deallocation.PoolId,
 			"error", cause,
 		)
-		valAddr, err := sdk.ValAddressFromBech32(deallocation.ValidatorAddress)
+		fund, err := deallocation.Fund()
 		if err != nil {
 			return err
 		}
-		if err := k.releasePendingShares(ctx, valAddr, deallocation.PoolId, deallocation.Shares); err != nil {
+		if err := k.releasePendingShares(ctx, fund, deallocation.PoolId, deallocation.Shares); err != nil {
 			return err
 		}
 		ctx.EventManager().EmitEvent(
 			sdk.NewEvent(
 				types.EventTypeDeallocationAbandoned,
 				sdk.NewAttribute(types.AttributeKeyValidator, deallocation.ValidatorAddress),
+				sdk.NewAttribute(types.AttributeKeyBatchID, fmtBatchID(deallocation.BatchId)),
 				sdk.NewAttribute(types.AttributeKeyPoolID, fmtPoolID(deallocation.PoolId)),
 				sdk.NewAttribute(types.AttributeKeyShares, deallocation.Shares.String()),
 				sdk.NewAttribute(types.AttributeKeyError, cause.Error()),
@@ -183,6 +184,7 @@ func (k Keeper) handleFailedDeallocation(ctx sdk.Context, deallocation types.Pen
 		sdk.NewEvent(
 			types.EventTypeDeallocationRequeued,
 			sdk.NewAttribute(types.AttributeKeyValidator, deallocation.ValidatorAddress),
+			sdk.NewAttribute(types.AttributeKeyBatchID, fmtBatchID(deallocation.BatchId)),
 			sdk.NewAttribute(types.AttributeKeyPoolID, fmtPoolID(deallocation.PoolId)),
 			sdk.NewAttribute(types.AttributeKeyCompleteTime, requeued.CompleteTime.String()),
 			sdk.NewAttribute(types.AttributeKeyError, cause.Error()),
@@ -191,14 +193,31 @@ func (k Keeper) handleFailedDeallocation(ctx sdk.Context, deallocation types.Pen
 	return nil
 }
 
-// settleDeallocation removes the shares' liquidity from the pool and pays the
-// proceeds, together with any operator rewards, to the validator's own
-// account (the funds leave the vault, per the LPV design document).
-func (k Keeper) settleDeallocation(ctx sdk.Context, valAddr sdk.ValAddress, deallocation types.PendingDeallocation) error {
-	poolID, shares := deallocation.PoolId, deallocation.Shares
+// settleDeallocation removes the shares' liquidity from the pool and passes the
+// proceeds on: to the operator's own account for its own money (the funds
+// leave the vault, per the LPV design document), to a departing depositor for
+// an exit batch, and otherwise back to the batch's cash.
+func (k Keeper) settleDeallocation(ctx sdk.Context, fund types.Fund, deallocation types.PendingDeallocation) error {
+	poolID, shares, minAmount := deallocation.PoolId, deallocation.Shares, deallocation.MinAmount
 	pool, found := k.GetPool(ctx, poolID)
 	if !found {
 		return types.ErrPoolNotFound.Wrapf("pool %d", poolID)
+	}
+	if err := k.releasePendingShares(ctx, fund, poolID, shares); err != nil {
+		return err
+	}
+	held := k.fundShares(ctx, fund, poolID)
+	if held.LT(shares) {
+		if fund.IsOperator() {
+			return types.ErrInsufficientShares.Wrapf("position in pool %d no longer covers %s shares", poolID, shares)
+		}
+		// Depositors have left since the validator queued this and took their
+		// part of the position along. Remove what is left of it.
+		minAmount = minAmount.Mul(held).Quo(shares)
+		shares = held
+		if shares.IsZero() {
+			return nil
+		}
 	}
 
 	// Credit fees to the shares that earned them before the count changes. A
@@ -210,14 +229,10 @@ func (k Keeper) settleDeallocation(ctx sdk.Context, valAddr sdk.ValAddress, deal
 	}); err != nil {
 		k.Logger().Error("could not collect fees before a deallocation", "pool", poolID, "error", err)
 	}
-	if err := k.settlePositionRewards(ctx, valAddr, poolID); err != nil {
+	if err := k.settleFundRewards(ctx, fund, poolID); err != nil {
 		return err
 	}
 
-	position, found := k.GetPosition(ctx, valAddr, poolID)
-	if !found || position.Shares.LT(shares) {
-		return types.ErrInsufficientShares.Wrapf("position in pool %d no longer covers %s shares", poolID, shares)
-	}
 	totalShares := k.GetPoolTotalShares(ctx, poolID)
 
 	// One share redeems one liquidity unit, unless the contract holds fewer
@@ -241,19 +256,14 @@ func (k Keeper) settleDeallocation(ctx sdk.Context, valAddr sdk.ValAddress, deal
 	if err != nil {
 		return types.ErrInvalidDeallocation.Wrapf("pool %d rejected the withdrawal: %v", poolID, err)
 	}
-	if received.IsNegative() || received.LT(deallocation.MinAmount) {
-		return types.ErrSlippage.Wrapf("pool %d paid %s, minimum is %s", poolID, received, deallocation.MinAmount)
+	if received.IsNegative() || received.LT(minAmount) {
+		return types.ErrSlippage.Wrapf("pool %d paid %s, minimum is %s", poolID, received, minAmount)
 	}
 
-	position.Shares = position.Shares.Sub(shares)
-	if err := k.setPosition(ctx, position); err != nil {
+	if err := k.changeFundShares(ctx, fund, poolID, shares.Neg()); err != nil {
 		return err
 	}
-	remaining := totalShares.Sub(shares)
-	if err := k.setPoolTotalShares(ctx, poolID, remaining); err != nil {
-		return err
-	}
-	if remaining.IsZero() {
+	if totalShares.Equal(shares) {
 		// Only rounding dust is left, and nobody holds a claim on it.
 		pool, _ = k.GetPool(ctx, poolID)
 		pool.OutstandingRewards = math.ZeroInt()
@@ -261,33 +271,38 @@ func (k Keeper) settleDeallocation(ctx sdk.Context, valAddr sdk.ValAddress, deal
 			return err
 		}
 	}
-	if err := k.releasePendingShares(ctx, valAddr, poolID, shares); err != nil {
-		return err
-	}
 	if state, err := k.queryPoolGuarded(ctx, pool); err == nil {
 		if err := k.setCachedPoolState(ctx, poolID, state); err != nil {
 			return err
 		}
 	}
 
-	bondDenom, err := k.stakingKeeper.BondDenom(ctx)
-	if err != nil {
-		return err
-	}
-	if received.IsPositive() {
-		coins := sdk.NewCoins(sdk.NewCoin(bondDenom, received))
-		if err := k.bankKeeper.SendCoinsFromModuleToAccount(ctx, types.ModuleName, sdk.AccAddress(valAddr), coins); err != nil {
+	if fund.IsOperator() {
+		if err := k.payFromModule(ctx, sdk.AccAddress(fund.Validator), received); err != nil {
 			return err
 		}
-	}
-	if err := k.payOperatorRewards(ctx, valAddr); err != nil {
-		return err
+		if err := k.payOperatorRewards(ctx, fund.Validator); err != nil {
+			return err
+		}
+	} else {
+		batch, found := k.GetBatch(ctx, fund)
+		if !found {
+			return types.ErrBatchNotFound.Wrap(fund.String())
+		}
+		settle := func() error { return k.changeFundCash(ctx, fund, received) }
+		if batch.ExitOwner != "" {
+			settle = func() error { return k.settleExit(ctx, batch, received) }
+		}
+		if err := settle(); err != nil {
+			return err
+		}
 	}
 
 	ctx.EventManager().EmitEvent(
 		sdk.NewEvent(
 			types.EventTypeDeallocationCompleted,
 			sdk.NewAttribute(types.AttributeKeyValidator, deallocation.ValidatorAddress),
+			sdk.NewAttribute(types.AttributeKeyBatchID, fmtBatchID(deallocation.BatchId)),
 			sdk.NewAttribute(types.AttributeKeyPoolID, fmtPoolID(poolID)),
 			sdk.NewAttribute(types.AttributeKeyShares, shares.String()),
 			sdk.NewAttribute(types.AttributeKeyAmount, received.String()),
@@ -297,7 +312,7 @@ func (k Keeper) settleDeallocation(ctx sdk.Context, valAddr sdk.ValAddress, deal
 }
 
 // releasePendingShares drops a queue entry's share reservation.
-func (k Keeper) releasePendingShares(ctx sdk.Context, valAddr sdk.ValAddress, poolID uint64, shares math.Int) error {
-	pending := k.GetPendingShares(ctx, valAddr, poolID)
-	return k.setPendingShares(ctx, valAddr, poolID, math.MaxInt(pending.Sub(shares), math.ZeroInt()))
+func (k Keeper) releasePendingShares(ctx sdk.Context, fund types.Fund, poolID uint64, shares math.Int) error {
+	pending := k.GetPendingShares(ctx, fund, poolID)
+	return k.setPendingShares(ctx, fund, poolID, math.MaxInt(pending.Sub(shares), math.ZeroInt()))
 }

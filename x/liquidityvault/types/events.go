@@ -17,6 +17,10 @@ const (
 	EventTypeRewardsCollected      = "vault_rewards_collected"
 	EventTypeRewardsDistributed    = "vault_rewards_distributed"
 	EventTypeRewardsClaimed        = "vault_rewards_claimed"
+	EventTypeDelegationsClosedSet  = "vault_delegations_closed_set"
+	EventTypeDelegatorDeposit      = "vault_delegator_deposit"
+	EventTypeDelegatorExit         = "vault_delegator_exit"
+	EventTypeDepositRewardsClaimed = "vault_deposit_rewards_claimed"
 
 	AttributeKeyValidator            = "validator"
 	AttributeKeyAmount               = "amount"
@@ -29,4 +33,10 @@ const (
 	AttributeKeyError                = "error"
 	AttributeKeyDelegator            = "delegator"
 	AttributeKeyDelegatorCut         = "delegator_cut"
+	AttributeKeyDepositor            = "depositor"
+	AttributeKeyDepositorCut         = "depositor_cut"
+	AttributeKeyRecipient            = "recipient"
+	AttributeKeyBatchID              = "batch_id"
+	AttributeKeyExitBatchID          = "exit_batch_id"
+	AttributeKeyClosed               = "closed"
 )

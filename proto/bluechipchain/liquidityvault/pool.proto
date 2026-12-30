@@ -92,7 +92,8 @@ message PoolTotalShares {
 // out the universal "Liquidity Providing Change" period. The shares keep
 // earning (and keep counting toward the composite score) until the
 // deallocation executes; on execution the withdrawn funds go to the
-// validator's own account, leaving the vault entirely, per the LPV design
+// validator's own account, leaving the vault entirely (or, for a batch, to
+// the batch or its departing depositor), per the LPV design
 // document.
 message PendingDeallocation {
   // validator_address is the operator address of the deallocating validator.
@@ -128,4 +129,7 @@ message PendingDeallocation {
     (gogoproto.customtype) = "cosmossdk.io/math.Int",
     (gogoproto.nullable) = false
   ];
+
+  // batch_id is the batch the shares belong to, zero for the operator's own.
+  uint64 batch_id = 7;
 }

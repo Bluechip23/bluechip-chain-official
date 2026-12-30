@@ -20,6 +20,8 @@ func TestGenesisState_Validate(t *testing.T) {
 		RewardIndex:          math.LegacyZeroDec(),
 		OutstandingRewards:   math.LegacyZeroDec(),
 		OperatorRewards:      math.ZeroInt(),
+		DepositedCash:        math.ZeroInt(),
+		NextBatchId:          1,
 	}
 
 	tests := []struct {
@@ -40,6 +42,7 @@ func TestGenesisState_Validate(t *testing.T) {
 				PendingWithdrawals: []types.PendingWithdrawal{
 					{
 						ValidatorAddress: valAddr,
+						RecipientAddress: sdk.AccAddress([]byte("validator-operator-1")).String(),
 						Amount:           math.NewInt(50),
 						CompleteTime:     time.Now().UTC(),
 					},
@@ -72,6 +75,8 @@ func TestGenesisState_Validate(t *testing.T) {
 						RewardIndex:          math.LegacyZeroDec(),
 						OutstandingRewards:   math.LegacyZeroDec(),
 						OperatorRewards:      math.ZeroInt(),
+						DepositedCash:        math.ZeroInt(),
+						NextBatchId:          1,
 					},
 				},
 			},
@@ -89,6 +94,8 @@ func TestGenesisState_Validate(t *testing.T) {
 						RewardIndex:          math.LegacyZeroDec(),
 						OutstandingRewards:   math.LegacyZeroDec(),
 						OperatorRewards:      math.ZeroInt(),
+						DepositedCash:        math.ZeroInt(),
+						NextBatchId:          1,
 					},
 				},
 			},
@@ -101,6 +108,7 @@ func TestGenesisState_Validate(t *testing.T) {
 				PendingWithdrawals: []types.PendingWithdrawal{
 					{
 						ValidatorAddress: valAddr,
+						RecipientAddress: sdk.AccAddress([]byte("validator-operator-1")).String(),
 						Amount:           math.ZeroInt(),
 						CompleteTime:     time.Now().UTC(),
 					},
@@ -115,6 +123,7 @@ func TestGenesisState_Validate(t *testing.T) {
 				PendingWithdrawals: []types.PendingWithdrawal{
 					{
 						ValidatorAddress: valAddr,
+						RecipientAddress: sdk.AccAddress([]byte("validator-operator-1")).String(),
 						Amount:           math.NewInt(1),
 					},
 				},

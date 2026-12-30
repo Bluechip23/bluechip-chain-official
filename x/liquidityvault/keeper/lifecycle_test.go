@@ -30,7 +30,7 @@ func TestFullStageOneLifecycle(t *testing.T) {
 	}
 
 	// The validator (1000 staked) allocates 600 of its 1000-deposit vault.
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600), math.ZeroInt())
+	_, err := k.AllocateToPool(ctx, types.OperatorFund(valAddr), poolID, coin(600), math.ZeroInt())
 	require.NoError(t, err)
 	checkInvariants("allocation")
 
@@ -69,7 +69,7 @@ func TestFullStageOneLifecycle(t *testing.T) {
 
 	// The validator exits the pool entirely; after the grace period the
 	// whole 900 position lands in the operator account.
-	_, err = k.DeallocateFromPool(ctx, valAddr, poolID, math.NewInt(600), math.ZeroInt())
+	_, err = k.DeallocateFromPool(ctx, types.OperatorFund(valAddr), poolID, math.NewInt(600), math.ZeroInt())
 	require.NoError(t, err)
 	checkInvariants("deallocation queued")
 	ctx = ctx.WithBlockTime(ctx.BlockTime().Add(types.DefaultDeallocationGracePeriod))
@@ -108,9 +108,9 @@ func TestFullStageOneLifecycle(t *testing.T) {
 // bubble an error (which would halt the chain).
 func TestEndBlockerNeverErrorsOnBrokenPool(t *testing.T) {
 	k, ctx, _, _, wasmKeeper, poolID := setupPool(t)
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600), math.ZeroInt())
+	_, err := k.AllocateToPool(ctx, types.OperatorFund(valAddr), poolID, coin(600), math.ZeroInt())
 	require.NoError(t, err)
-	_, err = k.DeallocateFromPool(ctx, valAddr, poolID, math.NewInt(600), math.ZeroInt())
+	_, err = k.DeallocateFromPool(ctx, types.OperatorFund(valAddr), poolID, math.NewInt(600), math.ZeroInt())
 	require.NoError(t, err)
 
 	wasmKeeper.Pools[poolContract.String()].FailExecute = true

@@ -11,22 +11,22 @@ option go_package = "bluechipChain/x/liquidityvault/types";
 // committed to providing liquidity to pools in the BlueChip network. The
 // active balance counts toward the validator's composite score.
 message Vault {
-  // validator_address is the operator address of the validator that owns the
-  // vault. Only this validator may deposit into or withdraw from it.
+  // validator_address is the operator address of the validator that runs the
+  // vault.
   string validator_address = 1 [(cosmos_proto.scalar) = "cosmos.ValidatorAddressString"];
 
-  // balance is the active vault balance in the chain's bond denom. It counts
-  // toward the validator's composite score.
+  // balance is the operator's own uninvested money, in the bond denom. Money
+  // deposited by delegators is kept apart, in batches.
   string balance = 2 [
     (cosmos_proto.scalar) = "cosmos.Int",
     (gogoproto.customtype) = "cosmossdk.io/math.Int",
     (gogoproto.nullable) = false
   ];
 
-  // delegator_reward_share is the fraction (in [0, 1]) of vault liquidity
-  // rewards passed through to the validator's delegators; the remainder is
-  // kept by the validator. This is the only vault parameter a validator can
-  // change in stage 1 of the LPV rollout.
+  // delegator_reward_share is the fraction (in [0, 1]) of pool fees the
+  // operator passes on. On the operator's own money it goes to the validator's
+  // delegators by stake; on depositors' money it goes to those depositors. The
+  // operator keeps the rest.
   string delegator_reward_share = 3 [
     (cosmos_proto.scalar) = "cosmos.Dec",
     (gogoproto.customtype) = "cosmossdk.io/math.LegacyDec",
@@ -58,6 +58,24 @@ message Vault {
     (gogoproto.customtype) = "cosmossdk.io/math.Int",
     (gogoproto.nullable) = false
   ];
+
+  // delegations_closed is the validator's wish to refuse regular delegations.
+  // It has effect only while the validator's stake is at or above the
+  // governance-set part of the stake cap.
+  bool delegations_closed = 7;
+
+  // next_batch_id is the id the next batch gets.
+  uint64 next_batch_id = 8;
+
+  // deposited_cash is the sum of the batches' cash.
+  string deposited_cash = 9 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false
+  ];
+
+  // open_batch_id is the batch taking deposits, zero if there is none.
+  uint64 open_batch_id = 10;
 }
 
 // DelegatorReward tracks one delegator's vault-reward accrual against one
@@ -107,4 +125,7 @@ message PendingWithdrawal {
     (gogoproto.stdtime) = true,
     (gogoproto.nullable) = false
   ];
+
+  // recipient_address is who is paid: the operator or a depositor.
+  string recipient_address = 4 [(cosmos_proto.scalar) = "cosmos.AddressString"];
 }

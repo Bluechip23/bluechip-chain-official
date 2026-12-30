@@ -23,6 +23,10 @@ var (
 	fd_Vault_reward_index           protoreflect.FieldDescriptor
 	fd_Vault_outstanding_rewards    protoreflect.FieldDescriptor
 	fd_Vault_operator_rewards       protoreflect.FieldDescriptor
+	fd_Vault_delegations_closed     protoreflect.FieldDescriptor
+	fd_Vault_next_batch_id          protoreflect.FieldDescriptor
+	fd_Vault_deposited_cash         protoreflect.FieldDescriptor
+	fd_Vault_open_batch_id          protoreflect.FieldDescriptor
 )
 
 func init() {
@@ -34,6 +38,10 @@ func init() {
 	fd_Vault_reward_index = md_Vault.Fields().ByName("reward_index")
 	fd_Vault_outstanding_rewards = md_Vault.Fields().ByName("outstanding_rewards")
 	fd_Vault_operator_rewards = md_Vault.Fields().ByName("operator_rewards")
+	fd_Vault_delegations_closed = md_Vault.Fields().ByName("delegations_closed")
+	fd_Vault_next_batch_id = md_Vault.Fields().ByName("next_batch_id")
+	fd_Vault_deposited_cash = md_Vault.Fields().ByName("deposited_cash")
+	fd_Vault_open_batch_id = md_Vault.Fields().ByName("open_batch_id")
 }
 
 var _ protoreflect.Message = (*fastReflection_Vault)(nil)
@@ -137,6 +145,30 @@ func (x *fastReflection_Vault) Range(f func(protoreflect.FieldDescriptor, protor
 			return
 		}
 	}
+	if x.DelegationsClosed != false {
+		value := protoreflect.ValueOfBool(x.DelegationsClosed)
+		if !f(fd_Vault_delegations_closed, value) {
+			return
+		}
+	}
+	if x.NextBatchId != uint64(0) {
+		value := protoreflect.ValueOfUint64(x.NextBatchId)
+		if !f(fd_Vault_next_batch_id, value) {
+			return
+		}
+	}
+	if x.DepositedCash != "" {
+		value := protoreflect.ValueOfString(x.DepositedCash)
+		if !f(fd_Vault_deposited_cash, value) {
+			return
+		}
+	}
+	if x.OpenBatchId != uint64(0) {
+		value := protoreflect.ValueOfUint64(x.OpenBatchId)
+		if !f(fd_Vault_open_batch_id, value) {
+			return
+		}
+	}
 }
 
 // Has reports whether a field is populated.
@@ -164,6 +196,14 @@ func (x *fastReflection_Vault) Has(fd protoreflect.FieldDescriptor) bool {
 		return x.OutstandingRewards != ""
 	case "bluechipchain.liquidityvault.Vault.operator_rewards":
 		return x.OperatorRewards != ""
+	case "bluechipchain.liquidityvault.Vault.delegations_closed":
+		return x.DelegationsClosed != false
+	case "bluechipchain.liquidityvault.Vault.next_batch_id":
+		return x.NextBatchId != uint64(0)
+	case "bluechipchain.liquidityvault.Vault.deposited_cash":
+		return x.DepositedCash != ""
+	case "bluechipchain.liquidityvault.Vault.open_batch_id":
+		return x.OpenBatchId != uint64(0)
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.Vault"))
@@ -192,6 +232,14 @@ func (x *fastReflection_Vault) Clear(fd protoreflect.FieldDescriptor) {
 		x.OutstandingRewards = ""
 	case "bluechipchain.liquidityvault.Vault.operator_rewards":
 		x.OperatorRewards = ""
+	case "bluechipchain.liquidityvault.Vault.delegations_closed":
+		x.DelegationsClosed = false
+	case "bluechipchain.liquidityvault.Vault.next_batch_id":
+		x.NextBatchId = uint64(0)
+	case "bluechipchain.liquidityvault.Vault.deposited_cash":
+		x.DepositedCash = ""
+	case "bluechipchain.liquidityvault.Vault.open_batch_id":
+		x.OpenBatchId = uint64(0)
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.Vault"))
@@ -226,6 +274,18 @@ func (x *fastReflection_Vault) Get(descriptor protoreflect.FieldDescriptor) prot
 	case "bluechipchain.liquidityvault.Vault.operator_rewards":
 		value := x.OperatorRewards
 		return protoreflect.ValueOfString(value)
+	case "bluechipchain.liquidityvault.Vault.delegations_closed":
+		value := x.DelegationsClosed
+		return protoreflect.ValueOfBool(value)
+	case "bluechipchain.liquidityvault.Vault.next_batch_id":
+		value := x.NextBatchId
+		return protoreflect.ValueOfUint64(value)
+	case "bluechipchain.liquidityvault.Vault.deposited_cash":
+		value := x.DepositedCash
+		return protoreflect.ValueOfString(value)
+	case "bluechipchain.liquidityvault.Vault.open_batch_id":
+		value := x.OpenBatchId
+		return protoreflect.ValueOfUint64(value)
 	default:
 		if descriptor.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.Vault"))
@@ -258,6 +318,14 @@ func (x *fastReflection_Vault) Set(fd protoreflect.FieldDescriptor, value protor
 		x.OutstandingRewards = value.Interface().(string)
 	case "bluechipchain.liquidityvault.Vault.operator_rewards":
 		x.OperatorRewards = value.Interface().(string)
+	case "bluechipchain.liquidityvault.Vault.delegations_closed":
+		x.DelegationsClosed = value.Bool()
+	case "bluechipchain.liquidityvault.Vault.next_batch_id":
+		x.NextBatchId = value.Uint()
+	case "bluechipchain.liquidityvault.Vault.deposited_cash":
+		x.DepositedCash = value.Interface().(string)
+	case "bluechipchain.liquidityvault.Vault.open_batch_id":
+		x.OpenBatchId = value.Uint()
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.Vault"))
@@ -290,6 +358,14 @@ func (x *fastReflection_Vault) Mutable(fd protoreflect.FieldDescriptor) protoref
 		panic(fmt.Errorf("field outstanding_rewards of message bluechipchain.liquidityvault.Vault is not mutable"))
 	case "bluechipchain.liquidityvault.Vault.operator_rewards":
 		panic(fmt.Errorf("field operator_rewards of message bluechipchain.liquidityvault.Vault is not mutable"))
+	case "bluechipchain.liquidityvault.Vault.delegations_closed":
+		panic(fmt.Errorf("field delegations_closed of message bluechipchain.liquidityvault.Vault is not mutable"))
+	case "bluechipchain.liquidityvault.Vault.next_batch_id":
+		panic(fmt.Errorf("field next_batch_id of message bluechipchain.liquidityvault.Vault is not mutable"))
+	case "bluechipchain.liquidityvault.Vault.deposited_cash":
+		panic(fmt.Errorf("field deposited_cash of message bluechipchain.liquidityvault.Vault is not mutable"))
+	case "bluechipchain.liquidityvault.Vault.open_batch_id":
+		panic(fmt.Errorf("field open_batch_id of message bluechipchain.liquidityvault.Vault is not mutable"))
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.Vault"))
@@ -315,6 +391,14 @@ func (x *fastReflection_Vault) NewField(fd protoreflect.FieldDescriptor) protore
 		return protoreflect.ValueOfString("")
 	case "bluechipchain.liquidityvault.Vault.operator_rewards":
 		return protoreflect.ValueOfString("")
+	case "bluechipchain.liquidityvault.Vault.delegations_closed":
+		return protoreflect.ValueOfBool(false)
+	case "bluechipchain.liquidityvault.Vault.next_batch_id":
+		return protoreflect.ValueOfUint64(uint64(0))
+	case "bluechipchain.liquidityvault.Vault.deposited_cash":
+		return protoreflect.ValueOfString("")
+	case "bluechipchain.liquidityvault.Vault.open_batch_id":
+		return protoreflect.ValueOfUint64(uint64(0))
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.Vault"))
@@ -408,6 +492,19 @@ func (x *fastReflection_Vault) ProtoMethods() *protoiface.Methods {
 		if l > 0 {
 			n += 1 + l + runtime.Sov(uint64(l))
 		}
+		if x.DelegationsClosed {
+			n += 2
+		}
+		if x.NextBatchId != 0 {
+			n += 1 + runtime.Sov(uint64(x.NextBatchId))
+		}
+		l = len(x.DepositedCash)
+		if l > 0 {
+			n += 1 + l + runtime.Sov(uint64(l))
+		}
+		if x.OpenBatchId != 0 {
+			n += 1 + runtime.Sov(uint64(x.OpenBatchId))
+		}
 		if x.unknownFields != nil {
 			n += len(x.unknownFields)
 		}
@@ -436,6 +533,33 @@ func (x *fastReflection_Vault) ProtoMethods() *protoiface.Methods {
 		if x.unknownFields != nil {
 			i -= len(x.unknownFields)
 			copy(dAtA[i:], x.unknownFields)
+		}
+		if x.OpenBatchId != 0 {
+			i = runtime.EncodeVarint(dAtA, i, uint64(x.OpenBatchId))
+			i--
+			dAtA[i] = 0x50
+		}
+		if len(x.DepositedCash) > 0 {
+			i -= len(x.DepositedCash)
+			copy(dAtA[i:], x.DepositedCash)
+			i = runtime.EncodeVarint(dAtA, i, uint64(len(x.DepositedCash)))
+			i--
+			dAtA[i] = 0x4a
+		}
+		if x.NextBatchId != 0 {
+			i = runtime.EncodeVarint(dAtA, i, uint64(x.NextBatchId))
+			i--
+			dAtA[i] = 0x40
+		}
+		if x.DelegationsClosed {
+			i--
+			if x.DelegationsClosed {
+				dAtA[i] = 1
+			} else {
+				dAtA[i] = 0
+			}
+			i--
+			dAtA[i] = 0x38
 		}
 		if len(x.OperatorRewards) > 0 {
 			i -= len(x.OperatorRewards)
@@ -720,6 +844,96 @@ func (x *fastReflection_Vault) ProtoMethods() *protoiface.Methods {
 				}
 				x.OperatorRewards = string(dAtA[iNdEx:postIndex])
 				iNdEx = postIndex
+			case 7:
+				if wireType != 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field DelegationsClosed", wireType)
+				}
+				var v int
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					v |= int(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+				x.DelegationsClosed = bool(v != 0)
+			case 8:
+				if wireType != 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field NextBatchId", wireType)
+				}
+				x.NextBatchId = 0
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					x.NextBatchId |= uint64(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+			case 9:
+				if wireType != 2 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field DepositedCash", wireType)
+				}
+				var stringLen uint64
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					stringLen |= uint64(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+				intStringLen := int(stringLen)
+				if intStringLen < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				postIndex := iNdEx + intStringLen
+				if postIndex < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				if postIndex > l {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+				}
+				x.DepositedCash = string(dAtA[iNdEx:postIndex])
+				iNdEx = postIndex
+			case 10:
+				if wireType != 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field OpenBatchId", wireType)
+				}
+				x.OpenBatchId = 0
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					x.OpenBatchId |= uint64(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
 			default:
 				iNdEx = preIndex
 				skippy, err := runtime.Skip(dAtA[iNdEx:])
@@ -1372,6 +1586,7 @@ var (
 	fd_PendingWithdrawal_validator_address protoreflect.FieldDescriptor
 	fd_PendingWithdrawal_amount            protoreflect.FieldDescriptor
 	fd_PendingWithdrawal_complete_time     protoreflect.FieldDescriptor
+	fd_PendingWithdrawal_recipient_address protoreflect.FieldDescriptor
 )
 
 func init() {
@@ -1380,6 +1595,7 @@ func init() {
 	fd_PendingWithdrawal_validator_address = md_PendingWithdrawal.Fields().ByName("validator_address")
 	fd_PendingWithdrawal_amount = md_PendingWithdrawal.Fields().ByName("amount")
 	fd_PendingWithdrawal_complete_time = md_PendingWithdrawal.Fields().ByName("complete_time")
+	fd_PendingWithdrawal_recipient_address = md_PendingWithdrawal.Fields().ByName("recipient_address")
 }
 
 var _ protoreflect.Message = (*fastReflection_PendingWithdrawal)(nil)
@@ -1465,6 +1681,12 @@ func (x *fastReflection_PendingWithdrawal) Range(f func(protoreflect.FieldDescri
 			return
 		}
 	}
+	if x.RecipientAddress != "" {
+		value := protoreflect.ValueOfString(x.RecipientAddress)
+		if !f(fd_PendingWithdrawal_recipient_address, value) {
+			return
+		}
+	}
 }
 
 // Has reports whether a field is populated.
@@ -1486,6 +1708,8 @@ func (x *fastReflection_PendingWithdrawal) Has(fd protoreflect.FieldDescriptor) 
 		return x.Amount != ""
 	case "bluechipchain.liquidityvault.PendingWithdrawal.complete_time":
 		return x.CompleteTime != nil
+	case "bluechipchain.liquidityvault.PendingWithdrawal.recipient_address":
+		return x.RecipientAddress != ""
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.PendingWithdrawal"))
@@ -1508,6 +1732,8 @@ func (x *fastReflection_PendingWithdrawal) Clear(fd protoreflect.FieldDescriptor
 		x.Amount = ""
 	case "bluechipchain.liquidityvault.PendingWithdrawal.complete_time":
 		x.CompleteTime = nil
+	case "bluechipchain.liquidityvault.PendingWithdrawal.recipient_address":
+		x.RecipientAddress = ""
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.PendingWithdrawal"))
@@ -1533,6 +1759,9 @@ func (x *fastReflection_PendingWithdrawal) Get(descriptor protoreflect.FieldDesc
 	case "bluechipchain.liquidityvault.PendingWithdrawal.complete_time":
 		value := x.CompleteTime
 		return protoreflect.ValueOfMessage(value.ProtoReflect())
+	case "bluechipchain.liquidityvault.PendingWithdrawal.recipient_address":
+		value := x.RecipientAddress
+		return protoreflect.ValueOfString(value)
 	default:
 		if descriptor.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.PendingWithdrawal"))
@@ -1559,6 +1788,8 @@ func (x *fastReflection_PendingWithdrawal) Set(fd protoreflect.FieldDescriptor, 
 		x.Amount = value.Interface().(string)
 	case "bluechipchain.liquidityvault.PendingWithdrawal.complete_time":
 		x.CompleteTime = value.Message().Interface().(*timestamppb.Timestamp)
+	case "bluechipchain.liquidityvault.PendingWithdrawal.recipient_address":
+		x.RecipientAddress = value.Interface().(string)
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.PendingWithdrawal"))
@@ -1588,6 +1819,8 @@ func (x *fastReflection_PendingWithdrawal) Mutable(fd protoreflect.FieldDescript
 		panic(fmt.Errorf("field validator_address of message bluechipchain.liquidityvault.PendingWithdrawal is not mutable"))
 	case "bluechipchain.liquidityvault.PendingWithdrawal.amount":
 		panic(fmt.Errorf("field amount of message bluechipchain.liquidityvault.PendingWithdrawal is not mutable"))
+	case "bluechipchain.liquidityvault.PendingWithdrawal.recipient_address":
+		panic(fmt.Errorf("field recipient_address of message bluechipchain.liquidityvault.PendingWithdrawal is not mutable"))
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.PendingWithdrawal"))
@@ -1608,6 +1841,8 @@ func (x *fastReflection_PendingWithdrawal) NewField(fd protoreflect.FieldDescrip
 	case "bluechipchain.liquidityvault.PendingWithdrawal.complete_time":
 		m := new(timestamppb.Timestamp)
 		return protoreflect.ValueOfMessage(m.ProtoReflect())
+	case "bluechipchain.liquidityvault.PendingWithdrawal.recipient_address":
+		return protoreflect.ValueOfString("")
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.PendingWithdrawal"))
@@ -1689,6 +1924,10 @@ func (x *fastReflection_PendingWithdrawal) ProtoMethods() *protoiface.Methods {
 			l = options.Size(x.CompleteTime)
 			n += 1 + l + runtime.Sov(uint64(l))
 		}
+		l = len(x.RecipientAddress)
+		if l > 0 {
+			n += 1 + l + runtime.Sov(uint64(l))
+		}
 		if x.unknownFields != nil {
 			n += len(x.unknownFields)
 		}
@@ -1717,6 +1956,13 @@ func (x *fastReflection_PendingWithdrawal) ProtoMethods() *protoiface.Methods {
 		if x.unknownFields != nil {
 			i -= len(x.unknownFields)
 			copy(dAtA[i:], x.unknownFields)
+		}
+		if len(x.RecipientAddress) > 0 {
+			i -= len(x.RecipientAddress)
+			copy(dAtA[i:], x.RecipientAddress)
+			i = runtime.EncodeVarint(dAtA, i, uint64(len(x.RecipientAddress)))
+			i--
+			dAtA[i] = 0x22
 		}
 		if x.CompleteTime != nil {
 			encoded, err := options.Marshal(x.CompleteTime)
@@ -1895,6 +2141,38 @@ func (x *fastReflection_PendingWithdrawal) ProtoMethods() *protoiface.Methods {
 					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, err
 				}
 				iNdEx = postIndex
+			case 4:
+				if wireType != 2 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field RecipientAddress", wireType)
+				}
+				var stringLen uint64
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					stringLen |= uint64(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+				intStringLen := int(stringLen)
+				if intStringLen < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				postIndex := iNdEx + intStringLen
+				if postIndex < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				if postIndex > l {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+				}
+				x.RecipientAddress = string(dAtA[iNdEx:postIndex])
+				iNdEx = postIndex
 			default:
 				iNdEx = preIndex
 				skippy, err := runtime.Skip(dAtA[iNdEx:])
@@ -1951,16 +2229,16 @@ type Vault struct {
 	sizeCache     protoimpl.SizeCache
 	unknownFields protoimpl.UnknownFields
 
-	// validator_address is the operator address of the validator that owns the
-	// vault. Only this validator may deposit into or withdraw from it.
+	// validator_address is the operator address of the validator that runs the
+	// vault.
 	ValidatorAddress string `protobuf:"bytes,1,opt,name=validator_address,json=validatorAddress,proto3" json:"validator_address,omitempty"`
-	// balance is the active vault balance in the chain's bond denom. It counts
-	// toward the validator's composite score.
+	// balance is the operator's own uninvested money, in the bond denom. Money
+	// deposited by delegators is kept apart, in batches.
 	Balance string `protobuf:"bytes,2,opt,name=balance,proto3" json:"balance,omitempty"`
-	// delegator_reward_share is the fraction (in [0, 1]) of vault liquidity
-	// rewards passed through to the validator's delegators; the remainder is
-	// kept by the validator. This is the only vault parameter a validator can
-	// change in stage 1 of the LPV rollout.
+	// delegator_reward_share is the fraction (in [0, 1]) of pool fees the
+	// operator passes on. On the operator's own money it goes to the validator's
+	// delegators by stake; on depositors' money it goes to those depositors. The
+	// operator keeps the rest.
 	DelegatorRewardShare string `protobuf:"bytes,3,opt,name=delegator_reward_share,json=delegatorRewardShare,proto3" json:"delegator_reward_share,omitempty"`
 	// reward_index is the cumulative delegator rewards per delegation share
 	// (F1 accumulator). Shares, unlike tokens, only change through hooks this
@@ -1973,6 +2251,16 @@ type Vault struct {
 	// operator_rewards is the validator's own part of the vault's rewards,
 	// credited but not yet paid out.
 	OperatorRewards string `protobuf:"bytes,6,opt,name=operator_rewards,json=operatorRewards,proto3" json:"operator_rewards,omitempty"`
+	// delegations_closed is the validator's wish to refuse regular delegations.
+	// It has effect only while the validator's stake is at or above the
+	// governance-set part of the stake cap.
+	DelegationsClosed bool `protobuf:"varint,7,opt,name=delegations_closed,json=delegationsClosed,proto3" json:"delegations_closed,omitempty"`
+	// next_batch_id is the id the next batch gets.
+	NextBatchId uint64 `protobuf:"varint,8,opt,name=next_batch_id,json=nextBatchId,proto3" json:"next_batch_id,omitempty"`
+	// deposited_cash is the sum of the batches' cash.
+	DepositedCash string `protobuf:"bytes,9,opt,name=deposited_cash,json=depositedCash,proto3" json:"deposited_cash,omitempty"`
+	// open_batch_id is the batch taking deposits, zero if there is none.
+	OpenBatchId uint64 `protobuf:"varint,10,opt,name=open_batch_id,json=openBatchId,proto3" json:"open_batch_id,omitempty"`
 }
 
 func (x *Vault) Reset() {
@@ -2035,6 +2323,34 @@ func (x *Vault) GetOperatorRewards() string {
 		return x.OperatorRewards
 	}
 	return ""
+}
+
+func (x *Vault) GetDelegationsClosed() bool {
+	if x != nil {
+		return x.DelegationsClosed
+	}
+	return false
+}
+
+func (x *Vault) GetNextBatchId() uint64 {
+	if x != nil {
+		return x.NextBatchId
+	}
+	return 0
+}
+
+func (x *Vault) GetDepositedCash() string {
+	if x != nil {
+		return x.DepositedCash
+	}
+	return ""
+}
+
+func (x *Vault) GetOpenBatchId() uint64 {
+	if x != nil {
+		return x.OpenBatchId
+	}
+	return 0
 }
 
 // DelegatorReward tracks one delegator's vault-reward accrual against one
@@ -2120,6 +2436,8 @@ type PendingWithdrawal struct {
 	// complete_time is when the grace period ends and the funds are released to
 	// the validator's account.
 	CompleteTime *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=complete_time,json=completeTime,proto3" json:"complete_time,omitempty"`
+	// recipient_address is who is paid: the operator or a depositor.
+	RecipientAddress string `protobuf:"bytes,4,opt,name=recipient_address,json=recipientAddress,proto3" json:"recipient_address,omitempty"`
 }
 
 func (x *PendingWithdrawal) Reset() {
@@ -2163,6 +2481,13 @@ func (x *PendingWithdrawal) GetCompleteTime() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *PendingWithdrawal) GetRecipientAddress() string {
+	if x != nil {
+		return x.RecipientAddress
+	}
+	return ""
+}
+
 var File_bluechipchain_liquidityvault_vault_proto protoreflect.FileDescriptor
 
 var file_bluechipchain_liquidityvault_vault_proto_rawDesc = []byte{
@@ -2175,7 +2500,7 @@ var file_bluechipchain_liquidityvault_vault_proto_rawDesc = []byte{
 	0x6f, 0x74, 0x6f, 0x1a, 0x14, 0x67, 0x6f, 0x67, 0x6f, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x2f, 0x67,
 	0x6f, 0x67, 0x6f, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x1a, 0x1f, 0x67, 0x6f, 0x6f, 0x67, 0x6c,
 	0x65, 0x2f, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x62, 0x75, 0x66, 0x2f, 0x74, 0x69, 0x6d, 0x65, 0x73,
-	0x74, 0x61, 0x6d, 0x70, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x22, 0x99, 0x04, 0x0a, 0x05, 0x56,
+	0x74, 0x61, 0x6d, 0x70, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x22, 0xe4, 0x05, 0x0a, 0x05, 0x56,
 	0x61, 0x75, 0x6c, 0x74, 0x12, 0x4e, 0x0a, 0x11, 0x76, 0x61, 0x6c, 0x69, 0x64, 0x61, 0x74, 0x6f,
 	0x72, 0x5f, 0x61, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x42,
 	0x21, 0xd2, 0xb4, 0x2d, 0x1d, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e, 0x56, 0x61, 0x6c, 0x69,
@@ -2209,45 +2534,62 @@ var file_bluechipchain_liquidityvault_vault_proto_rawDesc = []byte{
 	0x1f, 0x15, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x73, 0x64, 0x6b, 0x2e, 0x69, 0x6f, 0x2f, 0x6d,
 	0x61, 0x74, 0x68, 0x2e, 0x49, 0x6e, 0x74, 0xd2, 0xb4, 0x2d, 0x0a, 0x63, 0x6f, 0x73, 0x6d, 0x6f,
 	0x73, 0x2e, 0x49, 0x6e, 0x74, 0x52, 0x0f, 0x6f, 0x70, 0x65, 0x72, 0x61, 0x74, 0x6f, 0x72, 0x52,
-	0x65, 0x77, 0x61, 0x72, 0x64, 0x73, 0x22, 0xbe, 0x02, 0x0a, 0x0f, 0x44, 0x65, 0x6c, 0x65, 0x67,
-	0x61, 0x74, 0x6f, 0x72, 0x52, 0x65, 0x77, 0x61, 0x72, 0x64, 0x12, 0x45, 0x0a, 0x11, 0x64, 0x65,
-	0x6c, 0x65, 0x67, 0x61, 0x74, 0x6f, 0x72, 0x5f, 0x61, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x18,
-	0x01, 0x20, 0x01, 0x28, 0x09, 0x42, 0x18, 0xd2, 0xb4, 0x2d, 0x14, 0x63, 0x6f, 0x73, 0x6d, 0x6f,
-	0x73, 0x2e, 0x41, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x53, 0x74, 0x72, 0x69, 0x6e, 0x67, 0x52,
-	0x10, 0x64, 0x65, 0x6c, 0x65, 0x67, 0x61, 0x74, 0x6f, 0x72, 0x41, 0x64, 0x64, 0x72, 0x65, 0x73,
-	0x73, 0x12, 0x4e, 0x0a, 0x11, 0x76, 0x61, 0x6c, 0x69, 0x64, 0x61, 0x74, 0x6f, 0x72, 0x5f, 0x61,
-	0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x18, 0x02, 0x20, 0x01, 0x28, 0x09, 0x42, 0x21, 0xd2, 0xb4,
-	0x2d, 0x1d, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e, 0x56, 0x61, 0x6c, 0x69, 0x64, 0x61, 0x74,
-	0x6f, 0x72, 0x41, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x53, 0x74, 0x72, 0x69, 0x6e, 0x67, 0x52,
-	0x10, 0x76, 0x61, 0x6c, 0x69, 0x64, 0x61, 0x74, 0x6f, 0x72, 0x41, 0x64, 0x64, 0x72, 0x65, 0x73,
-	0x73, 0x12, 0x47, 0x0a, 0x05, 0x69, 0x6e, 0x64, 0x65, 0x78, 0x18, 0x03, 0x20, 0x01, 0x28, 0x09,
-	0x42, 0x31, 0xc8, 0xde, 0x1f, 0x00, 0xda, 0xde, 0x1f, 0x1b, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73,
-	0x73, 0x64, 0x6b, 0x2e, 0x69, 0x6f, 0x2f, 0x6d, 0x61, 0x74, 0x68, 0x2e, 0x4c, 0x65, 0x67, 0x61,
-	0x63, 0x79, 0x44, 0x65, 0x63, 0xd2, 0xb4, 0x2d, 0x0a, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e,
-	0x44, 0x65, 0x63, 0x52, 0x05, 0x69, 0x6e, 0x64, 0x65, 0x78, 0x12, 0x4b, 0x0a, 0x07, 0x61, 0x63,
-	0x63, 0x72, 0x75, 0x65, 0x64, 0x18, 0x04, 0x20, 0x01, 0x28, 0x09, 0x42, 0x31, 0xc8, 0xde, 0x1f,
+	0x65, 0x77, 0x61, 0x72, 0x64, 0x73, 0x12, 0x2d, 0x0a, 0x12, 0x64, 0x65, 0x6c, 0x65, 0x67, 0x61,
+	0x74, 0x69, 0x6f, 0x6e, 0x73, 0x5f, 0x63, 0x6c, 0x6f, 0x73, 0x65, 0x64, 0x18, 0x07, 0x20, 0x01,
+	0x28, 0x08, 0x52, 0x11, 0x64, 0x65, 0x6c, 0x65, 0x67, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x73, 0x43,
+	0x6c, 0x6f, 0x73, 0x65, 0x64, 0x12, 0x22, 0x0a, 0x0d, 0x6e, 0x65, 0x78, 0x74, 0x5f, 0x62, 0x61,
+	0x74, 0x63, 0x68, 0x5f, 0x69, 0x64, 0x18, 0x08, 0x20, 0x01, 0x28, 0x04, 0x52, 0x0b, 0x6e, 0x65,
+	0x78, 0x74, 0x42, 0x61, 0x74, 0x63, 0x68, 0x49, 0x64, 0x12, 0x52, 0x0a, 0x0e, 0x64, 0x65, 0x70,
+	0x6f, 0x73, 0x69, 0x74, 0x65, 0x64, 0x5f, 0x63, 0x61, 0x73, 0x68, 0x18, 0x09, 0x20, 0x01, 0x28,
+	0x09, 0x42, 0x2b, 0xc8, 0xde, 0x1f, 0x00, 0xda, 0xde, 0x1f, 0x15, 0x63, 0x6f, 0x73, 0x6d, 0x6f,
+	0x73, 0x73, 0x64, 0x6b, 0x2e, 0x69, 0x6f, 0x2f, 0x6d, 0x61, 0x74, 0x68, 0x2e, 0x49, 0x6e, 0x74,
+	0xd2, 0xb4, 0x2d, 0x0a, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e, 0x49, 0x6e, 0x74, 0x52, 0x0d,
+	0x64, 0x65, 0x70, 0x6f, 0x73, 0x69, 0x74, 0x65, 0x64, 0x43, 0x61, 0x73, 0x68, 0x12, 0x22, 0x0a,
+	0x0d, 0x6f, 0x70, 0x65, 0x6e, 0x5f, 0x62, 0x61, 0x74, 0x63, 0x68, 0x5f, 0x69, 0x64, 0x18, 0x0a,
+	0x20, 0x01, 0x28, 0x04, 0x52, 0x0b, 0x6f, 0x70, 0x65, 0x6e, 0x42, 0x61, 0x74, 0x63, 0x68, 0x49,
+	0x64, 0x22, 0xbe, 0x02, 0x0a, 0x0f, 0x44, 0x65, 0x6c, 0x65, 0x67, 0x61, 0x74, 0x6f, 0x72, 0x52,
+	0x65, 0x77, 0x61, 0x72, 0x64, 0x12, 0x45, 0x0a, 0x11, 0x64, 0x65, 0x6c, 0x65, 0x67, 0x61, 0x74,
+	0x6f, 0x72, 0x5f, 0x61, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09,
+	0x42, 0x18, 0xd2, 0xb4, 0x2d, 0x14, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e, 0x41, 0x64, 0x64,
+	0x72, 0x65, 0x73, 0x73, 0x53, 0x74, 0x72, 0x69, 0x6e, 0x67, 0x52, 0x10, 0x64, 0x65, 0x6c, 0x65,
+	0x67, 0x61, 0x74, 0x6f, 0x72, 0x41, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x12, 0x4e, 0x0a, 0x11,
+	0x76, 0x61, 0x6c, 0x69, 0x64, 0x61, 0x74, 0x6f, 0x72, 0x5f, 0x61, 0x64, 0x64, 0x72, 0x65, 0x73,
+	0x73, 0x18, 0x02, 0x20, 0x01, 0x28, 0x09, 0x42, 0x21, 0xd2, 0xb4, 0x2d, 0x1d, 0x63, 0x6f, 0x73,
+	0x6d, 0x6f, 0x73, 0x2e, 0x56, 0x61, 0x6c, 0x69, 0x64, 0x61, 0x74, 0x6f, 0x72, 0x41, 0x64, 0x64,
+	0x72, 0x65, 0x73, 0x73, 0x53, 0x74, 0x72, 0x69, 0x6e, 0x67, 0x52, 0x10, 0x76, 0x61, 0x6c, 0x69,
+	0x64, 0x61, 0x74, 0x6f, 0x72, 0x41, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x12, 0x47, 0x0a, 0x05,
+	0x69, 0x6e, 0x64, 0x65, 0x78, 0x18, 0x03, 0x20, 0x01, 0x28, 0x09, 0x42, 0x31, 0xc8, 0xde, 0x1f,
 	0x00, 0xda, 0xde, 0x1f, 0x1b, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x73, 0x64, 0x6b, 0x2e, 0x69,
 	0x6f, 0x2f, 0x6d, 0x61, 0x74, 0x68, 0x2e, 0x4c, 0x65, 0x67, 0x61, 0x63, 0x79, 0x44, 0x65, 0x63,
-	0xd2, 0xb4, 0x2d, 0x0a, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e, 0x44, 0x65, 0x63, 0x52, 0x07,
-	0x61, 0x63, 0x63, 0x72, 0x75, 0x65, 0x64, 0x22, 0xf3, 0x01, 0x0a, 0x11, 0x50, 0x65, 0x6e, 0x64,
-	0x69, 0x6e, 0x67, 0x57, 0x69, 0x74, 0x68, 0x64, 0x72, 0x61, 0x77, 0x61, 0x6c, 0x12, 0x4e, 0x0a,
-	0x11, 0x76, 0x61, 0x6c, 0x69, 0x64, 0x61, 0x74, 0x6f, 0x72, 0x5f, 0x61, 0x64, 0x64, 0x72, 0x65,
-	0x73, 0x73, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x42, 0x21, 0xd2, 0xb4, 0x2d, 0x1d, 0x63, 0x6f,
-	0x73, 0x6d, 0x6f, 0x73, 0x2e, 0x56, 0x61, 0x6c, 0x69, 0x64, 0x61, 0x74, 0x6f, 0x72, 0x41, 0x64,
-	0x64, 0x72, 0x65, 0x73, 0x73, 0x53, 0x74, 0x72, 0x69, 0x6e, 0x67, 0x52, 0x10, 0x76, 0x61, 0x6c,
-	0x69, 0x64, 0x61, 0x74, 0x6f, 0x72, 0x41, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x12, 0x43, 0x0a,
-	0x06, 0x61, 0x6d, 0x6f, 0x75, 0x6e, 0x74, 0x18, 0x02, 0x20, 0x01, 0x28, 0x09, 0x42, 0x2b, 0xc8,
-	0xde, 0x1f, 0x00, 0xda, 0xde, 0x1f, 0x15, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x73, 0x64, 0x6b,
-	0x2e, 0x69, 0x6f, 0x2f, 0x6d, 0x61, 0x74, 0x68, 0x2e, 0x49, 0x6e, 0x74, 0xd2, 0xb4, 0x2d, 0x0a,
-	0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e, 0x49, 0x6e, 0x74, 0x52, 0x06, 0x61, 0x6d, 0x6f, 0x75,
-	0x6e, 0x74, 0x12, 0x49, 0x0a, 0x0d, 0x63, 0x6f, 0x6d, 0x70, 0x6c, 0x65, 0x74, 0x65, 0x5f, 0x74,
-	0x69, 0x6d, 0x65, 0x18, 0x03, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x1a, 0x2e, 0x67, 0x6f, 0x6f, 0x67,
-	0x6c, 0x65, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x62, 0x75, 0x66, 0x2e, 0x54, 0x69, 0x6d, 0x65,
-	0x73, 0x74, 0x61, 0x6d, 0x70, 0x42, 0x08, 0xc8, 0xde, 0x1f, 0x00, 0x90, 0xdf, 0x1f, 0x01, 0x52,
-	0x0c, 0x63, 0x6f, 0x6d, 0x70, 0x6c, 0x65, 0x74, 0x65, 0x54, 0x69, 0x6d, 0x65, 0x42, 0x26, 0x5a,
-	0x24, 0x62, 0x6c, 0x75, 0x65, 0x63, 0x68, 0x69, 0x70, 0x43, 0x68, 0x61, 0x69, 0x6e, 0x2f, 0x78,
-	0x2f, 0x6c, 0x69, 0x71, 0x75, 0x69, 0x64, 0x69, 0x74, 0x79, 0x76, 0x61, 0x75, 0x6c, 0x74, 0x2f,
-	0x74, 0x79, 0x70, 0x65, 0x73, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,
+	0xd2, 0xb4, 0x2d, 0x0a, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e, 0x44, 0x65, 0x63, 0x52, 0x05,
+	0x69, 0x6e, 0x64, 0x65, 0x78, 0x12, 0x4b, 0x0a, 0x07, 0x61, 0x63, 0x63, 0x72, 0x75, 0x65, 0x64,
+	0x18, 0x04, 0x20, 0x01, 0x28, 0x09, 0x42, 0x31, 0xc8, 0xde, 0x1f, 0x00, 0xda, 0xde, 0x1f, 0x1b,
+	0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x73, 0x64, 0x6b, 0x2e, 0x69, 0x6f, 0x2f, 0x6d, 0x61, 0x74,
+	0x68, 0x2e, 0x4c, 0x65, 0x67, 0x61, 0x63, 0x79, 0x44, 0x65, 0x63, 0xd2, 0xb4, 0x2d, 0x0a, 0x63,
+	0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e, 0x44, 0x65, 0x63, 0x52, 0x07, 0x61, 0x63, 0x63, 0x72, 0x75,
+	0x65, 0x64, 0x22, 0xba, 0x02, 0x0a, 0x11, 0x50, 0x65, 0x6e, 0x64, 0x69, 0x6e, 0x67, 0x57, 0x69,
+	0x74, 0x68, 0x64, 0x72, 0x61, 0x77, 0x61, 0x6c, 0x12, 0x4e, 0x0a, 0x11, 0x76, 0x61, 0x6c, 0x69,
+	0x64, 0x61, 0x74, 0x6f, 0x72, 0x5f, 0x61, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x18, 0x01, 0x20,
+	0x01, 0x28, 0x09, 0x42, 0x21, 0xd2, 0xb4, 0x2d, 0x1d, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e,
+	0x56, 0x61, 0x6c, 0x69, 0x64, 0x61, 0x74, 0x6f, 0x72, 0x41, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73,
+	0x53, 0x74, 0x72, 0x69, 0x6e, 0x67, 0x52, 0x10, 0x76, 0x61, 0x6c, 0x69, 0x64, 0x61, 0x74, 0x6f,
+	0x72, 0x41, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x12, 0x43, 0x0a, 0x06, 0x61, 0x6d, 0x6f, 0x75,
+	0x6e, 0x74, 0x18, 0x02, 0x20, 0x01, 0x28, 0x09, 0x42, 0x2b, 0xc8, 0xde, 0x1f, 0x00, 0xda, 0xde,
+	0x1f, 0x15, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x73, 0x64, 0x6b, 0x2e, 0x69, 0x6f, 0x2f, 0x6d,
+	0x61, 0x74, 0x68, 0x2e, 0x49, 0x6e, 0x74, 0xd2, 0xb4, 0x2d, 0x0a, 0x63, 0x6f, 0x73, 0x6d, 0x6f,
+	0x73, 0x2e, 0x49, 0x6e, 0x74, 0x52, 0x06, 0x61, 0x6d, 0x6f, 0x75, 0x6e, 0x74, 0x12, 0x49, 0x0a,
+	0x0d, 0x63, 0x6f, 0x6d, 0x70, 0x6c, 0x65, 0x74, 0x65, 0x5f, 0x74, 0x69, 0x6d, 0x65, 0x18, 0x03,
+	0x20, 0x01, 0x28, 0x0b, 0x32, 0x1a, 0x2e, 0x67, 0x6f, 0x6f, 0x67, 0x6c, 0x65, 0x2e, 0x70, 0x72,
+	0x6f, 0x74, 0x6f, 0x62, 0x75, 0x66, 0x2e, 0x54, 0x69, 0x6d, 0x65, 0x73, 0x74, 0x61, 0x6d, 0x70,
+	0x42, 0x08, 0xc8, 0xde, 0x1f, 0x00, 0x90, 0xdf, 0x1f, 0x01, 0x52, 0x0c, 0x63, 0x6f, 0x6d, 0x70,
+	0x6c, 0x65, 0x74, 0x65, 0x54, 0x69, 0x6d, 0x65, 0x12, 0x45, 0x0a, 0x11, 0x72, 0x65, 0x63, 0x69,
+	0x70, 0x69, 0x65, 0x6e, 0x74, 0x5f, 0x61, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x18, 0x04, 0x20,
+	0x01, 0x28, 0x09, 0x42, 0x18, 0xd2, 0xb4, 0x2d, 0x14, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e,
+	0x41, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x53, 0x74, 0x72, 0x69, 0x6e, 0x67, 0x52, 0x10, 0x72,
+	0x65, 0x63, 0x69, 0x70, 0x69, 0x65, 0x6e, 0x74, 0x41, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x42,
+	0x26, 0x5a, 0x24, 0x62, 0x6c, 0x75, 0x65, 0x63, 0x68, 0x69, 0x70, 0x43, 0x68, 0x61, 0x69, 0x6e,
+	0x2f, 0x78, 0x2f, 0x6c, 0x69, 0x71, 0x75, 0x69, 0x64, 0x69, 0x74, 0x79, 0x76, 0x61, 0x75, 0x6c,
+	0x74, 0x2f, 0x74, 0x79, 0x70, 0x65, 0x73, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,
 }
 
 var (

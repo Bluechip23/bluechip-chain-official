@@ -7,6 +7,7 @@ import "cosmos/msg/v1/msg.proto";
 import "cosmos_proto/cosmos.proto";
 import "gogoproto/gogo.proto";
 import "google/protobuf/timestamp.proto";
+import "bluechipchain/liquidityvault/batch.proto";
 import "bluechipchain/liquidityvault/params.proto";
 
 option go_package = "bluechipChain/x/liquidityvault/types";
@@ -30,7 +31,8 @@ service Msg {
   // change in stage 1 of the LPV rollout.
   rpc SetRewardShare(MsgSetRewardShare) returns (MsgSetRewardShareResponse);
 
-  // AllocateToPool moves active vault balance into a registered liquidity
+  // AllocateToPool moves vault cash, the operator's own or a batch of
+  // deposits, into a registered liquidity
   // pool. The resulting pool position counts toward the composite score at
   // its current value.
   rpc AllocateToPool(MsgAllocateToPool) returns (MsgAllocateToPoolResponse);
@@ -38,7 +40,8 @@ service Msg {
   // DeallocateFromPool requests removal of liquidity from a pool. The
   // liquidity keeps earning (and counting toward the composite score) until
   // the universal deallocation grace period ends; the withdrawn funds then
-  // go to the validator's own account, leaving the vault.
+  // go to the validator's own account, leaving the vault, or back to the
+  // batch the shares belong to.
   rpc DeallocateFromPool(MsgDeallocateFromPool) returns (MsgDeallocateFromPoolResponse);
 
   // CollectPoolRewards pulls the accrued liquidity fees for the module's
@@ -50,6 +53,23 @@ service Msg {
   // ClaimVaultRewards pays out a delegator's accrued vault rewards for one
   // validator.
   rpc ClaimVaultRewards(MsgClaimVaultRewards) returns (MsgClaimVaultRewardsResponse);
+
+  // DepositToVault puts a delegator's own money into a validator's vault,
+  // accepting that the validator invests it in liquidity pools and that its
+  // value can fall.
+  rpc DepositToVault(MsgDepositToVault) returns (MsgDepositToVaultResponse);
+
+  // WithdrawFromVault takes a depositor's exact slice of a batch out: cash
+  // after the withdrawal grace period, pool positions after the deallocation
+  // grace period.
+  rpc WithdrawFromVault(MsgWithdrawFromVault) returns (MsgWithdrawFromVaultResponse);
+
+  // ClaimDepositRewards pays out a depositor's accrued fees from one batch.
+  rpc ClaimDepositRewards(MsgClaimDepositRewards) returns (MsgClaimDepositRewardsResponse);
+
+  // SetDelegationsClosed lets a validator with enough stake refuse, or accept
+  // again, new regular delegations. Vault deposits are unaffected.
+  rpc SetDelegationsClosed(MsgSetDelegationsClosed) returns (MsgSetDelegationsClosedResponse);
 
   // RegisterPool registers a liquidity pool contract that vaults may supply
   // liquidity to. Governance gated.
@@ -157,6 +177,10 @@ message MsgAllocateToPool {
     (gogoproto.customtype) = "cosmossdk.io/math.Int",
     (gogoproto.nullable) = false
   ];
+
+  // batch_id selects the money to act on: a batch of depositors' money, or
+  // zero for the operator's own.
+  uint64 batch_id = 5;
 }
 
 // MsgAllocateToPoolResponse defines the response structure for executing a
@@ -196,6 +220,10 @@ message MsgDeallocateFromPool {
     (gogoproto.customtype) = "cosmossdk.io/math.Int",
     (gogoproto.nullable) = false
   ];
+
+  // batch_id selects the money to act on: a batch of depositors' money, or
+  // zero for the operator's own.
+  uint64 batch_id = 5;
 }
 
 // MsgDeallocateFromPoolResponse defines the response structure for executing
@@ -318,3 +346,93 @@ message MsgUpdateParams {
 // MsgUpdateParamsResponse defines the response structure for executing a
 // MsgUpdateParams message.
 message MsgUpdateParamsResponse {}
+
+// MsgDepositToVault is the Msg/DepositToVault request type.
+message MsgDepositToVault {
+  option (cosmos.msg.v1.signer) = "depositor_address";
+  option (amino.name) = "bluechipchain/x/liquidityvault/MsgDepositToVault";
+
+  string depositor_address = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string validator_address = 2 [(cosmos_proto.scalar) = "cosmos.ValidatorAddressString"];
+
+  // amount is the bond-denom coin to deposit.
+  cosmos.base.v1beta1.Coin amount = 3 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+// MsgDepositToVaultResponse is the Msg/DepositToVault response type.
+message MsgDepositToVaultResponse {
+  // batch_id is the batch the deposit joined.
+  uint64 batch_id = 1;
+}
+
+// MsgWithdrawFromVault is the Msg/WithdrawFromVault request type.
+message MsgWithdrawFromVault {
+  option (cosmos.msg.v1.signer) = "depositor_address";
+  option (amino.name) = "bluechipchain/x/liquidityvault/MsgWithdrawFromVault";
+
+  string depositor_address = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string validator_address = 2 [(cosmos_proto.scalar) = "cosmos.ValidatorAddressString"];
+  uint64 batch_id = 3;
+
+  // shares is how much of the deposit to take out. Naming an exit batch
+  // instead re-queues whatever in it is no longer queued; shares is then
+  // ignored.
+  string shares = 4 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false
+  ];
+
+  // min_amounts are optional limits on what each pool position must pay.
+  repeated PoolMinimum min_amounts = 5 [(gogoproto.nullable) = false];
+}
+
+// MsgWithdrawFromVaultResponse is the Msg/WithdrawFromVault response type.
+message MsgWithdrawFromVaultResponse {
+  // cash is the amount to be paid after the withdrawal grace period.
+  string cash = 1 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false
+  ];
+
+  // exit_batch_id is the batch now holding the departing pool positions, zero
+  // if there are none.
+  uint64 exit_batch_id = 2;
+}
+
+// MsgClaimDepositRewards is the Msg/ClaimDepositRewards request type.
+message MsgClaimDepositRewards {
+  option (cosmos.msg.v1.signer) = "depositor_address";
+  option (amino.name) = "bluechipchain/x/liquidityvault/MsgClaimDepositRewards";
+
+  string depositor_address = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string validator_address = 2 [(cosmos_proto.scalar) = "cosmos.ValidatorAddressString"];
+  uint64 batch_id = 3;
+}
+
+// MsgClaimDepositRewardsResponse is the Msg/ClaimDepositRewards response type.
+message MsgClaimDepositRewardsResponse {
+  // amount is the bond-denom coin paid out.
+  cosmos.base.v1beta1.Coin amount = 1 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+// MsgSetDelegationsClosed is the Msg/SetDelegationsClosed request type.
+message MsgSetDelegationsClosed {
+  option (cosmos.msg.v1.signer) = "validator_address";
+  option (amino.name) = "bluechipchain/x/liquidityvault/MsgSetDelegationsClosed";
+
+  string validator_address = 1 [(cosmos_proto.scalar) = "cosmos.ValidatorAddressString"];
+
+  // closed refuses new regular delegations when true.
+  bool closed = 2;
+}
+
+// MsgSetDelegationsClosedResponse is the Msg/SetDelegationsClosed response type.
+message MsgSetDelegationsClosedResponse {}

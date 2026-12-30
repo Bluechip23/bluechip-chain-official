@@ -120,7 +120,7 @@ func TestValuePostWindowTrimsToSix(t *testing.T) {
 
 func TestCompositeScoreUsesMedianOncePostsExist(t *testing.T) {
 	k, ctx, _, _, wasmKeeper, poolID := setupPool(t)
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600), math.ZeroInt())
+	_, err := k.AllocateToPool(ctx, types.OperatorFund(valAddr), poolID, coin(600), math.ZeroInt())
 	require.NoError(t, err)
 
 	// Take one post at the current value (400 active + 600 position).
@@ -140,7 +140,7 @@ func TestCompositeScoreUsesMedianOncePostsExist(t *testing.T) {
 
 func TestValuePostFallsBackToCachedPoolValue(t *testing.T) {
 	k, ctx, _, _, wasmKeeper, poolID := setupPool(t)
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600), math.ZeroInt())
+	_, err := k.AllocateToPool(ctx, types.OperatorFund(valAddr), poolID, coin(600), math.ZeroInt())
 	require.NoError(t, err)
 
 	// First post succeeds and caches the pool value (600).
@@ -164,7 +164,7 @@ func TestFirstPostUsesAllocationCachedValueWhenPoolDark(t *testing.T) {
 	// goes dark before the vault's FIRST post still gets valued from that
 	// observation instead of zero.
 	k, ctx, _, _, wasmKeeper, poolID := setupPool(t)
-	_, err := k.AllocateToPool(ctx, valAddr, poolID, coin(600), math.ZeroInt())
+	_, err := k.AllocateToPool(ctx, types.OperatorFund(valAddr), poolID, coin(600), math.ZeroInt())
 	require.NoError(t, err)
 
 	wasmKeeper.Pools[poolContract.String()].FailQuery = true

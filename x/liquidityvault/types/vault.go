@@ -23,6 +23,8 @@ func NewVault(valAddr sdk.ValAddress) Vault {
 		RewardIndex:          math.LegacyZeroDec(),
 		OutstandingRewards:   math.LegacyZeroDec(),
 		OperatorRewards:      math.ZeroInt(),
+		NextBatchId:          1,
+		DepositedCash:        math.ZeroInt(),
 	}
 }
 
@@ -43,8 +45,18 @@ func (v Vault) Validate() error {
 	if v.OperatorRewards.IsNil() || v.OperatorRewards.IsNegative() {
 		return fmt.Errorf("vault operator rewards must be non-negative: %s", v.OperatorRewards)
 	}
+	if v.DepositedCash.IsNil() || v.DepositedCash.IsNegative() {
+		return fmt.Errorf("vault deposited cash must be non-negative: %s", v.DepositedCash)
+	}
+	if v.NextBatchId == 0 {
+		return fmt.Errorf("vault next batch id must be positive")
+	}
 	return ValidateRewardShare(v.DelegatorRewardShare)
 }
+
+// Cash returns all the uninvested money in the vault: the operator's own and
+// the depositors'.
+func (v Vault) Cash() math.Int { return v.Balance.Add(v.DepositedCash) }
 
 // Validate performs basic delegator reward record validation.
 func (r DelegatorReward) Validate() error {
@@ -67,6 +79,9 @@ func (r DelegatorReward) Validate() error {
 func (w PendingWithdrawal) Validate() error {
 	if _, err := sdk.ValAddressFromBech32(w.ValidatorAddress); err != nil {
 		return errorsmod.Wrap(err, "invalid validator address")
+	}
+	if _, err := sdk.AccAddressFromBech32(w.RecipientAddress); err != nil {
+		return errorsmod.Wrap(err, "invalid withdrawal recipient address")
 	}
 	if w.Amount.IsNil() || !w.Amount.IsPositive() {
 		return fmt.Errorf("pending withdrawal amount must be positive: %s", w.Amount)

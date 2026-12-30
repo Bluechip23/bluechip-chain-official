@@ -28,8 +28,8 @@ var (
 	VaultKeyPrefix = []byte{0x01}
 
 	// PendingWithdrawalKeyPrefix is the store prefix for the time-ordered
-	// pending withdrawal queue, keyed by completion time then validator
-	// operator address.
+	// pending withdrawal queue, keyed by completion time, then recipient and
+	// validator operator address.
 	PendingWithdrawalKeyPrefix = []byte{0x02}
 
 	// TokensSnapshotKeyPrefix is the store prefix for the transient
@@ -55,13 +55,12 @@ var (
 	PoolTotalSharesKeyPrefix = []byte{0x07}
 
 	// PendingDeallocationKeyPrefix is the store prefix for the time-ordered
-	// deallocation queue, keyed by completion time, then length-prefixed
-	// validator operator address, then pool id.
+	// deallocation queue, keyed by completion time, then fund (length-prefixed
+	// validator operator address and batch id), then pool id.
 	PendingDeallocationKeyPrefix = []byte{0x08}
 
-	// PendingSharesKeyPrefix is the store prefix for the per-(validator,
-	// pool) sum of shares sitting in the deallocation queue, keyed like
-	// PositionKeyPrefix. It always equals the queue's per-position sums
+	// PendingSharesKeyPrefix is the store prefix for the per-(fund, pool) sum
+	// of shares sitting in the deallocation queue. It always equals the queue's per-position sums
 	// (enforced by the module invariant).
 	PendingSharesKeyPrefix = []byte{0x09}
 
@@ -90,6 +89,22 @@ var (
 	// running, so vault messages dispatched from inside the call are
 	// refused.
 	ContractCallActiveKey = []byte{0x0E}
+
+	// BatchKeyPrefix is the store prefix for batches of vault deposits, keyed
+	// by fund.
+	BatchKeyPrefix = []byte{0x0F}
+
+	// BatchPositionKeyPrefix is the store prefix for batches' pool positions,
+	// keyed by fund then pool id.
+	BatchPositionKeyPrefix = []byte{0x10}
+
+	// DepositorPoolKeyPrefix is the store prefix for the per-(validator, pool)
+	// sums of batch positions, keyed like PositionKeyPrefix.
+	DepositorPoolKeyPrefix = []byte{0x11}
+
+	// DepositKeyPrefix is the store prefix for vault deposits, keyed by
+	// length-prefixed depositor address then fund.
+	DepositKeyPrefix = []byte{0x12}
 )
 
 // VaultKey returns the store key for a validator's vault.
@@ -103,10 +118,11 @@ func PendingWithdrawalTimeKey(t time.Time) []byte {
 	return append(PendingWithdrawalKeyPrefix, sdk.FormatTimeBytes(t)...)
 }
 
-// PendingWithdrawalKey returns the store key for a validator's pending
-// withdrawal completing at time t.
-func PendingWithdrawalKey(t time.Time, valAddr sdk.ValAddress) []byte {
-	return append(PendingWithdrawalTimeKey(t), valAddr.Bytes()...)
+// PendingWithdrawalKey returns the store key for a recipient's pending
+// withdrawal from a validator's vault completing at time t.
+func PendingWithdrawalKey(t time.Time, recipient sdk.AccAddress, valAddr sdk.ValAddress) []byte {
+	key := append(PendingWithdrawalTimeKey(t), address.MustLengthPrefix(recipient.Bytes())...)
+	return append(key, valAddr.Bytes()...)
 }
 
 // TokensSnapshotKey returns the store key for a validator's pre-operation
@@ -127,7 +143,7 @@ func PoolTotalSharesKey(poolID uint64) []byte {
 }
 
 // positionSuffix is the length-prefixed validator address followed by the
-// pool id, shared by the position and pending-shares keys.
+// pool id, shared by the position and depositor-pool keys.
 func positionSuffix(valAddr sdk.ValAddress, poolID uint64) []byte {
 	suffix := address.MustLengthPrefix(valAddr.Bytes())
 	return binary.BigEndian.AppendUint64(suffix, poolID)
@@ -144,10 +160,10 @@ func PositionKeyPrefixForValidator(valAddr sdk.ValAddress) []byte {
 	return append(PositionKeyPrefix, address.MustLengthPrefix(valAddr.Bytes())...)
 }
 
-// PendingSharesKey returns the store key for a validator's queued
-// deallocation shares in a pool.
-func PendingSharesKey(valAddr sdk.ValAddress, poolID uint64) []byte {
-	return append(PendingSharesKeyPrefix, positionSuffix(valAddr, poolID)...)
+// PendingSharesKey returns the store key for a fund's queued deallocation
+// shares in a pool.
+func PendingSharesKey(fund Fund, poolID uint64) []byte {
+	return binary.BigEndian.AppendUint64(append(PendingSharesKeyPrefix, fund.key()...), poolID)
 }
 
 // PendingDeallocationTimeKey returns the queue prefix covering every pending
@@ -156,10 +172,10 @@ func PendingDeallocationTimeKey(t time.Time) []byte {
 	return append(PendingDeallocationKeyPrefix, sdk.FormatTimeBytes(t)...)
 }
 
-// PendingDeallocationKey returns the store key for a validator's pending
+// PendingDeallocationKey returns the store key for a fund's pending
 // deallocation from a pool completing at time t.
-func PendingDeallocationKey(t time.Time, valAddr sdk.ValAddress, poolID uint64) []byte {
-	return append(PendingDeallocationTimeKey(t), positionSuffix(valAddr, poolID)...)
+func PendingDeallocationKey(t time.Time, fund Fund, poolID uint64) []byte {
+	return binary.BigEndian.AppendUint64(append(PendingDeallocationTimeKey(t), fund.key()...), poolID)
 }
 
 // ValuePostHistoryKey returns the store key for a validator's value-post
@@ -191,4 +207,49 @@ func CachedPoolValueKey(poolID uint64) []byte {
 func DelegatorRewardKey(delAddr sdk.AccAddress, valAddr sdk.ValAddress) []byte {
 	key := append(DelegatorRewardKeyPrefix, address.MustLengthPrefix(delAddr.Bytes())...)
 	return append(key, valAddr.Bytes()...)
+}
+
+// BatchKey returns the store key for a batch of deposits.
+func BatchKey(fund Fund) []byte {
+	return append(BatchKeyPrefix, fund.key()...)
+}
+
+// BatchKeyPrefixForValidator returns the prefix covering all of a validator's
+// batches.
+func BatchKeyPrefixForValidator(valAddr sdk.ValAddress) []byte {
+	return append(BatchKeyPrefix, address.MustLengthPrefix(valAddr.Bytes())...)
+}
+
+// BatchPositionKey returns the store key for a batch's position in a pool.
+func BatchPositionKey(fund Fund, poolID uint64) []byte {
+	return binary.BigEndian.AppendUint64(BatchPositionKeyPrefixForBatch(fund), poolID)
+}
+
+// BatchPositionKeyPrefixForBatch returns the prefix covering all of a batch's
+// positions.
+func BatchPositionKeyPrefixForBatch(fund Fund) []byte {
+	return append(BatchPositionKeyPrefix, fund.key()...)
+}
+
+// DepositorPoolKey returns the store key for the sum of a validator's batch
+// positions in a pool.
+func DepositorPoolKey(valAddr sdk.ValAddress, poolID uint64) []byte {
+	return append(DepositorPoolKeyPrefix, positionSuffix(valAddr, poolID)...)
+}
+
+// DepositorPoolKeyPrefixForValidator returns the prefix covering all of a
+// validator's depositor pools.
+func DepositorPoolKeyPrefixForValidator(valAddr sdk.ValAddress) []byte {
+	return append(DepositorPoolKeyPrefix, address.MustLengthPrefix(valAddr.Bytes())...)
+}
+
+// DepositKey returns the store key for a depositor's stake in a batch.
+func DepositKey(depositor sdk.AccAddress, fund Fund) []byte {
+	return append(DepositKeyPrefixForDepositor(depositor), fund.key()...)
+}
+
+// DepositKeyPrefixForDepositor returns the prefix covering all of a
+// depositor's deposits.
+func DepositKeyPrefixForDepositor(depositor sdk.AccAddress) []byte {
+	return append(DepositKeyPrefix, address.MustLengthPrefix(depositor.Bytes())...)
 }

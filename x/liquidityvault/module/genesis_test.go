@@ -17,7 +17,7 @@ import (
 func TestGenesisRoundTrip(t *testing.T) {
 	valAddr := sdk.ValAddress([]byte("validator-operator-1")).String()
 	genesisState := types.GenesisState{
-		Params: types.NewParams(math.NewInt(1_000_000), 48*time.Hour, 24*time.Hour, 20*time.Hour),
+		Params: types.NewParams(math.NewInt(1_000_000), 48*time.Hour, 24*time.Hour, 20*time.Hour, types.DefaultDelegationCloseRatio, types.DefaultMinVaultDeposit),
 		Vaults: []types.Vault{
 			{
 				ValidatorAddress:     valAddr,
@@ -26,11 +26,14 @@ func TestGenesisRoundTrip(t *testing.T) {
 				RewardIndex:          math.LegacyNewDecWithPrec(5, 1),
 				OutstandingRewards:   math.LegacyNewDec(40),
 				OperatorRewards:      math.NewInt(7),
+				DepositedCash:        math.ZeroInt(),
+				NextBatchId:          1,
 			},
 		},
 		PendingWithdrawals: []types.PendingWithdrawal{
 			{
 				ValidatorAddress: valAddr,
+				RecipientAddress: sdk.AccAddress([]byte("validator-operator-1")).String(),
 				Amount:           math.NewInt(250),
 				CompleteTime:     time.Date(2026, 9, 4, 12, 0, 0, 0, time.UTC),
 			},

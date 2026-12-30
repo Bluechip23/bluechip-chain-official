@@ -18,7 +18,11 @@ import (
 func TestAppInstantiation(t *testing.T) {
 	db := dbm.NewMemDB()
 	appOptions := make(simtestutil.AppOptionsMap, 0)
-	appOptions[flags.FlagHome] = t.TempDir()
+	// The wasm VM locks this directory; do not touch a real node's.
+	home := app.DefaultNodeHome
+	app.DefaultNodeHome = t.TempDir()
+	t.Cleanup(func() { app.DefaultNodeHome = home })
+	appOptions[flags.FlagHome] = app.DefaultNodeHome
 
 	bApp, err := app.New(log.NewNopLogger(), db, nil, true, appOptions)
 	require.NoError(t, err)

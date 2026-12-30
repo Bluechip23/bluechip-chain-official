@@ -3,6 +3,7 @@ package bluechipchain.liquidityvault;
 
 import "amino/amino.proto";
 import "gogoproto/gogo.proto";
+import "bluechipchain/liquidityvault/batch.proto";
 import "bluechipchain/liquidityvault/params.proto";
 import "bluechipchain/liquidityvault/pool.proto";
 import "bluechipchain/liquidityvault/valuepost.proto";
@@ -50,4 +51,16 @@ message GenesisState {
 
   // delegator_rewards are the delegators' vault-reward accrual records.
   repeated DelegatorReward delegator_rewards = 11 [(gogoproto.nullable) = false];
+
+  // batches hold depositors' money.
+  repeated VaultBatch batches = 12 [(gogoproto.nullable) = false];
+
+  // batch_positions are the batches' pool shares.
+  repeated BatchPosition batch_positions = 13 [(gogoproto.nullable) = false];
+
+  // depositor_pools are the per-pool sums of the batch positions.
+  repeated DepositorPool depositor_pools = 14 [(gogoproto.nullable) = false];
+
+  // deposits are the depositors' stakes in the batches.
+  repeated VaultDeposit deposits = 15 [(gogoproto.nullable) = false];
 }

@@ -210,7 +210,8 @@ func (k Keeper) ImportCachedPoolValues(ctx context.Context, cached []types.Cache
 	return nil
 }
 
-// positionsValueWithFallback values a validator's pool positions, falling
+// positionsValueWithFallback values all pool positions in a validator's
+// vault, the operator's and the depositors', falling
 // back per pool to the last cached value — and to zero with a log line when
 // no cache exists — so a broken pool degrades the valuation gracefully
 // rather than erroring or aborting the block. refresh controls whether
@@ -218,32 +219,32 @@ func (k Keeper) ImportCachedPoolValues(ctx context.Context, cached []types.Cache
 // query handlers run on ephemeral stores where writes are meaningless).
 func (k Keeper) positionsValueWithFallback(ctx sdk.Context, valAddr sdk.ValAddress, refresh bool) (math.Int, error) {
 	total := math.ZeroInt()
-	for _, position := range k.GetValidatorPositions(ctx, valAddr) {
-		pool, found := k.GetPool(ctx, position.PoolId)
+	for _, held := range k.validatorPoolShares(ctx, valAddr) {
+		pool, found := k.GetPool(ctx, held.PoolID)
 		if !found {
-			return math.Int{}, types.ErrPoolNotFound.Wrapf("position references pool %d", position.PoolId)
+			return math.Int{}, types.ErrPoolNotFound.Wrapf("position references pool %d", held.PoolID)
 		}
 
 		state, err := k.queryPoolGuarded(ctx, pool)
 		if err == nil {
 			if refresh {
-				if err := k.setCachedPoolState(ctx, position.PoolId, state); err != nil {
+				if err := k.setCachedPoolState(ctx, held.PoolID, state); err != nil {
 					return math.Int{}, err
 				}
 			}
 		} else {
-			cached, found := k.getCachedPoolState(ctx, position.PoolId)
+			cached, found := k.getCachedPoolState(ctx, held.PoolID)
 			if !found {
 				k.Logger().Error("pool unreachable with no cached value; valuing its positions at zero",
-					"pool", position.PoolId, "validator", position.ValidatorAddress, "error", err)
+					"pool", held.PoolID, "validator", valAddr.String(), "error", err)
 				continue
 			}
 			k.Logger().Info("pool unreachable; using cached value",
-				"pool", position.PoolId, "validator", position.ValidatorAddress)
+				"pool", held.PoolID, "validator", valAddr.String())
 			state = cached
 		}
 
-		total = total.Add(state.valueOfShares(position.Shares, k.GetPoolTotalShares(ctx, position.PoolId)))
+		total = total.Add(state.valueOfShares(held.Shares, k.GetPoolTotalShares(ctx, held.PoolID)))
 	}
 	return total, nil
 }
@@ -253,7 +254,7 @@ func (k Keeper) positionsValueWithFallback(ctx sdk.Context, valAddr sdk.ValAddre
 func (k Keeper) vaultTotalValueForPost(ctx sdk.Context, valAddr sdk.ValAddress) (math.Int, error) {
 	total := math.ZeroInt()
 	if vault, found := k.GetVault(ctx, valAddr); found {
-		total = total.Add(vault.Balance)
+		total = total.Add(vault.Cash())
 	}
 
 	positions, err := k.positionsValueWithFallback(ctx, valAddr, true)

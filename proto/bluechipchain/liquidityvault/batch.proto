@@ -1,0 +1,152 @@
+syntax = "proto3";
+package bluechipchain.liquidityvault;
+
+import "cosmos_proto/cosmos.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "bluechipChain/x/liquidityvault/types";
+
+// VaultBatch pools the money delegators have opted to put into a validator's
+// vault. It takes deposits, one share per token, only until the validator
+// first invests from it; later deposits go to a new batch. Everyone in a batch
+// therefore owns the same mix of cash and pool positions, and nobody's entry
+// or exit ever needs those positions to be priced.
+message VaultBatch {
+  // validator_address is the operator who invests the batch.
+  string validator_address = 1 [(cosmos_proto.scalar) = "cosmos.ValidatorAddressString"];
+
+  // batch_id is unique within the validator's vault and starts at 1. Zero
+  // stands for the operator's own funds, which are not a batch.
+  uint64 batch_id = 2;
+
+  // cash is the bond-denom amount not invested in any pool.
+  string cash = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false
+  ];
+
+  // shares is the sum of all deposits' shares.
+  string shares = 4 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false
+  ];
+
+  // invested is set by the first allocation and ends the deposit phase.
+  bool invested = 5;
+
+  // reward_index is the cumulative fees per share.
+  string reward_index = 6 [
+    (cosmos_proto.scalar) = "cosmos.Dec",
+    (gogoproto.customtype) = "cosmossdk.io/math.LegacyDec",
+    (gogoproto.nullable) = false
+  ];
+
+  // outstanding_rewards are fees credited to the batch and not yet claimed.
+  string outstanding_rewards = 7 [
+    (cosmos_proto.scalar) = "cosmos.Dec",
+    (gogoproto.customtype) = "cosmossdk.io/math.LegacyDec",
+    (gogoproto.nullable) = false
+  ];
+
+  // exit_owner is set on a batch split off for one departing depositor. The
+  // validator has no say over it; its positions are only waiting out the
+  // grace period before being paid to this address.
+  string exit_owner = 8 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+}
+
+// BatchPosition is a batch's share of a pool, in the pool's liquidity units.
+message BatchPosition {
+  string validator_address = 1 [(cosmos_proto.scalar) = "cosmos.ValidatorAddressString"];
+  uint64 batch_id = 2;
+  uint64 pool_id = 3;
+
+  // shares is the number of liquidity units the batch owns.
+  string shares = 4 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false
+  ];
+
+  // reward_index is the DepositorPool reward index at the last settlement.
+  string reward_index = 5 [
+    (cosmos_proto.scalar) = "cosmos.Dec",
+    (gogoproto.customtype) = "cosmossdk.io/math.LegacyDec",
+    (gogoproto.nullable) = false
+  ];
+}
+
+// DepositorPool is the sum of all of a validator's batch positions in one
+// pool. The validator's commission is taken here, so changing it touches one
+// record per pool however many batches there are.
+message DepositorPool {
+  string validator_address = 1 [(cosmos_proto.scalar) = "cosmos.ValidatorAddressString"];
+  uint64 pool_id = 2;
+
+  // shares is the sum of the batch positions' shares.
+  string shares = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false
+  ];
+
+  // pool_reward_index is the pool's reward index at the last settlement.
+  string pool_reward_index = 4 [
+    (cosmos_proto.scalar) = "cosmos.Dec",
+    (gogoproto.customtype) = "cosmossdk.io/math.LegacyDec",
+    (gogoproto.nullable) = false
+  ];
+
+  // reward_index is the cumulative fees per share after commission.
+  string reward_index = 5 [
+    (cosmos_proto.scalar) = "cosmos.Dec",
+    (gogoproto.customtype) = "cosmossdk.io/math.LegacyDec",
+    (gogoproto.nullable) = false
+  ];
+
+  // outstanding_rewards are fees not yet credited to a batch.
+  string outstanding_rewards = 6 [
+    (cosmos_proto.scalar) = "cosmos.Dec",
+    (gogoproto.customtype) = "cosmossdk.io/math.LegacyDec",
+    (gogoproto.nullable) = false
+  ];
+}
+
+// VaultDeposit is one depositor's stake in a batch.
+message VaultDeposit {
+  string depositor_address = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string validator_address = 2 [(cosmos_proto.scalar) = "cosmos.ValidatorAddressString"];
+  uint64 batch_id = 3;
+
+  // shares is the depositor's part of the batch's shares.
+  string shares = 4 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false
+  ];
+
+  // reward_index is the batch's reward index at the last settlement.
+  string reward_index = 5 [
+    (cosmos_proto.scalar) = "cosmos.Dec",
+    (gogoproto.customtype) = "cosmossdk.io/math.LegacyDec",
+    (gogoproto.nullable) = false
+  ];
+
+  // accrued is the settled, unclaimed amount in the bond denom.
+  string accrued = 6 [
+    (cosmos_proto.scalar) = "cosmos.Dec",
+    (gogoproto.customtype) = "cosmossdk.io/math.LegacyDec",
+    (gogoproto.nullable) = false
+  ];
+}
+
+// PoolMinimum is the least a depositor accepts from one pool when leaving.
+message PoolMinimum {
+  uint64 pool_id = 1;
+  string min_amount = 2 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false
+  ];
+}

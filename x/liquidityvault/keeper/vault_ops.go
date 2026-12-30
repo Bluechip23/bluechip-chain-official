@@ -82,6 +82,7 @@ func (k Keeper) InitiateWithdrawal(ctx context.Context, valAddr sdk.ValAddress, 
 	sdkCtx := sdk.UnwrapSDKContext(ctx)
 	withdrawal := types.PendingWithdrawal{
 		ValidatorAddress: vault.ValidatorAddress,
+		RecipientAddress: sdk.AccAddress(valAddr).String(),
 		Amount:           amount.Amount,
 		CompleteTime:     sdkCtx.BlockTime().Add(k.GetParams(ctx).WithdrawalGracePeriod),
 	}
@@ -101,8 +102,8 @@ func (k Keeper) InitiateWithdrawal(ctx context.Context, valAddr sdk.ValAddress, 
 	return withdrawal, nil
 }
 
-// SetRewardShare sets the fraction of vault liquidity rewards passed through
-// to the validator's delegators. The validator must exist; a vault is created
+// SetRewardShare sets the fraction of vault liquidity rewards the operator
+// passes on: to its delegators for its own money, to the depositors for theirs. The validator must exist; a vault is created
 // on first use so the share can be set before the first deposit.
 //
 // Fees already earned are split at the share they were earned under. Lowering
@@ -127,13 +128,16 @@ func (k Keeper) SetRewardShare(ctx context.Context, valAddr sdk.ValAddress, shar
 		}
 	}
 	if share.LT(vault.DelegatorRewardShare) {
-		for _, position := range k.GetValidatorPositions(ctx, valAddr) {
-			if _, err := k.collectPoolFees(sdkCtx, position.PoolId); err != nil {
+		for _, held := range k.validatorPoolShares(ctx, valAddr) {
+			if _, err := k.collectPoolFees(sdkCtx, held.PoolID); err != nil {
 				return err
 			}
 		}
 	}
 	if err := k.settleValidatorRewards(ctx, valAddr); err != nil {
+		return err
+	}
+	if err := k.settleDepositorPools(ctx, valAddr); err != nil {
 		return err
 	}
 	if settled, found := k.GetVault(ctx, valAddr); found {
@@ -155,13 +159,47 @@ func (k Keeper) SetRewardShare(ctx context.Context, valAddr sdk.ValAddress, shar
 	return nil
 }
 
+// SetDelegationsClosed records whether a validator refuses new regular
+// delegations. Closing takes a minimum stake; the staking hook checks it again
+// on every delegation, so a validator that falls below it opens up by itself.
+// Vault deposits are never affected.
+func (k Keeper) SetDelegationsClosed(ctx context.Context, valAddr sdk.ValAddress, closed bool) error {
+	validator, err := k.stakingKeeper.GetValidator(ctx, valAddr)
+	if err != nil {
+		return errorsmod.Wrap(types.ErrValidatorNotFound, valAddr.String())
+	}
+	vault, found := k.GetVault(ctx, valAddr)
+	if !found {
+		return errorsmod.Wrap(types.ErrVaultNotFound, valAddr.String())
+	}
+	if params := k.GetParams(ctx); closed && !params.MayCloseDelegations(validator.GetTokens()) {
+		return errorsmod.Wrapf(types.ErrDelegationsClosed,
+			"cannot close: validator has %s staked and needs %s of the stake cap %s (a cap of 0 means closing is unavailable)",
+			validator.GetTokens(), params.DelegationCloseRatio, params.StakeCap)
+	}
+	vault.DelegationsClosed = closed
+	if err := k.SetVault(ctx, vault); err != nil {
+		return err
+	}
+
+	sdk.UnwrapSDKContext(ctx).EventManager().EmitEvent(
+		sdk.NewEvent(
+			types.EventTypeDelegationsClosedSet,
+			sdk.NewAttribute(types.AttributeKeyValidator, vault.ValidatorAddress),
+			sdk.NewAttribute(types.AttributeKeyClosed, fmtBool(closed)),
+		),
+	)
+	return nil
+}
+
 // CompositeScore bundles a validator's score components.
 type CompositeScore struct {
 	// StakedTokens are the tokens delegated directly to the validator.
 	StakedTokens math.Int
-	// VaultBalance is the live active vault balance.
+	// VaultBalance is the vault's live uninvested money, depositors' included.
 	VaultBalance math.Int
-	// PositionValue is the live value of the validator's pool positions.
+	// PositionValue is the live value of the vault's pool positions,
+	// depositors' included.
 	PositionValue math.Int
 	// MedianVaultValue is the median of the vault's value posts; before the
 	// first post it falls back to the live vault value (balance +
@@ -191,7 +229,7 @@ func (k Keeper) GetCompositeScore(ctx context.Context, valAddr sdk.ValAddress) (
 		VaultBalance: math.ZeroInt(),
 	}
 	if vault, found := k.GetVault(ctx, valAddr); found {
-		score.VaultBalance = vault.Balance
+		score.VaultBalance = vault.Cash()
 	}
 
 	score.PositionValue, err = k.positionsValueWithFallback(sdkCtx, valAddr, false)

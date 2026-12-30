@@ -12,7 +12,7 @@ import (
 	"bluechipChain/x/liquidityvault/types"
 )
 
-// Hooks serves two duties on the staking module's hook interface:
+// Hooks serves three duties on the staking module's hook interface:
 //
 // Stake cap — enforcing here (rather than in an ante decorator) covers
 // every delegation path, including messages nested inside authz MsgExec.
@@ -22,6 +22,10 @@ import (
 // (undelegations) are never blocked, even if the validator already sits above
 // a newly lowered cap. If no snapshot exists (paths that skip the Before
 // hooks, such as genesis import), the cap is not enforced.
+//
+// Closed delegations — the same check refuses any increase to a validator that
+// has closed itself to regular delegations and has enough stake to do so. Its
+// self-delegation stays possible.
 //
 // Reward settlement — every delegation change first settles the delegator's
 // vault rewards at the shares they held until now (see rewards.go).
@@ -57,10 +61,10 @@ func (h Hooks) BeforeDelegationSharesModified(ctx context.Context, delAddr sdk.A
 	return h.k.snapshotValidatorTokens(ctx, valAddr)
 }
 
-// AfterDelegationModified enforces the stake cap against the snapshot taken
-// by the Before* hooks.
-func (h Hooks) AfterDelegationModified(ctx context.Context, _ sdk.AccAddress, valAddr sdk.ValAddress) error {
-	return h.k.enforceStakeCap(ctx, valAddr)
+// AfterDelegationModified enforces the stake cap and closed delegations
+// against the snapshot taken by the Before* hooks.
+func (h Hooks) AfterDelegationModified(ctx context.Context, delAddr sdk.AccAddress, valAddr sdk.ValAddress) error {
+	return h.k.enforceDelegationLimits(ctx, delAddr, valAddr)
 }
 
 func (h Hooks) AfterValidatorCreated(context.Context, sdk.ValAddress) error   { return nil }
@@ -108,10 +112,11 @@ func (k Keeper) snapshotValidatorTokens(ctx context.Context, valAddr sdk.ValAddr
 	return nil
 }
 
-// enforceStakeCap fails the surrounding delegation operation when it pushed
-// the validator's tokens above the stake cap. The snapshot is consumed either
-// way; without one the cap is not enforced (see Hooks).
-func (k Keeper) enforceStakeCap(ctx context.Context, valAddr sdk.ValAddress) error {
+// enforceDelegationLimits fails the surrounding delegation operation when it
+// raised the validator's tokens above the stake cap, or at all while the
+// validator is closed to regular delegations. The snapshot is consumed either
+// way; without one nothing is enforced (see Hooks).
+func (k Keeper) enforceDelegationLimits(ctx context.Context, delAddr sdk.AccAddress, valAddr sdk.ValAddress) error {
 	store := runtime.KVStoreAdapter(k.storeService.OpenKVStore(ctx))
 	key := types.TokensSnapshotKey(valAddr)
 	bz := store.Get(key)
@@ -120,7 +125,8 @@ func (k Keeper) enforceStakeCap(ctx context.Context, valAddr sdk.ValAddress) err
 	}
 	store.Delete(key)
 
-	stakeCap := k.GetParams(ctx).StakeCap
+	params := k.GetParams(ctx)
+	stakeCap := params.StakeCap
 	if stakeCap.IsNil() || !stakeCap.IsPositive() {
 		return nil
 	}
@@ -136,9 +142,16 @@ func (k Keeper) enforceStakeCap(ctx context.Context, valAddr sdk.ValAddress) err
 		return err
 	}
 
-	if tokens.GT(stakeCap) && tokens.GT(previousTokens) {
+	if !tokens.GT(previousTokens) {
+		return nil
+	}
+	if vault, found := k.GetVault(ctx, valAddr); found && vault.DelegationsClosed &&
+		!delAddr.Equals(sdk.AccAddress(valAddr)) && params.MayCloseDelegations(previousTokens) {
+		return errorsmod.Wrapf(types.ErrDelegationsClosed, "validator %s only accepts deposits into its liquidity vault", valAddr)
+	}
+	if tokens.GT(stakeCap) {
 		return errorsmod.Wrapf(types.ErrStakeCapExceeded,
-			"validator %s tokens %s would exceed stake cap %s; capital above the cap can be committed to the validator's liquidity vault instead",
+			"validator %s tokens %s would exceed stake cap %s; capital above the cap can be deposited into the validator's liquidity vault instead",
 			valAddr, tokens, stakeCap)
 	}
 

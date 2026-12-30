@@ -1801,6 +1801,7 @@ var (
 	fd_PendingDeallocation_complete_time     protoreflect.FieldDescriptor
 	fd_PendingDeallocation_retries           protoreflect.FieldDescriptor
 	fd_PendingDeallocation_min_amount        protoreflect.FieldDescriptor
+	fd_PendingDeallocation_batch_id          protoreflect.FieldDescriptor
 )
 
 func init() {
@@ -1812,6 +1813,7 @@ func init() {
 	fd_PendingDeallocation_complete_time = md_PendingDeallocation.Fields().ByName("complete_time")
 	fd_PendingDeallocation_retries = md_PendingDeallocation.Fields().ByName("retries")
 	fd_PendingDeallocation_min_amount = md_PendingDeallocation.Fields().ByName("min_amount")
+	fd_PendingDeallocation_batch_id = md_PendingDeallocation.Fields().ByName("batch_id")
 }
 
 var _ protoreflect.Message = (*fastReflection_PendingDeallocation)(nil)
@@ -1915,6 +1917,12 @@ func (x *fastReflection_PendingDeallocation) Range(f func(protoreflect.FieldDesc
 			return
 		}
 	}
+	if x.BatchId != uint64(0) {
+		value := protoreflect.ValueOfUint64(x.BatchId)
+		if !f(fd_PendingDeallocation_batch_id, value) {
+			return
+		}
+	}
 }
 
 // Has reports whether a field is populated.
@@ -1942,6 +1950,8 @@ func (x *fastReflection_PendingDeallocation) Has(fd protoreflect.FieldDescriptor
 		return x.Retries != uint32(0)
 	case "bluechipchain.liquidityvault.PendingDeallocation.min_amount":
 		return x.MinAmount != ""
+	case "bluechipchain.liquidityvault.PendingDeallocation.batch_id":
+		return x.BatchId != uint64(0)
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.PendingDeallocation"))
@@ -1970,6 +1980,8 @@ func (x *fastReflection_PendingDeallocation) Clear(fd protoreflect.FieldDescript
 		x.Retries = uint32(0)
 	case "bluechipchain.liquidityvault.PendingDeallocation.min_amount":
 		x.MinAmount = ""
+	case "bluechipchain.liquidityvault.PendingDeallocation.batch_id":
+		x.BatchId = uint64(0)
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.PendingDeallocation"))
@@ -2004,6 +2016,9 @@ func (x *fastReflection_PendingDeallocation) Get(descriptor protoreflect.FieldDe
 	case "bluechipchain.liquidityvault.PendingDeallocation.min_amount":
 		value := x.MinAmount
 		return protoreflect.ValueOfString(value)
+	case "bluechipchain.liquidityvault.PendingDeallocation.batch_id":
+		value := x.BatchId
+		return protoreflect.ValueOfUint64(value)
 	default:
 		if descriptor.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.PendingDeallocation"))
@@ -2036,6 +2051,8 @@ func (x *fastReflection_PendingDeallocation) Set(fd protoreflect.FieldDescriptor
 		x.Retries = uint32(value.Uint())
 	case "bluechipchain.liquidityvault.PendingDeallocation.min_amount":
 		x.MinAmount = value.Interface().(string)
+	case "bluechipchain.liquidityvault.PendingDeallocation.batch_id":
+		x.BatchId = value.Uint()
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.PendingDeallocation"))
@@ -2071,6 +2088,8 @@ func (x *fastReflection_PendingDeallocation) Mutable(fd protoreflect.FieldDescri
 		panic(fmt.Errorf("field retries of message bluechipchain.liquidityvault.PendingDeallocation is not mutable"))
 	case "bluechipchain.liquidityvault.PendingDeallocation.min_amount":
 		panic(fmt.Errorf("field min_amount of message bluechipchain.liquidityvault.PendingDeallocation is not mutable"))
+	case "bluechipchain.liquidityvault.PendingDeallocation.batch_id":
+		panic(fmt.Errorf("field batch_id of message bluechipchain.liquidityvault.PendingDeallocation is not mutable"))
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.PendingDeallocation"))
@@ -2097,6 +2116,8 @@ func (x *fastReflection_PendingDeallocation) NewField(fd protoreflect.FieldDescr
 		return protoreflect.ValueOfUint32(uint32(0))
 	case "bluechipchain.liquidityvault.PendingDeallocation.min_amount":
 		return protoreflect.ValueOfString("")
+	case "bluechipchain.liquidityvault.PendingDeallocation.batch_id":
+		return protoreflect.ValueOfUint64(uint64(0))
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: bluechipchain.liquidityvault.PendingDeallocation"))
@@ -2188,6 +2209,9 @@ func (x *fastReflection_PendingDeallocation) ProtoMethods() *protoiface.Methods 
 		if l > 0 {
 			n += 1 + l + runtime.Sov(uint64(l))
 		}
+		if x.BatchId != 0 {
+			n += 1 + runtime.Sov(uint64(x.BatchId))
+		}
 		if x.unknownFields != nil {
 			n += len(x.unknownFields)
 		}
@@ -2216,6 +2240,11 @@ func (x *fastReflection_PendingDeallocation) ProtoMethods() *protoiface.Methods 
 		if x.unknownFields != nil {
 			i -= len(x.unknownFields)
 			copy(dAtA[i:], x.unknownFields)
+		}
+		if x.BatchId != 0 {
+			i = runtime.EncodeVarint(dAtA, i, uint64(x.BatchId))
+			i--
+			dAtA[i] = 0x38
 		}
 		if len(x.MinAmount) > 0 {
 			i -= len(x.MinAmount)
@@ -2481,6 +2510,25 @@ func (x *fastReflection_PendingDeallocation) ProtoMethods() *protoiface.Methods 
 				}
 				x.MinAmount = string(dAtA[iNdEx:postIndex])
 				iNdEx = postIndex
+			case 7:
+				if wireType != 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field BatchId", wireType)
+				}
+				x.BatchId = 0
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					x.BatchId |= uint64(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
 			default:
 				iNdEx = preIndex
 				skippy, err := runtime.Skip(dAtA[iNdEx:])
@@ -2741,7 +2789,8 @@ func (x *PoolTotalShares) GetTotalShares() string {
 // out the universal "Liquidity Providing Change" period. The shares keep
 // earning (and keep counting toward the composite score) until the
 // deallocation executes; on execution the withdrawn funds go to the
-// validator's own account, leaving the vault entirely, per the LPV design
+// validator's own account, leaving the vault entirely (or, for a batch, to
+// the batch or its departing depositor), per the LPV design
 // document.
 type PendingDeallocation struct {
 	state         protoimpl.MessageState
@@ -2765,6 +2814,8 @@ type PendingDeallocation struct {
 	// shares (zero accepts any amount). A settlement paying less is treated as
 	// a failed attempt and retried.
 	MinAmount string `protobuf:"bytes,6,opt,name=min_amount,json=minAmount,proto3" json:"min_amount,omitempty"`
+	// batch_id is the batch the shares belong to, zero for the operator's own.
+	BatchId uint64 `protobuf:"varint,7,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
 }
 
 func (x *PendingDeallocation) Reset() {
@@ -2829,6 +2880,13 @@ func (x *PendingDeallocation) GetMinAmount() string {
 	return ""
 }
 
+func (x *PendingDeallocation) GetBatchId() uint64 {
+	if x != nil {
+		return x.BatchId
+	}
+	return 0
+}
+
 var File_bluechipchain_liquidityvault_pool_proto protoreflect.FileDescriptor
 
 var file_bluechipchain_liquidityvault_pool_proto_rawDesc = []byte{
@@ -2888,7 +2946,7 @@ var file_bluechipchain_liquidityvault_pool_proto_rawDesc = []byte{
 	0x09, 0x42, 0x2b, 0xc8, 0xde, 0x1f, 0x00, 0xda, 0xde, 0x1f, 0x15, 0x63, 0x6f, 0x73, 0x6d, 0x6f,
 	0x73, 0x73, 0x64, 0x6b, 0x2e, 0x69, 0x6f, 0x2f, 0x6d, 0x61, 0x74, 0x68, 0x2e, 0x49, 0x6e, 0x74,
 	0xd2, 0xb4, 0x2d, 0x0a, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e, 0x49, 0x6e, 0x74, 0x52, 0x0b,
-	0x74, 0x6f, 0x74, 0x61, 0x6c, 0x53, 0x68, 0x61, 0x72, 0x65, 0x73, 0x22, 0xf4, 0x02, 0x0a, 0x13,
+	0x74, 0x6f, 0x74, 0x61, 0x6c, 0x53, 0x68, 0x61, 0x72, 0x65, 0x73, 0x22, 0x8f, 0x03, 0x0a, 0x13,
 	0x50, 0x65, 0x6e, 0x64, 0x69, 0x6e, 0x67, 0x44, 0x65, 0x61, 0x6c, 0x6c, 0x6f, 0x63, 0x61, 0x74,
 	0x69, 0x6f, 0x6e, 0x12, 0x4e, 0x0a, 0x11, 0x76, 0x61, 0x6c, 0x69, 0x64, 0x61, 0x74, 0x6f, 0x72,
 	0x5f, 0x61, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x42, 0x21,
@@ -2912,10 +2970,11 @@ var file_bluechipchain_liquidityvault_pool_proto_rawDesc = []byte{
 	0xda, 0xde, 0x1f, 0x15, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x73, 0x64, 0x6b, 0x2e, 0x69, 0x6f,
 	0x2f, 0x6d, 0x61, 0x74, 0x68, 0x2e, 0x49, 0x6e, 0x74, 0xd2, 0xb4, 0x2d, 0x0a, 0x63, 0x6f, 0x73,
 	0x6d, 0x6f, 0x73, 0x2e, 0x49, 0x6e, 0x74, 0x52, 0x09, 0x6d, 0x69, 0x6e, 0x41, 0x6d, 0x6f, 0x75,
-	0x6e, 0x74, 0x42, 0x26, 0x5a, 0x24, 0x62, 0x6c, 0x75, 0x65, 0x63, 0x68, 0x69, 0x70, 0x43, 0x68,
-	0x61, 0x69, 0x6e, 0x2f, 0x78, 0x2f, 0x6c, 0x69, 0x71, 0x75, 0x69, 0x64, 0x69, 0x74, 0x79, 0x76,
-	0x61, 0x75, 0x6c, 0x74, 0x2f, 0x74, 0x79, 0x70, 0x65, 0x73, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74,
-	0x6f, 0x33,
+	0x6e, 0x74, 0x12, 0x19, 0x0a, 0x08, 0x62, 0x61, 0x74, 0x63, 0x68, 0x5f, 0x69, 0x64, 0x18, 0x07,
+	0x20, 0x01, 0x28, 0x04, 0x52, 0x07, 0x62, 0x61, 0x74, 0x63, 0x68, 0x49, 0x64, 0x42, 0x26, 0x5a,
+	0x24, 0x62, 0x6c, 0x75, 0x65, 0x63, 0x68, 0x69, 0x70, 0x43, 0x68, 0x61, 0x69, 0x6e, 0x2f, 0x78,
+	0x2f, 0x6c, 0x69, 0x71, 0x75, 0x69, 0x64, 0x69, 0x74, 0x79, 0x76, 0x61, 0x75, 0x6c, 0x74, 0x2f,
+	0x74, 0x79, 0x70, 0x65, 0x73, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,
 }
 
 var (

@@ -28,6 +28,8 @@ const (
 	Query_ValuePosts_FullMethodName      = "/bluechipchain.liquidityvault.Query/ValuePosts"
 	Query_SetRanking_FullMethodName      = "/bluechipchain.liquidityvault.Query/SetRanking"
 	Query_DelegatorReward_FullMethodName = "/bluechipchain.liquidityvault.Query/DelegatorReward"
+	Query_VaultBatches_FullMethodName    = "/bluechipchain.liquidityvault.Query/VaultBatches"
+	Query_VaultDeposits_FullMethodName   = "/bluechipchain.liquidityvault.Query/VaultDeposits"
 )
 
 // QueryClient is the client API for Query service.
@@ -64,6 +66,10 @@ type QueryClient interface {
 	// validator (settled accrual plus the unsettled projection at the current
 	// index).
 	DelegatorReward(ctx context.Context, in *QueryDelegatorRewardRequest, opts ...grpc.CallOption) (*QueryDelegatorRewardResponse, error)
+	// VaultBatches queries the batches of depositors' money in a vault.
+	VaultBatches(ctx context.Context, in *QueryVaultBatchesRequest, opts ...grpc.CallOption) (*QueryVaultBatchesResponse, error)
+	// VaultDeposits queries everything a depositor has in vaults.
+	VaultDeposits(ctx context.Context, in *QueryVaultDepositsRequest, opts ...grpc.CallOption) (*QueryVaultDepositsResponse, error)
 }
 
 type queryClient struct {
@@ -164,6 +170,26 @@ func (c *queryClient) DelegatorReward(ctx context.Context, in *QueryDelegatorRew
 	return out, nil
 }
 
+func (c *queryClient) VaultBatches(ctx context.Context, in *QueryVaultBatchesRequest, opts ...grpc.CallOption) (*QueryVaultBatchesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(QueryVaultBatchesResponse)
+	err := c.cc.Invoke(ctx, Query_VaultBatches_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *queryClient) VaultDeposits(ctx context.Context, in *QueryVaultDepositsRequest, opts ...grpc.CallOption) (*QueryVaultDepositsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(QueryVaultDepositsResponse)
+	err := c.cc.Invoke(ctx, Query_VaultDeposits_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // QueryServer is the server API for Query service.
 // All implementations must embed UnimplementedQueryServer
 // for forward compatibility.
@@ -198,6 +224,10 @@ type QueryServer interface {
 	// validator (settled accrual plus the unsettled projection at the current
 	// index).
 	DelegatorReward(context.Context, *QueryDelegatorRewardRequest) (*QueryDelegatorRewardResponse, error)
+	// VaultBatches queries the batches of depositors' money in a vault.
+	VaultBatches(context.Context, *QueryVaultBatchesRequest) (*QueryVaultBatchesResponse, error)
+	// VaultDeposits queries everything a depositor has in vaults.
+	VaultDeposits(context.Context, *QueryVaultDepositsRequest) (*QueryVaultDepositsResponse, error)
 	mustEmbedUnimplementedQueryServer()
 }
 
@@ -234,6 +264,12 @@ func (UnimplementedQueryServer) SetRanking(context.Context, *QuerySetRankingRequ
 }
 func (UnimplementedQueryServer) DelegatorReward(context.Context, *QueryDelegatorRewardRequest) (*QueryDelegatorRewardResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method DelegatorReward not implemented")
+}
+func (UnimplementedQueryServer) VaultBatches(context.Context, *QueryVaultBatchesRequest) (*QueryVaultBatchesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method VaultBatches not implemented")
+}
+func (UnimplementedQueryServer) VaultDeposits(context.Context, *QueryVaultDepositsRequest) (*QueryVaultDepositsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method VaultDeposits not implemented")
 }
 func (UnimplementedQueryServer) mustEmbedUnimplementedQueryServer() {}
 func (UnimplementedQueryServer) testEmbeddedByValue()               {}
@@ -418,6 +454,42 @@ func _Query_DelegatorReward_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Query_VaultBatches_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(QueryVaultBatchesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(QueryServer).VaultBatches(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Query_VaultBatches_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(QueryServer).VaultBatches(ctx, req.(*QueryVaultBatchesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Query_VaultDeposits_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(QueryVaultDepositsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(QueryServer).VaultDeposits(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Query_VaultDeposits_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(QueryServer).VaultDeposits(ctx, req.(*QueryVaultDepositsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Query_ServiceDesc is the grpc.ServiceDesc for Query service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -460,6 +532,14 @@ var Query_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DelegatorReward",
 			Handler:    _Query_DelegatorReward_Handler,
+		},
+		{
+			MethodName: "VaultBatches",
+			Handler:    _Query_VaultBatches_Handler,
+		},
+		{
+			MethodName: "VaultDeposits",
+			Handler:    _Query_VaultDeposits_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

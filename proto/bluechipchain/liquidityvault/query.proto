@@ -7,6 +7,7 @@ import "gogoproto/gogo.proto";
 import "google/api/annotations.proto";
 import "cosmos/base/query/v1beta1/pagination.proto";
 import "google/protobuf/timestamp.proto";
+import "bluechipchain/liquidityvault/batch.proto";
 import "bluechipchain/liquidityvault/params.proto";
 import "bluechipchain/liquidityvault/pool.proto";
 import "bluechipchain/liquidityvault/valuepost.proto";
@@ -69,6 +70,16 @@ service Query {
   // index).
   rpc DelegatorReward(QueryDelegatorRewardRequest) returns (QueryDelegatorRewardResponse) {
     option (google.api.http).get = "/bluechipChain/liquidityvault/delegator_reward/{delegator_address}/{validator_address}";
+  }
+
+  // VaultBatches queries the batches of depositors' money in a vault.
+  rpc VaultBatches(QueryVaultBatchesRequest) returns (QueryVaultBatchesResponse) {
+    option (google.api.http).get = "/bluechipChain/liquidityvault/batches/{validator_address}";
+  }
+
+  // VaultDeposits queries everything a depositor has in vaults.
+  rpc VaultDeposits(QueryVaultDepositsRequest) returns (QueryVaultDepositsResponse) {
+    option (google.api.http).get = "/bluechipChain/liquidityvault/deposits/{depositor_address}";
   }
 }
 
@@ -300,4 +311,71 @@ message QueryDelegatorRewardResponse {
     (gogoproto.customtype) = "cosmossdk.io/math.Int",
     (gogoproto.nullable) = false
   ];
+}
+
+// QueryVaultBatchesRequest is request type for the Query/VaultBatches RPC
+// method.
+message QueryVaultBatchesRequest {
+  string validator_address = 1 [(cosmos_proto.scalar) = "cosmos.ValidatorAddressString"];
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+// BatchView is a batch with its pool positions.
+message BatchView {
+  VaultBatch batch = 1 [(gogoproto.nullable) = false];
+  repeated BatchPosition positions = 2 [(gogoproto.nullable) = false];
+}
+
+// QueryVaultBatchesResponse is response type for the Query/VaultBatches RPC
+// method.
+message QueryVaultBatchesResponse {
+  repeated BatchView batches = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+// QueryVaultDepositsRequest is request type for the Query/VaultDeposits RPC
+// method.
+message QueryVaultDepositsRequest {
+  string depositor_address = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+// DepositView is a deposit with what it is worth now.
+message DepositView {
+  VaultDeposit deposit = 1 [(gogoproto.nullable) = false];
+
+  // cash is the deposit's part of the batch's uninvested money.
+  string cash = 2 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false
+  ];
+
+  // position_value is its part of the batch's pool positions at current pool
+  // prices. Leaving pays what the pools give at the time, not this estimate.
+  string position_value = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false
+  ];
+
+  // claimable is what claiming its fees would pay now.
+  string claimable = 4 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false
+  ];
+}
+
+// QueryVaultDepositsResponse is response type for the Query/VaultDeposits RPC
+// method.
+message QueryVaultDepositsResponse {
+  repeated DepositView deposits = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+
+  // pending_withdrawals are the cash payouts on their way to the depositor.
+  repeated PendingWithdrawal pending_withdrawals = 3 [(gogoproto.nullable) = false];
+
+  // pending_deallocations are the pool exits of the exit batches listed above.
+  repeated PendingDeallocation pending_deallocations = 4 [(gogoproto.nullable) = false];
 }

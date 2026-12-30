@@ -85,7 +85,7 @@ func (k msgServer) SetRewardShare(goCtx context.Context, msg *types.MsgSetReward
 	return &types.MsgSetRewardShareResponse{}, nil
 }
 
-// AllocateToPool moves active vault balance into a registered pool.
+// AllocateToPool moves vault cash into a registered pool.
 func (k msgServer) AllocateToPool(goCtx context.Context, msg *types.MsgAllocateToPool) (*types.MsgAllocateToPoolResponse, error) {
 	if err := msg.ValidateBasic(); err != nil {
 		return nil, err
@@ -98,7 +98,7 @@ func (k msgServer) AllocateToPool(goCtx context.Context, msg *types.MsgAllocateT
 		return nil, err
 	}
 
-	shares, err := k.Keeper.AllocateToPool(goCtx, valAddr, msg.PoolId, msg.Amount, orZero(msg.MinShares))
+	shares, err := k.Keeper.AllocateToPool(goCtx, types.Fund{Validator: valAddr, BatchID: msg.BatchId}, msg.PoolId, msg.Amount, orZero(msg.MinShares))
 	if err != nil {
 		return nil, err
 	}
@@ -119,7 +119,7 @@ func (k msgServer) DeallocateFromPool(goCtx context.Context, msg *types.MsgDeall
 		return nil, err
 	}
 
-	deallocation, err := k.Keeper.DeallocateFromPool(goCtx, valAddr, msg.PoolId, msg.Shares, orZero(msg.MinAmount))
+	deallocation, err := k.Keeper.DeallocateFromPool(goCtx, types.Fund{Validator: valAddr, BatchID: msg.BatchId}, msg.PoolId, msg.Shares, orZero(msg.MinAmount))
 	if err != nil {
 		return nil, err
 	}
@@ -179,6 +179,98 @@ func (k msgServer) ClaimVaultRewards(goCtx context.Context, msg *types.MsgClaimV
 	}
 
 	return &types.MsgClaimVaultRewardsResponse{Amount: amount}, nil
+}
+
+// DepositToVault puts a delegator's own money into a validator's vault.
+func (k msgServer) DepositToVault(goCtx context.Context, msg *types.MsgDepositToVault) (*types.MsgDepositToVaultResponse, error) {
+	if err := msg.ValidateBasic(); err != nil {
+		return nil, err
+	}
+	if err := k.requireNoContractCall(goCtx); err != nil {
+		return nil, err
+	}
+	depositor, fund, err := depositorAndFund(msg.DepositorAddress, msg.ValidatorAddress, 0)
+	if err != nil {
+		return nil, err
+	}
+
+	batchID, err := k.Keeper.DepositToVault(goCtx, depositor, fund.Validator, msg.Amount)
+	if err != nil {
+		return nil, err
+	}
+
+	return &types.MsgDepositToVaultResponse{BatchId: batchID}, nil
+}
+
+// WithdrawFromVault takes a depositor's slice of a batch out.
+func (k msgServer) WithdrawFromVault(goCtx context.Context, msg *types.MsgWithdrawFromVault) (*types.MsgWithdrawFromVaultResponse, error) {
+	if err := msg.ValidateBasic(); err != nil {
+		return nil, err
+	}
+	if err := k.requireNoContractCall(goCtx); err != nil {
+		return nil, err
+	}
+	depositor, fund, err := depositorAndFund(msg.DepositorAddress, msg.ValidatorAddress, msg.BatchId)
+	if err != nil {
+		return nil, err
+	}
+
+	cash, exitBatchID, err := k.Keeper.WithdrawFromVault(goCtx, depositor, fund, orZero(msg.Shares), msg.MinAmounts)
+	if err != nil {
+		return nil, err
+	}
+
+	return &types.MsgWithdrawFromVaultResponse{Cash: cash, ExitBatchId: exitBatchID}, nil
+}
+
+// ClaimDepositRewards pays out a depositor's accrued fees from one batch.
+func (k msgServer) ClaimDepositRewards(goCtx context.Context, msg *types.MsgClaimDepositRewards) (*types.MsgClaimDepositRewardsResponse, error) {
+	if err := msg.ValidateBasic(); err != nil {
+		return nil, err
+	}
+	if err := k.requireNoContractCall(goCtx); err != nil {
+		return nil, err
+	}
+	depositor, fund, err := depositorAndFund(msg.DepositorAddress, msg.ValidatorAddress, msg.BatchId)
+	if err != nil {
+		return nil, err
+	}
+
+	amount, err := k.Keeper.ClaimDepositRewards(goCtx, depositor, fund)
+	if err != nil {
+		return nil, err
+	}
+
+	return &types.MsgClaimDepositRewardsResponse{Amount: amount}, nil
+}
+
+func depositorAndFund(depositor, validator string, batchID uint64) (sdk.AccAddress, types.Fund, error) {
+	depositorAddr, err := sdk.AccAddressFromBech32(depositor)
+	if err != nil {
+		return nil, types.Fund{}, err
+	}
+	valAddr, err := sdk.ValAddressFromBech32(validator)
+	return depositorAddr, types.Fund{Validator: valAddr, BatchID: batchID}, err
+}
+
+// SetDelegationsClosed lets a validator refuse regular delegations.
+func (k msgServer) SetDelegationsClosed(goCtx context.Context, msg *types.MsgSetDelegationsClosed) (*types.MsgSetDelegationsClosedResponse, error) {
+	if err := msg.ValidateBasic(); err != nil {
+		return nil, err
+	}
+	if err := k.requireNoContractCall(goCtx); err != nil {
+		return nil, err
+	}
+	valAddr, err := sdk.ValAddressFromBech32(msg.ValidatorAddress)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := k.Keeper.SetDelegationsClosed(goCtx, valAddr, msg.Closed); err != nil {
+		return nil, err
+	}
+
+	return &types.MsgSetDelegationsClosedResponse{}, nil
 }
 
 // RegisterPool registers a pool contract. Only the governance authority may

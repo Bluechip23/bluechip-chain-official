@@ -19,16 +19,20 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Msg_Deposit_FullMethodName            = "/bluechipchain.liquidityvault.Msg/Deposit"
-	Msg_InitiateWithdrawal_FullMethodName = "/bluechipchain.liquidityvault.Msg/InitiateWithdrawal"
-	Msg_SetRewardShare_FullMethodName     = "/bluechipchain.liquidityvault.Msg/SetRewardShare"
-	Msg_AllocateToPool_FullMethodName     = "/bluechipchain.liquidityvault.Msg/AllocateToPool"
-	Msg_DeallocateFromPool_FullMethodName = "/bluechipchain.liquidityvault.Msg/DeallocateFromPool"
-	Msg_CollectPoolRewards_FullMethodName = "/bluechipchain.liquidityvault.Msg/CollectPoolRewards"
-	Msg_ClaimVaultRewards_FullMethodName  = "/bluechipchain.liquidityvault.Msg/ClaimVaultRewards"
-	Msg_RegisterPool_FullMethodName       = "/bluechipchain.liquidityvault.Msg/RegisterPool"
-	Msg_SetPoolEnabled_FullMethodName     = "/bluechipchain.liquidityvault.Msg/SetPoolEnabled"
-	Msg_UpdateParams_FullMethodName       = "/bluechipchain.liquidityvault.Msg/UpdateParams"
+	Msg_Deposit_FullMethodName              = "/bluechipchain.liquidityvault.Msg/Deposit"
+	Msg_InitiateWithdrawal_FullMethodName   = "/bluechipchain.liquidityvault.Msg/InitiateWithdrawal"
+	Msg_SetRewardShare_FullMethodName       = "/bluechipchain.liquidityvault.Msg/SetRewardShare"
+	Msg_AllocateToPool_FullMethodName       = "/bluechipchain.liquidityvault.Msg/AllocateToPool"
+	Msg_DeallocateFromPool_FullMethodName   = "/bluechipchain.liquidityvault.Msg/DeallocateFromPool"
+	Msg_CollectPoolRewards_FullMethodName   = "/bluechipchain.liquidityvault.Msg/CollectPoolRewards"
+	Msg_ClaimVaultRewards_FullMethodName    = "/bluechipchain.liquidityvault.Msg/ClaimVaultRewards"
+	Msg_DepositToVault_FullMethodName       = "/bluechipchain.liquidityvault.Msg/DepositToVault"
+	Msg_WithdrawFromVault_FullMethodName    = "/bluechipchain.liquidityvault.Msg/WithdrawFromVault"
+	Msg_ClaimDepositRewards_FullMethodName  = "/bluechipchain.liquidityvault.Msg/ClaimDepositRewards"
+	Msg_SetDelegationsClosed_FullMethodName = "/bluechipchain.liquidityvault.Msg/SetDelegationsClosed"
+	Msg_RegisterPool_FullMethodName         = "/bluechipchain.liquidityvault.Msg/RegisterPool"
+	Msg_SetPoolEnabled_FullMethodName       = "/bluechipchain.liquidityvault.Msg/SetPoolEnabled"
+	Msg_UpdateParams_FullMethodName         = "/bluechipchain.liquidityvault.Msg/UpdateParams"
 )
 
 // MsgClient is the client API for Msg service.
@@ -49,14 +53,16 @@ type MsgClient interface {
 	// through to delegators. This is the only vault parameter a validator can
 	// change in stage 1 of the LPV rollout.
 	SetRewardShare(ctx context.Context, in *MsgSetRewardShare, opts ...grpc.CallOption) (*MsgSetRewardShareResponse, error)
-	// AllocateToPool moves active vault balance into a registered liquidity
+	// AllocateToPool moves vault cash, the operator's own or a batch of
+	// deposits, into a registered liquidity
 	// pool. The resulting pool position counts toward the composite score at
 	// its current value.
 	AllocateToPool(ctx context.Context, in *MsgAllocateToPool, opts ...grpc.CallOption) (*MsgAllocateToPoolResponse, error)
 	// DeallocateFromPool requests removal of liquidity from a pool. The
 	// liquidity keeps earning (and counting toward the composite score) until
 	// the universal deallocation grace period ends; the withdrawn funds then
-	// go to the validator's own account, leaving the vault.
+	// go to the validator's own account, leaving the vault, or back to the
+	// batch the shares belong to.
 	DeallocateFromPool(ctx context.Context, in *MsgDeallocateFromPool, opts ...grpc.CallOption) (*MsgDeallocateFromPoolResponse, error)
 	// CollectPoolRewards pulls the accrued liquidity fees for the module's
 	// position in a pool and credits them to its validators pro rata by shares.
@@ -66,6 +72,19 @@ type MsgClient interface {
 	// ClaimVaultRewards pays out a delegator's accrued vault rewards for one
 	// validator.
 	ClaimVaultRewards(ctx context.Context, in *MsgClaimVaultRewards, opts ...grpc.CallOption) (*MsgClaimVaultRewardsResponse, error)
+	// DepositToVault puts a delegator's own money into a validator's vault,
+	// accepting that the validator invests it in liquidity pools and that its
+	// value can fall.
+	DepositToVault(ctx context.Context, in *MsgDepositToVault, opts ...grpc.CallOption) (*MsgDepositToVaultResponse, error)
+	// WithdrawFromVault takes a depositor's exact slice of a batch out: cash
+	// after the withdrawal grace period, pool positions after the deallocation
+	// grace period.
+	WithdrawFromVault(ctx context.Context, in *MsgWithdrawFromVault, opts ...grpc.CallOption) (*MsgWithdrawFromVaultResponse, error)
+	// ClaimDepositRewards pays out a depositor's accrued fees from one batch.
+	ClaimDepositRewards(ctx context.Context, in *MsgClaimDepositRewards, opts ...grpc.CallOption) (*MsgClaimDepositRewardsResponse, error)
+	// SetDelegationsClosed lets a validator with enough stake refuse, or accept
+	// again, new regular delegations. Vault deposits are unaffected.
+	SetDelegationsClosed(ctx context.Context, in *MsgSetDelegationsClosed, opts ...grpc.CallOption) (*MsgSetDelegationsClosedResponse, error)
 	// RegisterPool registers a liquidity pool contract that vaults may supply
 	// liquidity to. Governance gated.
 	RegisterPool(ctx context.Context, in *MsgRegisterPool, opts ...grpc.CallOption) (*MsgRegisterPoolResponse, error)
@@ -155,6 +174,46 @@ func (c *msgClient) ClaimVaultRewards(ctx context.Context, in *MsgClaimVaultRewa
 	return out, nil
 }
 
+func (c *msgClient) DepositToVault(ctx context.Context, in *MsgDepositToVault, opts ...grpc.CallOption) (*MsgDepositToVaultResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MsgDepositToVaultResponse)
+	err := c.cc.Invoke(ctx, Msg_DepositToVault_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *msgClient) WithdrawFromVault(ctx context.Context, in *MsgWithdrawFromVault, opts ...grpc.CallOption) (*MsgWithdrawFromVaultResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MsgWithdrawFromVaultResponse)
+	err := c.cc.Invoke(ctx, Msg_WithdrawFromVault_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *msgClient) ClaimDepositRewards(ctx context.Context, in *MsgClaimDepositRewards, opts ...grpc.CallOption) (*MsgClaimDepositRewardsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MsgClaimDepositRewardsResponse)
+	err := c.cc.Invoke(ctx, Msg_ClaimDepositRewards_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *msgClient) SetDelegationsClosed(ctx context.Context, in *MsgSetDelegationsClosed, opts ...grpc.CallOption) (*MsgSetDelegationsClosedResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MsgSetDelegationsClosedResponse)
+	err := c.cc.Invoke(ctx, Msg_SetDelegationsClosed_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *msgClient) RegisterPool(ctx context.Context, in *MsgRegisterPool, opts ...grpc.CallOption) (*MsgRegisterPoolResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(MsgRegisterPoolResponse)
@@ -203,14 +262,16 @@ type MsgServer interface {
 	// through to delegators. This is the only vault parameter a validator can
 	// change in stage 1 of the LPV rollout.
 	SetRewardShare(context.Context, *MsgSetRewardShare) (*MsgSetRewardShareResponse, error)
-	// AllocateToPool moves active vault balance into a registered liquidity
+	// AllocateToPool moves vault cash, the operator's own or a batch of
+	// deposits, into a registered liquidity
 	// pool. The resulting pool position counts toward the composite score at
 	// its current value.
 	AllocateToPool(context.Context, *MsgAllocateToPool) (*MsgAllocateToPoolResponse, error)
 	// DeallocateFromPool requests removal of liquidity from a pool. The
 	// liquidity keeps earning (and counting toward the composite score) until
 	// the universal deallocation grace period ends; the withdrawn funds then
-	// go to the validator's own account, leaving the vault.
+	// go to the validator's own account, leaving the vault, or back to the
+	// batch the shares belong to.
 	DeallocateFromPool(context.Context, *MsgDeallocateFromPool) (*MsgDeallocateFromPoolResponse, error)
 	// CollectPoolRewards pulls the accrued liquidity fees for the module's
 	// position in a pool and credits them to its validators pro rata by shares.
@@ -220,6 +281,19 @@ type MsgServer interface {
 	// ClaimVaultRewards pays out a delegator's accrued vault rewards for one
 	// validator.
 	ClaimVaultRewards(context.Context, *MsgClaimVaultRewards) (*MsgClaimVaultRewardsResponse, error)
+	// DepositToVault puts a delegator's own money into a validator's vault,
+	// accepting that the validator invests it in liquidity pools and that its
+	// value can fall.
+	DepositToVault(context.Context, *MsgDepositToVault) (*MsgDepositToVaultResponse, error)
+	// WithdrawFromVault takes a depositor's exact slice of a batch out: cash
+	// after the withdrawal grace period, pool positions after the deallocation
+	// grace period.
+	WithdrawFromVault(context.Context, *MsgWithdrawFromVault) (*MsgWithdrawFromVaultResponse, error)
+	// ClaimDepositRewards pays out a depositor's accrued fees from one batch.
+	ClaimDepositRewards(context.Context, *MsgClaimDepositRewards) (*MsgClaimDepositRewardsResponse, error)
+	// SetDelegationsClosed lets a validator with enough stake refuse, or accept
+	// again, new regular delegations. Vault deposits are unaffected.
+	SetDelegationsClosed(context.Context, *MsgSetDelegationsClosed) (*MsgSetDelegationsClosedResponse, error)
 	// RegisterPool registers a liquidity pool contract that vaults may supply
 	// liquidity to. Governance gated.
 	RegisterPool(context.Context, *MsgRegisterPool) (*MsgRegisterPoolResponse, error)
@@ -259,6 +333,18 @@ func (UnimplementedMsgServer) CollectPoolRewards(context.Context, *MsgCollectPoo
 }
 func (UnimplementedMsgServer) ClaimVaultRewards(context.Context, *MsgClaimVaultRewards) (*MsgClaimVaultRewardsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ClaimVaultRewards not implemented")
+}
+func (UnimplementedMsgServer) DepositToVault(context.Context, *MsgDepositToVault) (*MsgDepositToVaultResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DepositToVault not implemented")
+}
+func (UnimplementedMsgServer) WithdrawFromVault(context.Context, *MsgWithdrawFromVault) (*MsgWithdrawFromVaultResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method WithdrawFromVault not implemented")
+}
+func (UnimplementedMsgServer) ClaimDepositRewards(context.Context, *MsgClaimDepositRewards) (*MsgClaimDepositRewardsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ClaimDepositRewards not implemented")
+}
+func (UnimplementedMsgServer) SetDelegationsClosed(context.Context, *MsgSetDelegationsClosed) (*MsgSetDelegationsClosedResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetDelegationsClosed not implemented")
 }
 func (UnimplementedMsgServer) RegisterPool(context.Context, *MsgRegisterPool) (*MsgRegisterPoolResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RegisterPool not implemented")
@@ -416,6 +502,78 @@ func _Msg_ClaimVaultRewards_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Msg_DepositToVault_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgDepositToVault)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).DepositToVault(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Msg_DepositToVault_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).DepositToVault(ctx, req.(*MsgDepositToVault))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Msg_WithdrawFromVault_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgWithdrawFromVault)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).WithdrawFromVault(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Msg_WithdrawFromVault_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).WithdrawFromVault(ctx, req.(*MsgWithdrawFromVault))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Msg_ClaimDepositRewards_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgClaimDepositRewards)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).ClaimDepositRewards(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Msg_ClaimDepositRewards_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).ClaimDepositRewards(ctx, req.(*MsgClaimDepositRewards))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Msg_SetDelegationsClosed_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgSetDelegationsClosed)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).SetDelegationsClosed(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Msg_SetDelegationsClosed_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).SetDelegationsClosed(ctx, req.(*MsgSetDelegationsClosed))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Msg_RegisterPool_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(MsgRegisterPool)
 	if err := dec(in); err != nil {
@@ -504,6 +662,22 @@ var Msg_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ClaimVaultRewards",
 			Handler:    _Msg_ClaimVaultRewards_Handler,
+		},
+		{
+			MethodName: "DepositToVault",
+			Handler:    _Msg_DepositToVault_Handler,
+		},
+		{
+			MethodName: "WithdrawFromVault",
+			Handler:    _Msg_WithdrawFromVault_Handler,
+		},
+		{
+			MethodName: "ClaimDepositRewards",
+			Handler:    _Msg_ClaimDepositRewards_Handler,
+		},
+		{
+			MethodName: "SetDelegationsClosed",
+			Handler:    _Msg_SetDelegationsClosed_Handler,
 		},
 		{
 			MethodName: "RegisterPool",

@@ -26,6 +26,11 @@ import (
 // token because shares only change through those hooks, whereas slashing and
 // undelegation rounding move the token value of a share between hooks.
 //
+// Fees on depositors' money leave the pool index through their own pair of
+// indexes instead (see vault_deposits.go):
+//
+//	pool index -> depositor pool index (per share) -> batch index -> deposit
+//
 // Every division truncates, so credits never exceed what was collected.
 
 // GetDelegatorReward returns a delegator's reward record for a validator.
@@ -163,10 +168,20 @@ func (k Keeper) settlePositionRewards(ctx context.Context, valAddr sdk.ValAddres
 	return k.creditVaultReward(ctx, valAddr, earned)
 }
 
-// settleValidatorRewards settles all of a validator's positions.
+// settleValidatorRewards settles all of the operator's own positions.
 func (k Keeper) settleValidatorRewards(ctx context.Context, valAddr sdk.ValAddress) error {
 	for _, position := range k.GetValidatorPositions(ctx, valAddr) {
 		if err := k.settlePositionRewards(ctx, valAddr, position.PoolId); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// settleDepositorPools settles the sums of a validator's batch positions.
+func (k Keeper) settleDepositorPools(ctx context.Context, valAddr sdk.ValAddress) error {
+	for _, sum := range k.GetValidatorDepositorPools(ctx, valAddr) {
+		if err := k.settleDepositorPool(ctx, valAddr, sum.PoolId); err != nil {
 			return err
 		}
 	}
@@ -217,16 +232,12 @@ func (k Keeper) payOperatorRewards(ctx context.Context, valAddr sdk.ValAddress) 
 	if !found || !vault.OperatorRewards.IsPositive() {
 		return nil
 	}
-	bondDenom, err := k.stakingKeeper.BondDenom(ctx)
-	if err != nil {
-		return err
-	}
-	coins := sdk.NewCoins(sdk.NewCoin(bondDenom, vault.OperatorRewards))
+	owed := vault.OperatorRewards
 	vault.OperatorRewards = math.ZeroInt()
 	if err := k.SetVault(ctx, vault); err != nil {
 		return err
 	}
-	return k.bankKeeper.SendCoinsFromModuleToAccount(ctx, types.ModuleName, sdk.AccAddress(valAddr), coins)
+	return k.payFromModule(ctx, sdk.AccAddress(valAddr), owed)
 }
 
 // CollectPoolRewards collects a pool's fees for all its validators, settles
@@ -234,7 +245,9 @@ func (k Keeper) payOperatorRewards(ctx context.Context, valAddr sdk.ValAddress) 
 // other validators are credited when they next settle. Returns the total
 // collected.
 func (k Keeper) CollectPoolRewards(ctx context.Context, valAddr sdk.ValAddress, poolID uint64) (math.Int, error) {
-	if _, found := k.GetPosition(ctx, valAddr, poolID); !found {
+	_, hasOwn := k.GetPosition(ctx, valAddr, poolID)
+	_, hasDeposits := k.GetDepositorPool(ctx, valAddr, poolID)
+	if !hasOwn && !hasDeposits {
 		return math.Int{}, errorsmod.Wrapf(types.ErrInsufficientShares, "validator %s has no position in pool %d", valAddr, poolID)
 	}
 	collected, err := k.collectPoolFees(sdk.UnwrapSDKContext(ctx), poolID)
@@ -242,6 +255,9 @@ func (k Keeper) CollectPoolRewards(ctx context.Context, valAddr sdk.ValAddress, 
 		return math.Int{}, err
 	}
 	if err := k.settleValidatorRewards(ctx, valAddr); err != nil {
+		return math.Int{}, err
+	}
+	if err := k.settleDepositorPools(ctx, valAddr); err != nil {
 		return math.Int{}, err
 	}
 	return collected, k.payOperatorRewards(ctx, valAddr)

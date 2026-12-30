@@ -144,7 +144,7 @@ func (k Keeper) SetRanking(goCtx context.Context, req *types.QuerySetRankingRequ
 		vaultBalance := math.ZeroInt()
 		positionValue := math.ZeroInt()
 		if vault, found := k.GetVault(goCtx, valAddr); found {
-			vaultBalance = vault.Balance
+			vaultBalance = vault.Cash()
 			positionValue, err = k.positionsValueWithFallback(sdkCtx, valAddr, false)
 			if err != nil {
 				return nil, status.Error(codes.Internal, err.Error())
@@ -253,4 +253,120 @@ func (k Keeper) Positions(goCtx context.Context, req *types.QueryPositionsReques
 		Positions:            views,
 		PendingDeallocations: k.GetPendingDeallocations(goCtx, valAddr),
 	}, nil
+}
+
+// VaultBatches queries the batches of depositors' money in a vault.
+func (k Keeper) VaultBatches(goCtx context.Context, req *types.QueryVaultBatchesRequest) (*types.QueryVaultBatchesResponse, error) {
+	if req == nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid request")
+	}
+	valAddr, err := sdk.ValAddressFromBech32(req.ValidatorAddress)
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid validator address")
+	}
+
+	store := runtime.KVStoreAdapter(k.storeService.OpenKVStore(goCtx))
+	var views []types.BatchView
+	pageRes, err := query.Paginate(prefix.NewStore(store, types.BatchKeyPrefixForValidator(valAddr)), req.Pagination, func(_ []byte, value []byte) error {
+		var batch types.VaultBatch
+		if err := k.cdc.Unmarshal(value, &batch); err != nil {
+			return err
+		}
+		views = append(views, types.BatchView{
+			Batch:     batch,
+			Positions: k.GetBatchPositions(goCtx, types.Fund{Validator: valAddr, BatchID: batch.BatchId}),
+		})
+		return nil
+	})
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+	return &types.QueryVaultBatchesResponse{Batches: views, Pagination: pageRes}, nil
+}
+
+// VaultDeposits queries everything a depositor has in vaults, including what
+// is on its way out.
+func (k Keeper) VaultDeposits(goCtx context.Context, req *types.QueryVaultDepositsRequest) (*types.QueryVaultDepositsResponse, error) {
+	if req == nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid request")
+	}
+	depositor, err := sdk.AccAddressFromBech32(req.DepositorAddress)
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid depositor address")
+	}
+
+	sdkCtx := sdk.UnwrapSDKContext(goCtx)
+	resp := &types.QueryVaultDepositsResponse{}
+	states := make(map[uint64]poolState) // each contract is asked only once
+	exits := make(map[string]bool)
+	store := runtime.KVStoreAdapter(k.storeService.OpenKVStore(goCtx))
+	resp.Pagination, err = query.Paginate(prefix.NewStore(store, types.DepositKeyPrefixForDepositor(depositor)), req.Pagination, func(_ []byte, value []byte) error {
+		var deposit types.VaultDeposit
+		if err := k.cdc.Unmarshal(value, &deposit); err != nil {
+			return err
+		}
+		valAddr, err := sdk.ValAddressFromBech32(deposit.ValidatorAddress)
+		if err != nil {
+			return err
+		}
+		fund := types.Fund{Validator: valAddr, BatchID: deposit.BatchId}
+		batch, found := k.GetBatch(goCtx, fund)
+		if !found {
+			return types.ErrBatchNotFound.Wrap(fund.String())
+		}
+		if batch.ExitOwner != "" {
+			exits[fund.String()] = true
+		}
+
+		view := types.DepositView{
+			Deposit:       deposit,
+			Cash:          batch.Cash.Mul(deposit.Shares).Quo(batch.Shares),
+			PositionValue: math.ZeroInt(),
+		}
+		for _, position := range k.GetBatchPositions(goCtx, fund) {
+			state, known := states[position.PoolId]
+			if !known {
+				state = k.poolStateWithFallback(sdkCtx, position.PoolId)
+				states[position.PoolId] = state
+			}
+			slice := position.Shares.Mul(deposit.Shares).Quo(batch.Shares)
+			view.PositionValue = view.PositionValue.Add(state.valueOfShares(slice, k.GetPoolTotalShares(goCtx, position.PoolId)))
+		}
+		if view.Claimable, err = k.ClaimableDepositRewards(goCtx, depositor, fund); err != nil {
+			return err
+		}
+		resp.Deposits = append(resp.Deposits, view)
+		return nil
+	})
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	k.IteratePendingWithdrawals(goCtx, func(withdrawal types.PendingWithdrawal) bool {
+		if withdrawal.RecipientAddress == req.DepositorAddress {
+			resp.PendingWithdrawals = append(resp.PendingWithdrawals, withdrawal)
+		}
+		return false
+	})
+	k.IteratePendingDeallocations(goCtx, func(deallocation types.PendingDeallocation) bool {
+		if fund, err := deallocation.Fund(); err == nil && exits[fund.String()] {
+			resp.PendingDeallocations = append(resp.PendingDeallocations, deallocation)
+		}
+		return false
+	})
+	return resp, nil
+}
+
+// poolStateWithFallback reads a pool's state for display, using the last
+// observed one, or zero, when its contract does not answer.
+func (k Keeper) poolStateWithFallback(ctx sdk.Context, poolID uint64) poolState {
+	if pool, found := k.GetPool(ctx, poolID); found {
+		if state, err := k.queryPoolGuarded(ctx, pool); err == nil {
+			return state
+		}
+	}
+	if state, found := k.getCachedPoolState(ctx, poolID); found {
+		return state
+	}
+	return poolState{Liquidity: math.ZeroInt(), Value: math.ZeroInt()}
 }

@@ -187,6 +187,9 @@ func (gs GenesisState) Validate() error {
 		if !poolIDs[deallocation.PoolId] {
 			return fmt.Errorf("pending deallocation references unregistered pool %d", deallocation.PoolId)
 		}
+		if deallocation.BatchId != 0 {
+			continue // depositors may have left with the shares; settlement allows for it
+		}
 		key := positionKey{deallocation.ValidatorAddress, deallocation.PoolId}
 		owned, hasPosition := positionShares[key]
 		if !hasPosition {
@@ -203,5 +206,143 @@ func (gs GenesisState) Validate() error {
 		pendingShares[key] = pending
 	}
 
+	return gs.validateDeposits(poolIndexes)
+}
+
+// validateDeposits checks that the records of depositors' money refer to each
+// other correctly and add up at every level. Anything else would let one
+// depositor be paid with another's money.
+func (gs GenesisState) validateDeposits(poolIndexes map[uint64]math.LegacyDec) error {
+	type key struct {
+		validator string
+		id        uint64 // a batch or a pool
+	}
+	type positionKey struct {
+		validator       string
+		batchID, poolID uint64
+	}
+
+	vaults := make(map[string]Vault, len(gs.Vaults))
+	for _, vault := range gs.Vaults {
+		vaults[vault.ValidatorAddress] = vault
+	}
+
+	batches := make(map[key]VaultBatch, len(gs.Batches))
+	cash := make(map[string]math.Int)
+	for _, batch := range gs.Batches {
+		if err := batch.Validate(); err != nil {
+			return err
+		}
+		vault, ok := vaults[batch.ValidatorAddress]
+		if !ok {
+			return fmt.Errorf("batch %d for validator %s has no vault", batch.BatchId, batch.ValidatorAddress)
+		}
+		if batch.BatchId >= vault.NextBatchId {
+			return fmt.Errorf("batch %d for validator %s must be below the vault's next batch id %d", batch.BatchId, batch.ValidatorAddress, vault.NextBatchId)
+		}
+		if batch.Invested == (batch.BatchId == vault.OpenBatchId) {
+			return fmt.Errorf("batch %d for validator %s must be the open batch exactly while it is not invested", batch.BatchId, batch.ValidatorAddress)
+		}
+		id := key{batch.ValidatorAddress, batch.BatchId}
+		if _, exists := batches[id]; exists {
+			return fmt.Errorf("duplicate batch %d for validator %s", batch.BatchId, batch.ValidatorAddress)
+		}
+		batches[id] = batch
+		cash[batch.ValidatorAddress] = addTo(cash[batch.ValidatorAddress], batch.Cash)
+	}
+	for _, vault := range gs.Vaults {
+		if !addTo(cash[vault.ValidatorAddress], math.ZeroInt()).Equal(vault.DepositedCash) {
+			return fmt.Errorf("deposited cash of validator %s does not match its batches", vault.ValidatorAddress)
+		}
+		if _, ok := batches[key{vault.ValidatorAddress, vault.OpenBatchId}]; vault.OpenBatchId != 0 && !ok {
+			return fmt.Errorf("open batch %d of validator %s does not exist", vault.OpenBatchId, vault.ValidatorAddress)
+		}
+	}
+
+	pools := make(map[key]DepositorPool, len(gs.DepositorPools))
+	for _, sum := range gs.DepositorPools {
+		if err := sum.Validate(); err != nil {
+			return err
+		}
+		index, ok := poolIndexes[sum.PoolId]
+		if !ok || sum.PoolRewardIndex.GT(index) {
+			return fmt.Errorf("depositor pool %d of validator %s references an unregistered pool or exceeds its reward index", sum.PoolId, sum.ValidatorAddress)
+		}
+		id := key{sum.ValidatorAddress, sum.PoolId}
+		if _, exists := pools[id]; exists {
+			return fmt.Errorf("duplicate depositor pool %d for validator %s", sum.PoolId, sum.ValidatorAddress)
+		}
+		pools[id] = sum
+	}
+	positionSeen := make(map[positionKey]bool, len(gs.BatchPositions))
+	positionSums := make(map[key]math.Int)
+	for _, position := range gs.BatchPositions {
+		if err := position.Validate(); err != nil {
+			return err
+		}
+		if _, ok := batches[key{position.ValidatorAddress, position.BatchId}]; !ok {
+			return fmt.Errorf("position in pool %d references missing batch %d", position.PoolId, position.BatchId)
+		}
+		id := key{position.ValidatorAddress, position.PoolId}
+		sum, ok := pools[id]
+		if !ok || position.RewardIndex.GT(sum.RewardIndex) {
+			return fmt.Errorf("batch %d in pool %d has no depositor pool or exceeds its reward index", position.BatchId, position.PoolId)
+		}
+		unique := positionKey{position.ValidatorAddress, position.BatchId, position.PoolId}
+		if positionSeen[unique] {
+			return fmt.Errorf("duplicate position of batch %d in pool %d", position.BatchId, position.PoolId)
+		}
+		positionSeen[unique] = true
+		positionSums[id] = addTo(positionSums[id], position.Shares)
+	}
+	for id, sum := range pools {
+		if !addTo(positionSums[id], math.ZeroInt()).Equal(sum.Shares) {
+			return fmt.Errorf("depositor pool %d of validator %s does not match its batches' positions", id.id, id.validator)
+		}
+	}
+
+	depositSeen := make(map[string]bool, len(gs.Deposits))
+	depositSums := make(map[key]math.Int)
+	accrued := make(map[key]math.LegacyDec)
+	for _, deposit := range gs.Deposits {
+		if err := deposit.Validate(); err != nil {
+			return err
+		}
+		id := key{deposit.ValidatorAddress, deposit.BatchId}
+		batch, ok := batches[id]
+		if !ok || deposit.RewardIndex.GT(batch.RewardIndex) {
+			return fmt.Errorf("deposit of %s references missing batch %d or exceeds its reward index", deposit.DepositorAddress, deposit.BatchId)
+		}
+		if batch.ExitOwner != "" && batch.ExitOwner != deposit.DepositorAddress {
+			return fmt.Errorf("exit batch %d belongs to %s, not %s", deposit.BatchId, batch.ExitOwner, deposit.DepositorAddress)
+		}
+		unique := fmt.Sprintf("%s/%s/%d", deposit.DepositorAddress, deposit.ValidatorAddress, deposit.BatchId)
+		if depositSeen[unique] {
+			return fmt.Errorf("duplicate deposit of %s in batch %d", deposit.DepositorAddress, deposit.BatchId)
+		}
+		depositSeen[unique] = true
+		depositSums[id] = addTo(depositSums[id], deposit.Shares)
+		total, ok := accrued[id]
+		if !ok {
+			total = math.LegacyZeroDec()
+		}
+		accrued[id] = total.Add(deposit.Accrued)
+	}
+	for id, batch := range batches {
+		if !addTo(depositSums[id], math.ZeroInt()).Equal(batch.Shares) {
+			return fmt.Errorf("batch %d of validator %s does not match its deposits", id.id, id.validator)
+		}
+		if accrued[id].GT(batch.OutstandingRewards) {
+			return fmt.Errorf("deposits in batch %d of validator %s have accrued more than the batch owes", id.id, id.validator)
+		}
+	}
 	return nil
+}
+
+// addTo adds to a sum that may not have been started.
+func addTo(sum, amount math.Int) math.Int {
+	if sum.IsNil() {
+		return amount
+	}
+	return sum.Add(amount)
 }
